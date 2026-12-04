@@ -26,7 +26,7 @@ It provides estimates of:
 - Upstream feed carbon footprint — fossil vs. land-use change / deforestation ($\text{CO}_2\text{e}$, ECOALIM v9 / EF 3.1)
 - Feed freshwater deprivation ($\text{m}^3\text{ depriv.}$, AWARE model)
 - Feed-related land use & agroecological competition ($\text{m}^2$, Mottet et al. 2017)
-- Milk (FPCM), carcass meat, fresh eggs, greasy wool, edible human protein, human-edible Protein FCRs, DIAAS-adjusted `EPCR_DIAAS`, and Protein Quality Ratio (`PQR`)
+- Milk (FPCM), carcass meat, fresh eggs, greasy wool, edible human protein, human-edible Protein FCRs, DIAAS-adjusted `EPCR_DIAAS`, Protein Quality Ratio (`PQR`), and Land Use Ratio (`LUR`, van Zanten et al. 2016; Hennessy et al. 2021; GAEZ v5)
 
 ------------------------------------------------------------------------
 
@@ -141,7 +141,7 @@ Output files are automatically saved in the `output/` directory.
   - Curated national forage yield databases (`forages.parquet`)
   - Dynamic FAO bilateral trade allocation matrix
   - 70% domestic self-sufficiency allocation rule
-- 🥩 Milk (FPCM), carcass meat, fresh eggs, greasy wool, and edible human protein outputs, with **IDF (2022)** biophysical co-product allocation, human-edible Protein FCRs (**Wilkinson, 2011**), and **DIAAS-adjusted `EPCR_DIAAS` / `PQR`** (**FAO, 2013**; **Ertl et al., 2016a, 2016b**).
+- 🥩 Milk (FPCM), carcass meat, fresh eggs, greasy wool, and edible human protein outputs, with **IDF (2022)** biophysical co-product allocation, human-edible Protein FCRs (**Wilkinson, 2011**), **DIAAS-adjusted `EPCR_DIAAS` / `PQR`** (**FAO, 2013**; **Ertl et al., 2016a, 2016b**), and **Land Use Ratio (`LUR`)** (**van Zanten et al., 2016**; **Hennessy et al., 2021**; **GAEZ v5**).
 - 🧩 Modular workflow allowing both individual calculations and complete assessments.
 - 📄 Transparent CSV-based input files that can easily be modified by users.
 

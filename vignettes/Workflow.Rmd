@@ -115,7 +115,7 @@ You can edit the CSV templates located in `user_data/` using any spreadsheet edi
 The fastest and most complete way to run the model is `generate_impact_assessment()`. It executes the entire upstream chain (energy balance, DMI, enteric fermentation, manure management, upstream feed LCA & water deprivation, agroecological land use, and GLEAM production) and returns a **named list with two dataframes**:
 
 * **`results$totals`** (saved to `output/total_emissions_and_land_use.csv`): **Table 1 — Absolute Bio-Environmental Inventory & Per-Head Metrics** for every cohort.
-* **`results$intensities`** (saved to `output/product_intensities.csv`): **Table 2 — Enterprise-Integrated Commercial & Nutritional Intensities** across milk, meat, eggs, wool, edible protein, human-edible Protein FCRs (Wilkinson, 2011), and DIAAS-adjusted `EPCR_DIAAS` / `PQR` (Ertl et al., 2016a, 2016b).
+* **`results$intensities`** (saved to `output/product_intensities.csv`): **Table 2 — Enterprise-Integrated Commercial & Nutritional Intensities** across milk, meat, eggs, wool, edible protein, human-edible Protein FCRs (Wilkinson, 2011), DIAAS-adjusted `EPCR_DIAAS` / `PQR` (Ertl et al., 2016a, 2016b), and Land Use Ratio `LUR` (van Zanten et al., 2016; Hennessy et al., 2021; GAEZ v5).
 
 ```r
 library(herdr)
@@ -140,8 +140,8 @@ head(results$intensities)
 
 | Output Table | Scope & Purpose | Key Columns |
 |:---|:---|:---|
-| **Table 1 (`results$totals`)** | **Direct Cohort Inventory:** Reports the exact direct emissions, feed intake, land use, water deprivation, and per-head footprint of each individual cohort (`mature`, `replacement`, `slaughter`). | `feed_intake_kg`, `feed_CP_total_kg`, `feed_CP_human_edible_kg`, `feed_HDP_kg`, `CO2eq_enteric`, `CO2eq_manure`, `CO2eq_N2O_direct`, `CO2eq_N2O_indirect`, `CO2eq_feed_fossil_Gg`, `CO2eq_feed_luc_Gg`, `CO2eq_Total_Gg`, `CO2eq_cradle_to_farm_Gg`, `Land_cropland_m2`, `Land_grassland_convertible_m2`, `Land_grassland_unconvertible_m2`, `Land_m2`, `Water_feed_m3`, `CO2eq_Total_head`, `CO2eq_cradle_to_farm_head`, `Land_head`, `Water_head` |
-| **Table 2 (`results$intensities`)** | **Enterprise-Integrated Intensities:** Groups cohorts by enterprise `(farm_id, region, subregion, animal_type, animal_subtype)` and attributes non-commercial rearing/breeding overhead (`replacement` and `mature` breeders) to commercial outputs (`milk`, `meat`, `egg`, `wool`, `protein`). | `milk_FPCM_kg`, `meat_carcass_weight_kg`, `egg_fresh_kg`, `wool_kg`, `total_protein_kg`, `total_HDP_kg`, `GHG_intensity_*`, `GHG_cradle_to_farm_*`, `Land_intensity_*`, `Water_intensity_*`, `Protein_FCR_total`, `Protein_FCR_human_edible`, `EPCR_DIAAS`, `PQR` |
+| **Table 1 (`results$totals`)** | **Direct Cohort Inventory:** Reports the exact direct emissions, feed intake, land use, water deprivation, and per-head footprint of each individual cohort (`mature`, `replacement`, `slaughter`). | `feed_intake_kg`, `feed_CP_total_kg`, `feed_CP_human_edible_kg`, `feed_HDP_kg`, `CO2eq_enteric`, `CO2eq_manure`, `CO2eq_N2O_direct`, `CO2eq_N2O_indirect`, `CO2eq_feed_fossil_Gg`, `CO2eq_feed_luc_Gg`, `CO2eq_Total_Gg`, `CO2eq_cradle_to_farm_Gg`, `Land_cropland_m2`, `Land_grassland_convertible_m2`, `Land_grassland_unconvertible_m2`, `Land_m2`, `potential_crop_HDP_kg`, `Water_feed_m3`, `CO2eq_Total_head`, `CO2eq_cradle_to_farm_head`, `Land_head`, `Water_head` |
+| **Table 2 (`results$intensities`)** | **Enterprise-Integrated Intensities:** Groups cohorts by enterprise `(farm_id, region, subregion, animal_type, animal_subtype)` and attributes non-commercial rearing/breeding overhead (`replacement` and `mature` breeders) to commercial outputs (`milk`, `meat`, `egg`, `wool`, `protein`). | `milk_FPCM_kg`, `meat_carcass_weight_kg`, `egg_fresh_kg`, `wool_kg`, `total_protein_kg`, `total_HDP_kg`, `GHG_intensity_*`, `GHG_cradle_to_farm_*`, `Land_intensity_*`, `Water_intensity_*`, `Protein_FCR_total`, `Protein_FCR_human_edible`, `EPCR_DIAAS`, `PQR`, `LUR` |
 
 ---
 
