@@ -20,13 +20,14 @@ Authors@R: c(
            comment = c(ORCID = "0000-0003-3895-4478"))
   )
 Description: Provides a comprehensive set of tools for estimating livestock
-    greenhouse gas emissions, feed-related land use footprints, and animal
-    production based on IPCC Tier 2 methodologies and nutritional guidelines.
-    The package processes census, herd demography, and diet data for ruminants
-    (cattle, sheep, goats) and monogastrics (swine, poultry), calculating
-    gross energy, dry matter intake, volatile solids, enteric and manure methane,
-    direct and indirect nitrous oxide emissions, feed land use, and protein
-    feed conversion ratios.
+    greenhouse gas emissions, feed-related land and water footprints, animal
+    production, and protein efficiency (including DIAAS and Land Use Ratio)
+    based on IPCC Tier 2 and FEDNA methodologies. The package processes census,
+    herd demography, and diet data for ruminants (cattle, sheep, goats) and
+    monogastrics (swine, poultry), calculating gross energy, dry matter intake,
+    volatile solids, enteric and manure methane, direct and indirect nitrous
+    oxide emissions, upstream feed LCA footprints, feed land competition, and
+    protein conversion ratios.
 URL: https://juancbm99.github.io/herdr
 Depends: 
     R (>= 4.1.0)

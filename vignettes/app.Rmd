@@ -1,79 +1,60 @@
 ---
-title: "Using the herdr App: A Step-by-Step Interactive Guide"
-output: 
+title: "Web Application"
+output:
   rmarkdown::html_vignette:
     toc: true
     toc_depth: 3
 vignette: >
-  %\VignetteIndexEntry{Using the herdr App: A Step-by-Step Interactive Guide}
+  %\VignetteIndexEntry{Web Application}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
-# Introduction
+The `herdr` Shiny application provides a spreadsheet-style interface for setting up farm scenarios, validating inputs, running calculations, and exporting tables and figures without writing R code.
 
-The **`herdr` Shiny application** provides an interactive spreadsheet and visualization environment for modeling livestock greenhouse gas (GHG) emissions, upstream feed LCA & water deprivation (EF 3.1 / AWARE), energy requirements, agroecological land competition, and edible protein outputs.
+## Launching the Application
 
-Instead of manually editing multiple CSV files in a text editor, this guide walks you through setting up, validating, and evaluating your livestock system using the graphical interface.
+- **Hosted web app (no R required):** <https://juancbm99.shinyapps.io/herdr/>
+- **Local session from R:**
 
----
+```r
+library(herdr)
+run_herdr_app()
+```
 
-# 1. Initializing Your Workspace
+## 1. Setup (Sidebar)
 
-Before building your farm scenario, launch the application and configure your baseline parameters:
+1. **Data Source:** Load one of the bundled examples (`Blank_IPCC_2019`, `Level1_Spain_Dairy_Cattle_2015`, `Level2_Spain_Dairy_Cattle_2015`, `Monogastric_Example`, `Video_Example`), upload your own CSV tables, or start from empty tables.
+   - `Blank_IPCC_2019` pre-populates all standard ruminant and monogastric `animal_tag` cohorts with valid taxonomy and default replacement rates (`population = 0`), so you only fill in the headcounts present on your farm.
+2. **Configuration:** Set the farm country (`farm_country`), FAO reference year (`year`), and IPCC GWP standard (`AR6`, `AR5`, `AR4`, or `SAR`). Enable **Use automatic herd cycle** if you declare only mature breeding animals in `Census` and want `herdr` to derive replacement, growing, and slaughter cohorts automatically (see [Herd Demography & Manure](Herd_Demography.html)).
 
-*   **Launch the application:** Open the tool from your R console by running `herdr::run_herdr_app()`, or access the cloud-hosted version at [juancbm99.shinyapps.io/herdr](https://juancbm99.shinyapps.io/herdr/).
-*   **Establish your baseline (`Step 1: Data Source`):** Choose to load a predefined package example (`Blank_IPCC_2019`, `Level1_Spain_Dairy_Cattle_2015`, `Level2_Spain_Dairy_Cattle_2015`, `Monogastric_Example`, `Video_Example`), upload your existing CSV project files, or clear all data to start from scratch.
-    * *Tip:* Loading **`Blank_IPCC_2019`** provides all 42 standard ruminant and monogastric `animal_tag` cohorts pre-populated with their valid `animal_type`, `animal_subtype`, `production_role`, and default `replacement_rate` values (`population = 0`), so you only need to enter headcounts for the cohorts present on your farm!
-*   **Configure farm parameters (`Step 2: Configuration`):** Specify the farm's country (`farm_country`), the FAO reference year (`year`), and the IPCC Global Warming Potential standard (`AR6`, `AR5`, `AR4`, or `SAR`). Check **Use automatic herd cycle** if you only declare adult breeding animals in `Census` and want `herdr` to calculate replacement and offspring populations automatically (see [Herd Demography & Population Dynamics](Herd_Demography.html)).
+## 2. Editing Scenario Tables
 
----
+Work left-to-right across the top tabs. Every cohort is linked across tables by four keys: `farm_id`, `animal_tag`, `region`, and `subregion`.
 
-# 2. Building Your Farm Scenario
+- **Census:** Enter each cohort's Average Annual Population (`population`). The row order in `Census` controls the display order in output tables and charts.
+- **Diet Profiles:** Assign each `diet_tag` its dry matter shares (`forage_share`, `concentrate_share`, `milk_share`, `milk_replacer_share`), summing to 100%.
+- **Ingredients:** Assign ingredients from `Feed Char.` to each `diet_tag` and `ingredient_type`, summing to 100% within each category. Leave `country_of_origin` and `custom_yield_kg_ha` blank to use automatic FAO trade tracing, or fill either column with local farm data.
+- **Ruminants / Monogastrics:** Select strict dropdown values for `animal_type`, `animal_subtype`, and `production_role` (`mature`, `replacement`, `growing`, or `slaughter`) and enter productivity and IPCC/FEDNA coefficients.
+- **Weights:** Enter `adult_weight_kg`, `initial_weight_kg`, `final_weight_kg`, and `productive_period_days`.
+- **Manure:** Use the cascading dropdowns to select valid IPCC system and climate combinations; `allocation` must sum to `1.0` per cohort.
 
-Navigate left-to-right through the top tabs. Every cohort is uniquely identified across tables by the four keys **`farm_id`**, **`animal_tag`**, **`region`**, and **`subregion`**.
+Cells can be edited directly in the grid or via **Add Record**. Column definitions and units are available in header tooltips and in the **Data Dictionary** tab (or [Data Dictionary](Technical_reference.html)).
 
-*   **Declare your herd (`Census`):** Create a row for each distinct animal cohort.
-    * Enter `farm_id` (e.g., `farm_1`), `animal_tag` (e.g., `mature_dairy_cattle`), and optionally `region` and `subregion`.
-    * Enter the Average Annual Population (AAP) in `population`.
-    * **Row Order Matters:** The top-to-bottom row order you set in `Census` is preserved in both output tables and all bar charts.
-*   **Structure the diets (`Diet Profiles`):** Link your cohorts to a ration via `diet_tag` and define dry matter macro-shares (`forage_share`, `concentrate_share`, `milk_share`, `milk_replacer_share`). **Ensure these four shares sum to 100%**.
-*   **Specify feed items (`Ingredients`):** Map specific feedstuffs to each `diet_tag`.
-    * Select `ingredient_type` first (`forage`, `concentrate`, `milk`, `milk_replacer`); the `ingredient` dropdown automatically filters to matching feeds from `Feed Char.`.
-    * Ensure `ingredient_share` values sum to **100%** within each `ingredient_type`.
-    * Leave `country_of_origin` and `custom_yield_kg_ha` blank to let `herdr` trace origin dynamically via FAO trade data, or override either column with known farm data.
-*   **Input productive traits (`Ruminants`, `Monogastrics` & `Weights`):**
-    * **Strict Taxonomy Dropdowns:** To prevent classification errors, `animal_type`, `animal_subtype`, and `production_role` use strict dropdowns:
-        * **Ruminants (`cattle`, `sheep`, `goat`):** `animal_subtype` must be `dairy` or `meat`.
-        * **Monogastrics (`swine`, `poultry`):** `animal_subtype` automatically restricts to `meat` when `animal_type` is `swine`, and `meat` or `layer` when `animal_type` is `poultry`.
-        * **`production_role`:** Strictly `mature` (breeding/milking/laying adults), `replacement` (growing future breeders), or `slaughter` (growing animals for meat).
-    * **Weights:** Provide `adult_weight_kg`, `initial_weight_kg`, `final_weight_kg`, and `productive_period_days` (inter-parturition interval for breeding females except laying hens; commercial flock laying cycle for laying hens; days on feed for growing/slaughter stock).
-*   **Manage waste (`Manure`):** Use the cascading dropdowns (`system_base` $\rightarrow$ `system_variant` $\rightarrow$ `management_months` $\rightarrow$ `system_climate` $\rightarrow$ `system_subclimate` $\rightarrow$ `climate_zone` $\rightarrow$ `climate_moisture`) to select valid IPCC configurations, and ensure `allocation` sums to **1.0** per cohort.
+## 3. Pre-Flight Validation
 
----
+Before running calculations, the app checks cohort key alignment, strict taxonomy values, IPCC coefficient compatibility, 100% diet share sums, and `1.0` manure allocations. If an issue is found, a badge highlights the affected tab and the sidebar **Review** button jumps directly to the table.
 
-# 3. Interactive Spreadsheet & Pre-Flight Health Checks
+## 4. Running Calculations & Exporting
 
-*   **Direct Grid Editing & Guided Modal:** Edit cells directly like Excel, or click **Add Record** to use a guided form with tooltips.
-*   **Column Header Tooltips:** Hover over the info icon (`i`) next to any column header to view its definition and physical units, or consult the **Data Dictionary** tab.
-*   **Real-Time Pre-Flight Validation:** Before running calculations, `herdr` continuously checks cohort keys, strict taxonomy values (`animal_type`, `animal_subtype`, `production_role`), IPCC coefficient compatibility, diet 100% sums, and manure 1.0 allocations. If any issue is detected, a badge appears on the tab and a **Review** button in the sidebar lets you jump straight to the table that needs attention.
+1. Select **Full Assessment** (`generate_impact_assessment`) or an individual module in the sidebar and click **Run Selected**.
+2. In the **Results** tab, adjust:
+   - **Group Chart By:** `farm_id`, `animal_tag`, `animal_type`, `animal_subtype`, `region`, or `subregion`.
+   - **Impact Category:** Carbon Footprint (GHG), Land Footprint (Land Use), Water Deprivation (AWARE / EF 3.1), Multi-Impact Overview, or Protein Efficiency & Land Use Ratio (`FCR`, `EPCR` & `LUR`).
+   - **Functional Unit / Scale:** Total Farm / Herd, Per Commercial Product (`Milk`, `Meat`, `Eggs`, or `Wool`), Per kg Edible Protein, or Per Animal Head.
+3. Toggle between **Table 1: Total Inventory** and **Table 2: Product & Protein Intensities** below the chart.
+4. Export figures via **Download Chart** (`300 DPI` PNG) in the Results tab and result tables via **1. Download Results** in the sidebar.
 
----
+**Saving your session:** On the hosted web app, edits stay in browser memory only. Use **2. Download Input Data (ZIP)** in the sidebar before closing or refreshing the tab so you can reload your scenario later.
 
-# 4. Executing and Analyzing Calculations
-
-*   **Run the model (`Step 3: Calculate`):** Select **Full Assessment (`generate_impact_assessment`)** or any individual physiological module and click **Run Selected**.
-*   **Explore the `Results` Tab:**
-    *   **Group Chart By:** Aggregate bars dynamically by `farm_id`, `animal_tag`, `animal_type`, `animal_subtype`, `region`, or `subregion`.
-    *   **Impact Category Selector:** Switch between **Carbon Footprint (GHG)** (Scope 1 + Feed Fossil + Feed LUC), **Land Use Footprint** (Cropland vs. Convertible/Unconvertible Grassland), **Water Deprivation (AWARE)**, **Multi-Impact Overview** (3-panel comparison), and **Protein Efficiency (FCR & EPCR DIAAS)**.
-    *   **Functional Unit Selector:** Benchmark impacts as **Total Inventory** (`Gg CO2e`, `ha`, `Mm3 depriv.`), **Per Commercial Product** (`milk`, `meat`, `egg`, `wool`), **Per kg Edible Protein**, or **Per Animal Head**.
-    *   **Dual Output Tables (`Table 1: Totals` vs. `Table 2: Product Intensities`):** Toggle between the **Absolute Bio-Environmental Inventory (`totals`)** and the **Enterprise-Integrated Product Intensities (`intensities`)** table below the chart (the table switches automatically when you select product, protein, or FCR views).
-
----
-
-# 5. Exporting and Saving Your Progress
-
-> ⚠️ **Important Session Note:** On the hosted web instance, all modifications reside temporarily in browser memory. Always download your files before closing or refreshing your browser tab.
-
-*   **Download Chart & Active Table:** Export high-resolution PNG charts (`300 DPI`) and download either Table 1 (`herdr_results_*.csv`) or Table 2 (`herdr_product_intensities_*.csv`).
-*   **Back up your session (`Step 4: Downloads`):** Click **Download Input Data (ZIP)** to bundle all your edited CSV tables into a ZIP archive that you can re-upload in future sessions.
+For methodology details, upstream feed databases, or adding custom ingredients, see [Feed Footprint, Land Use & Custom Ingredients](Feed_and_Land_Use.html) and [Methodology (Theoretical Basis)](Theoretical_basis.html).

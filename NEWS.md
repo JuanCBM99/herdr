@@ -4,11 +4,11 @@
   - Replaced legacy `class_flex` with `farm_id` as a first-class identifier across all user inputs, calculation pipelines, tests, and Shiny GUI data tables.
   - Enables multi-farm benchmarking, spatial comparisons, and multi-holding life cycle inventories while strictly separating geographical location (`region`, `subregion`) from holding identity (`farm_id`) and biological management (`animal_tag`).
 - **Upstream Feed Environmental Footprints & Water Deprivation (`calculate_feed_emissions`)**:
-  - Integrated the bundled **INRAE / ADEME ECOALIM v9** and **AGRIBALYSE v3.1** life cycle inventory database (`ecoalim.parquet`) to quantify cradle-to-farm-gate Scope 3 feed production burdens.
+  - Integrated the bundled **INRAE / ADEME / GIS REVALIM ECOALIM v9** and **AGRIBALYSE v3.2** (*Agriculture + Processing* stages) life cycle inventory database (`ecoalim.parquet`), extended with whole-crop cereal/oilseed silages (Fan et al., 2017) and bottom-up Spanish ryegrass/grassland forage LCIs (MAPA 2010 + IPCC 2019 Ch. 11 + EU Reg. 2022/996 Annex IX + Salcedo 2020), to quantify cradle-to-farm-gate Scope 3 feed production burdens.
   - Implemented the international **AWARE** (*Available WAter REmaining*, Boulay et al., 2018) characterization model adopted under the European Commission's **Environmental Footprint (EF 3.1)** standard for freshwater deprivation.
   - Standardized water units across all functional scales: absolute herd water footprints in $\text{Mm}^3\text{ depriv.}$ ($10^6\text{ m}^3\text{ depriv.} = 1\text{ hm}^3\text{ depriv.}$), per animal head in $\text{m}^3\text{ depriv.} / \text{head}$, per commercial product in $\text{m}^3\text{ depriv.} / \text{kg product}$, and per edible protein in $\text{m}^3\text{ depriv.} / \text{kg protein}$.
   - Partitioned feed carbon footprints into fossil inputs ($\text{CO}_2\text{e}_{\text{fossil}}$) and land-use change / deforestation ($\text{CO}_2\text{e}_{\text{luc}}$).
-  - Added dedicated comprehensive methodology vignette: `Feed Environmental Footprint & Water Deprivation (AWARE / EF 3.1)` (`vignettes/Water_and_Feed_Footprint.Rmd`).
+  - Consolidated feed LCA, agroecological land use, LUR, and custom ingredient instructions into `vignettes/Feed_and_Land_Use.Rmd`.
 - **Consolidated Impact Assessment & Functional Units (`generate_impact_assessment`)**:
   - Implemented 5 standardized functional units across modeling and graphics (`plot_herdr_results`): `total` (absolute inventory in Gg CO2e, ha, and Mm3 depriv.), `protein` (intensities per kg edible human protein), `product` (intensities per kg commercial product), `head` (per animal head per year), and `fcr` (Protein Feed Conversion Ratio and human food competition).
   - Adopted the updated **IDF Bulletin 520/2022** physical Net Energy allocation method for dairy systems (3.1 MJ/kg FPCM milk vs. 15.0 MJ/kg live weight gain) to partition impacts and feed intake between milk and surplus meat co-products.
@@ -35,8 +35,9 @@
 - Decoupled dairy cohort detection in aggregation routines to support arbitrary demographic grouping combinations without losing co-product allocation rules.
 - Standardized forage data lookup in `R/utils.R`, deprecating legacy `fao_forages.parquet` in favor of bundled `forages.parquet`.
 - Fully registered package global variables to ensure 0 errors, 0 warnings, and 0 notes under `R CMD check --as-cran`.
-- Expanded test suite to 644 passing unit test assertions across 29 test suites.
-- Reorganized and updated all documentation vignettes (`Introduction.Rmd`, `Herd_Demography.Rmd`, `Manure.Rmd`, `Technical_reference.Rmd`, `Theoretical_basis.Rmd`, `Workflow.Rmd`, `app.Rmd`, `land_use.Rmd`) and modernized `_pkgdown.yml`.
+- **Beef Growing/Fattening Split & `growing` Cohort Role**: Added `growing` as a first-class `production_role` across `calculate_population_cattle()`, `calculate_production()`, `generate_impact_assessment()`, and the Shiny UI so intermediate cohorts (such as `beef_calves_*` transitioning to `beef_fattening_*`) are AAP-scaled cleanly and integrated into enterprise pools without direct slaughter exits.
+- Expanded test suite to 705 passing unit test assertions across 29 test suites.
+- Consolidated package documentation into 6 core vignettes (`app.Rmd`, `Workflow.Rmd`, `Herd_Demography.Rmd`, `Feed_and_Land_Use.Rmd`, `Technical_reference.Rmd`, `Theoretical_basis.Rmd`) and modernized `README.md`, `pkgdown/index.md`, and `_pkgdown.yml`.
 
 
 # herdr 1.0.3

@@ -1,157 +1,111 @@
 ---
-title: "Herd Demography & Population Dynamics"
-output: 
+title: "Herd Demography & Manure Pathways"
+output:
   rmarkdown::html_vignette:
     toc: true
     toc_depth: 3
 vignette: >
-  %\VignetteIndexEntry{Herd Demography & Population Dynamics}
+  %\VignetteIndexEntry{Herd Demography & Manure Pathways}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
+```{r setup, include = FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>"
 )
 ```
 
-# 1. Choosing Your Mode: Manual Census vs. Automatic Cycle
+This guide documents two core scenario configuration topics: herd population modeling (`calculate_population()`) and valid IPCC manure management pathways (`manure_management.csv`).
 
-When running `calculate_population()`, your first decision is whether to provide your own inventory numbers or let `herdr` model the farm's herd structure automatically:
+## Part 1: Herd Demography
+
+### Manual Census vs. Automatic Cycle
+
+`calculate_population()` supports two modes:
 
 ```r
-# Option A: Manual Census (Default)
+# Manual census (default): uses headcounts declared in livestock_census.csv
 calculate_population(automatic_cycle = FALSE)
 
-# Option B: Automatic Biological Cycle
+# Automatic biological cycle: derives replacements and offspring from mature breeders
 calculate_population(automatic_cycle = TRUE)
 ```
 
-### When to use `automatic_cycle = FALSE` (Manual Census)
-* **Real-world farm records:** Choose this when you have actual farm records, historical census data, or you already know the Annual Average Population (AAP) / standing barn places of every cohort.
-* **Direct control:** You fill in `livestock_census.csv` with each group present on the farm (e.g., 100 dairy cows, 27 replacement heifers, 35 feedlot calves). `herdr` uses your figures directly as declared.
+- Use **`automatic_cycle = FALSE`** when you already have observed herd records or Average Annual Population (AAP) counts for every cohort.
+- Use **`automatic_cycle = TRUE`** for scenario or prospective modeling where you declare only mature breeding stock in `livestock_census.csv` and let `herdr` close the herd balance automatically.
 
-### When to use `automatic_cycle = TRUE` (Automatic Demographic Cycle)
-* **Future scenario modeling & prospective studies:** Choose this when planning farm expansions, simulating genetic or management improvements, or conducting prospective environmental impact assessments.
-* **Breeding-only inventory:** You only need to declare your adult breeding animals in `livestock_census.csv` (e.g., mature cows, breeding sows, ewes, or hens).
-* **Automated biological pyramid:** `herdr` automatically models the complete demographic flow: annual births, young animals retained to replace culled adults, and the average standing population in the fattening barn.
+### Universal Demographic Flow
 
----
+In automatic mode, every species follows the same conservation logic:
 
-# 2. The Core Demographic Concept
+1. Start from the mature breeding base declared in `livestock_census.csv`.
+2. Compute annual offspring born (or hatching eggs) from species reproductive rates.
+3. Retain the annual replacement flow required to maintain mature stock (`replacement_rate`).
+4. Route surplus offspring (`annual_births - annual_replacements`) to growing and fattening/slaughter cohorts.
+5. Convert annual cohort throughput into standing headcount using IPCC Average Annual Population (Vol. 4, Ch. 10, Eq. 10.1):
 
-Regardless of the species, livestock farm demography in `herdr` divides animals into two conceptual populations:
+$$\text{AAP} = \text{Annual Cohort Throughput} \times \frac{\text{productive\_period\_days}}{365}$$
 
-1. **The Breeding Base (Permanent Adults):** Animals that live year-round on the farm generating offspring. Because they age, lose productivity, or are culled, a proportion must be replaced periodically to keep the herd size stable.
-2. **The Offspring & Meat Flow (Temporal Cohorts):** All young animals born on the farm. A fraction is retained as replacements to sustain the breeding base, while all remaining surplus animals flow into the fattening barn or slaughterhouse.
+Because surplus slaughter counts are calculated from *annual* births minus *annual* replacement inflows, changing a replacement cohort's rearing duration never distorts commercial slaughter numbers.
 
-### The Universal 5-Step Biological Flow
-Every species in automatic mode follows the exact same chain:
-```
-[Adult Breeding Stock] 
-         │
-         ▼
-  (Births / Eggs Laid)
-         │
-         ├───> [Replacements Retained] (to sustain adult breeding stock)
-         │
-         └───> [Surplus Animals] ──> Fattening / Slaughter Pool ──> [Standing Barn Places (IPCC AAP)]
-```
+### Species-Specific Rules
 
-1. **Start with Mature Breeding Animals:** You declare only the adult breeding parents in `livestock_census.csv`.
-2. **Calculate Offspring Born or Eggs Laid:** Driven by biological reproduction: parturition intervals, prolificacy, litter size, or daily egg output and fertility.
-3. **Deduct Replacements:** The young animals required to replace culled or aged breeding stock are retained on the farm (`replacement_rate`).
-4. **Direct the Surplus to Meat Production:** All offspring not retained for replacement move into the fattening barn / slaughter pool.
-5. **Convert Annual Slaughter Animals into Standing Barn Places (IPCC Formula):** Meat animals do not stay on the farm for 365 days; they only occupy a barn place for their feeding duration (`productive_period_days`). Using the IPCC Average Annual Population (AAP) formula, `herdr` translates the total annual finished animals into the average number of occupied barn places on any given day:  
-   `Standing Places (AAP) = Annual Slaughter Animals * (Days on Feed / 365)`
+| Species | Breeding Base (`livestock_census.csv`) | Reproduction Driver | Replacement Logic | Slaughter / Growing Flow |
+|:---|:---|:---|:---|:---|
+| **Cattle** | `mature_dairy_cattle`, `mature_beef_cattle`, `mature_beef_bull` | `pregnancy_rate` (50:50 sex split) | Two tiers: replacement calves + yearlings (both AAP-scaled; female only in dairy, both sexes in beef) | Dairy surplus $\to$ `feedlot_calves_*` (`slaughter`). Beef surplus $\to$ `beef_calves_*` (`growing`) $\to$ `beef_fattening_*` (`slaughter`), each requiring explicit `productive_period_days`. |
+| **Sheep & Goats** | `mature_sheep_*`, `mature_goat_*` | `pr_sheep_goat` $\times$ $(365 / \text{productive\_period\_days})$ | Single replacement cohort per sex, AAP-scaled | Surplus $\to$ slaughter lambs / kids (`slaughter`), AAP-scaled. |
+| **Swine** | `breeder_sows`, `boars` | `piglets_suckling` $\times$ $(365 / \text{productive\_period\_days})$ *(falls back to $0.85 \times \text{piglets\_born}$, default `12.0`)* | Female gilts (`replacement_sows`), AAP-scaled (boars sourced externally) | Surplus $\to$ `fattening_pigs` (`slaughter`), AAP-scaled. |
+| **Poultry** | `laying_hens`, `free_range_laying_hens`, `breeder_meat_hens` | `eggs_per_year` $\times$ `fertility_rate` | All-in/all-out batch turnover ($365 / \text{productive\_period\_days}$) or explicit `replacement_rate` | Meat breeder chicks $\to$ `broilers` (`slaughter`), AAP-scaled. If `broilers` has a positive count in `livestock_census.csv`, that manual count is preserved without overwriting. |
 
----
+When `replacement_rate` is omitted in `automatic_cycle = TRUE`, `herdr` applies species defaults (`0.27` dairy cows, `0.15` beef cows, `0.125` beef bulls, `0.30` ewes/does, `0.23`–`0.25` rams/bucks, `0.25` sows, `0.30` boars); explicit CSV values (including `0`) always take precedence.
 
-# 3. Conceptual Differences Across Species
+### Role of `productive_period_days`
 
-The differences between species in `herdr` are not arbitrary tool formulas, but direct reflections of **four fundamental zootechnical and management concepts**:
+In `livestock_weights.csv`, `productive_period_days` serves three distinct roles depending on the cohort:
 
----
+1. **Breeding females (ewes, does, sows):** inter-parturition interval in days (e.g., `149` days for sows $\approx 2.45$ farrowings/yr; `200`–`365` days for ewes/does). For mature cows, births are governed directly by `pregnancy_rate`.
+2. **Laying hens and poultry breeders:** commercial laying cycle duration until flock depopulation (e.g., `511` days for layers, `301` days for meat breeders).
+3. **Growing, fattening, and replacement cohorts (all species):** phase duration (days on feed). Used for both AAP scaling and Average Daily Gain ($\text{ADG} = (\text{BW}_{\text{final}} - \text{BW}_{\text{initial}}) / \text{productive\_period\_days}$).
 
-### Concept A: Single Births vs. Multiple Litters vs. Continuous Egg Laying
+## Part 2: Manure Management Pathways
 
-* **Cattle (Single-birth monotocous):**  
-  Cows have a long 9-month gestation and conceive a single calf. Therefore, the biological rhythm is strictly annual (at most 1 calving per cow per year). The main driver of births is the success of breeding: the pregnancy rate (`pregnancy_rate`), which is split equally (50:50) into male and female calves.
-* **Sheep and Goats (Multiple-birth seasonal polytocous):**  
-  Small ruminants have a shorter 5-month gestation. Farm managers can leverage two biological levers:
-  1. *Prolificacy (`pr_sheep_goat`):* Multiple births per parturition (singles, twins, triplets).
-  2. *Parturition frequency:* In traditional seasonal systems, ewes lamb once per calendar year (365-day cycle). In intensified systems with accelerated breeding schedules, the lambing interval is shortened (e.g., 200 days, yielding 1.825 lambings per ewe per year).
-* **Swine (Continuous litter-bearing):**  
-  Sows have high fecundity and are non-seasonal. The key driver is the **farrowing interval** (gestation + lactation + weaning-to-service interval, averaging 148.9 days, or 2.45 litters per sow per year) combined with a large weaned litter size (`piglets_suckling`).
-* **Poultry (Continuous egg laying):**  
-  Birds do not experience mammalian pregnancies or parturitions; they lay eggs continuously throughout a batch laying curve. In broiler breeder flocks, fertile hatching eggs (daily egg output multiplied by fertility rate) hatch into day-old chicks that move directly into broiler houses.
+Manure $\text{CH}_4$ and direct/indirect $\text{N}_2\text{O}$ emissions depend on exact matches between `manure_management.csv` and the IPCC master matrix `ipcc_mm.csv`.
 
----
+Two rules always apply:
 
-### Concept B: Replacement Logic — Who Gets Replaced and How?
+1. **Allocation sum:** within every cohort (`farm_id`, `animal_tag`, `region`, `subregion`), `allocation` must sum to `1.0` (e.g., `0.583` liquid slurry + `0.417` pasture for 7 months indoors / 5 months grazing).
+2. **Strict lowercase:** all system, variant, climate, and moisture descriptors must be lowercase (e.g., `zone_dry`).
 
-* **Ruminants (Cattle, Sheep, Goats):**  
-  In beef cattle (`mature_beef_cattle`, `mature_beef_bull`), sheep, and goats, adult breeding males live on the farm alongside breeding females, so **the farm retains both female and male replacement offspring** (`replacement_rate`). Non-replacement beef calves flow sequentially through two cohorts: suckling/growing calves (`beef_calves_male`, `beef_calves_female`, `production_role = "growing"`) and fattening/finishing cattle (`beef_fattening_male`, `beef_fattening_female`, `production_role = "slaughter"`), each scaled to AAP using its explicit `productive_period_days` in `livestock_weights.csv`. In commercial dairy cattle (`mature_dairy_cattle`), reproduction relies on artificial insemination, so only **female replacements** (`dairy_calves_female_replacement` and `dairy_yearlings_female_replacement`) are retained and surplus male/female calves go to feedlot slaughter.
-* **Swine:**  
-  Internal herd replacement focuses exclusively on the **future breeding mothers** (replacement gilts and sows). Breeding boars are not raised from the fattening herd; modern swine units source specialized boars from external genetic multipliers or rely on artificial insemination.
-* **Poultry:**  
-  Commercial poultry flocks do not replace individual birds as they age. Flocks are managed in complete batches (**all-in / all-out**): the entire flock enters at the same age, lays throughout the batch cycle, and is depopulated all at once for slaughter.  
-  *By default, replacement pullet requirements are derived from batch turnover ($365 / \text{productive\_period\_days}$)*. However, `herdr` also supports defining custom replacement rates for `laying_hens`, `free_range_laying_hens`, and `breeder_meat_hens` in `monogastric_definitions.csv` for flexible multi-cycle or molting scenarios.
+### Storage-Duration Systems (`MCF` depends on storage months and climate)
 
----
+| `system_base` | Valid `system_variant` | `management_months` | `system_climate` | `system_subclimate` | `climate_zone` | `climate_moisture` |
+|:---|:---|:---:|:---:|:---:|:---|:---:|
+| `liquid_slurry` | `with_natural_crust_cover`, `without_natural_crust_cover`, `with_cover` | `1`, `3`, `4`, `6`, `12` | `cool` / `warm` | `boreal`, `temperate`, `tropical` | `zone_dry`, `zone_moist` (+ `zone_wet`, `zone_montane` in tropical) | `dry`, `wet` |
+| `pit_storage` | `below_animal_confinements` | `1`, `3`, `4`, `6`, `12` | `cool` / `warm` | `boreal`, `temperate`, `tropical` | `zone_dry`, `zone_moist` (+ `zone_wet`, `zone_montane` in tropical) | `dry`, `wet` |
+| `anaerobic_lagoon` | `uncovered` | *(blank)* | `cool` / `warm` | `boreal`, `temperate`, `tropical` | `zone_dry`, `zone_moist` (+ `zone_wet`, `zone_montane` in tropical) | `dry`, `wet` |
+| `deep_bedding` | `active_mixing`, `no_mixing` | `>1` | `cool` / `warm` | `boreal`, `temperate`, `tropical` | `zone_dry`, `zone_moist` (+ `zone_wet`, `zone_montane` in tropical) | `dry`, `wet` |
+| `deep_bedding` | `active_mixing`, `no_mixing` | `<1` | `cool`, `temperate`, `warm` | *(blank)* | *(blank)* | `default` |
 
-### Concept C: Rearing Duration (One Year vs. Two Years)
+*(Note: `boreal` applies only under `cool`; `tropical` applies only under `warm`.)*
 
-* **Cattle:**  
-  A replacement heifer typically takes two or more years to reach adult breeding weight and deliver her first calf. Because of this extended growth period, the demographic model establishes **two consecutive age tiers**:
-  1. Replacement calves (first rearing phase, typically 0–12 months): `dairy_calves_female_replacement`, `beef_calves_*_replacement`.
-  2. Replacement yearlings (post-year-1 rearing phase until first calving or breeding entry): `dairy_yearlings_female_replacement`, `beef_yearlings_*_replacement`.
-  Both tiers are scaled to Average Annual Population (AAP) using their respective `productive_period_days / 365` in `livestock_weights.csv` (defaulting to `365` days = 1:1 when omitted), allowing any age at first calving (e.g., 24, 27, 29, or 33 months) to be represented without extra categories.
-* **Sheep, Goats, Swine, and Poultry:**  
-  Young females typically transition directly from a single replacement rearing cohort into productive adults without intermediate yearling tiers; their standing population is likewise scaled to IPCC AAP via `productive_period_days / 365` (defaulting to `365` days when omitted in mammals, or species-specific rearing days in poultry).
+### Standard Systems (Climate-Only)
 
----
+Leave `management_months`, `system_subclimate`, and `climate_zone` blank:
 
-### Concept D: The Dual Role of `productive_period_days` (Inter-Parturition Intervals vs. Life Cycles & AAP)
+| `system_base` | Valid `system_variant` | `system_climate` | `climate_moisture` |
+|:---|:---|:---|:---:|
+| `solid_storage` | `additives`, `bulking_agent_addition`, `covered_compacted`, or *(blank)* | `cool`, `temperate`, `warm` | `default`, `dry`, `wet` |
+| `composting` | `intensive_windrow`, `passive_windrow`, `static_pile`, `vessel` | `cool`, `temperate`, `warm` | `default`, `dry`, `wet` |
+| `anaerobic_digester` | `low_leakage_open_storage`, `low_leak_high_gastight`, `low_leak_low_gastight`, `high_leakage_open_storage`, `high_leakage_high_gastight`, `high_leakage_low_gastight` | `cool`, `temperate`, `warm` | `default`, `dry`, `wet` |
+| `aerobic_treatment` | `forced_aeration`, `natural_aeration` | `cool`, `temperate`, `warm` | `default`, `dry`, `wet` |
+| `poultry_manure` | `with_litter`, `without_litter` | `cool`, `temperate`, `warm` | `default`, `dry`, `wet` |
+| `pasture_range_paddock`, `daily_spread`, `dry_lot`, `burned_for_fuel` | *(blank)* | `cool`, `temperate`, `warm` | `default`, `dry`, `wet` |
 
-The parameter `productive_period_days` in `livestock_weights.csv` serves two distinct biological purposes depending on the animal cohort:
+### Climate & Moisture Conventions
 
-1. **For Adult Breeding Females (except laying hens): Inter-Parturition Interval**  
-   For ewes, does, and sows, `productive_period_days` represents the **period between consecutive births** (lambing, kidding, or farrowing interval), giving an annual parturition frequency of $365 / \text{productive\_period\_days}$:
-   * **Sheep and Goats:** `365` days in annual seasonal systems, or shortened (e.g., `200` to `240` days) in accelerated intensive breeding schedules.
-   * **Swine:** Averages `149` days (115 d gestation + 21–28 d lactation + return to estrus), yielding $365 / 149 \approx 2.45$ farrowings per sow per year.
-   * **Cattle:** Typically `365` days (1 calving opportunity per year; actual annual births are scaled directly by `pregnancy_rate` rather than $365 / \text{productive\_period\_days}$).
+- **`system_climate` (Mean Annual Temperature):** `cool` (< 15 C), `temperate` (15–25 C), `warm` (> 25 C).
+- **`climate_moisture`:** match `zone_wet` / `zone_moist` / `zone_montane` to `wet` and `zone_dry` to `dry`. For standard systems, IPCC 2019 distinguishes `EF4` volatilization factors between `wet` (`0.014`), `dry` (`0.005`), and `default` (`0.010`).
 
-2. **For Laying Hens & Poultry Breeders: Flock Laying Cycle**  
-   Birds follow an all-in / all-out batch dynamic. `productive_period_days` represents the **commercial laying cycle duration** in the barn until depopulation (e.g., `511` days for commercial layers, `301` days for meat breeders). In the absence of an explicit replacement rate, flock turnover is $365 / \text{productive\_period\_days}$.
-
-3. **For All Other Cohorts (Growing, Fattening, and Replacement Stock): Life Cycle / Days on Feed**  
-   For meat animals and rearing stock across **all species** (cattle, sheep, goats, swine, and poultry), `productive_period_days` represents their **entire life-stage duration** (days on feed from birth/weaning to slaughter or entry into the next phase; e.g., `42` days for broilers, `110` days for fattening pigs, `70` days for feedlot lambs, `75` days for replacement gilts, `365` days for 24-month dairy heifers, or `639` days for 33-month extensive beef heifers).  
-   * Every growing, fattening, and replacement cohort uses the exact same **IPCC Average Annual Population (AAP, Vol. 4, Ch. 10, Eq. 10.1)** principle:  
-     $$\text{Standing Places (AAP)} = \text{Annual Cohort Throughput} \times \left(\frac{\text{productive\_period\_days}}{365}\right)$$  
-     *(While annual births minus annual replacement flows determine the surplus entering slaughter, ensuring replacement duration never distorts the slaughter headcount.)*
-   * It also determines the Average Daily Gain (ADG) used for energy and nitrogen retention calculations:  
-     $$\text{ADG} = \frac{BW_{final} - BW_{initial}}{\text{productive\_period\_days}}$$
-
----
-
-# 4. Summary of Associated Parameter Columns
-
-| Species | Base Adult Tag in `livestock_census.csv` | Productivity Column & Source File | Replacement Column & Source File | Cycle Duration Column (`productive_period_days` in `livestock_weights.csv`) |
-| :--- | :--- | :--- | :--- | :--- |
-| **Cattle** | `mature_dairy_cattle`, `mature_beef_cattle`, `mature_beef_bull` | `pregnancy_rate` (`ruminant_definitions.csv`) | `replacement_rate` (`ruminant_definitions.csv` — females in dairy; both sexes in beef) | `365` d for cows; feeding duration for feedlot calves |
-| **Sheep** | `mature_sheep_female_*`, `mature_sheep_male_*` | `pr_sheep_goat` (`ruminant_definitions.csv`) | `replacement_rate` (`ruminant_definitions.csv` — both sexes) | Lambing interval (e.g. 200–365 d) for ewes; feeding duration for lambs |
-| **Goats** | `mature_goat_female_*`, `mature_goat_male_*` | `pr_sheep_goat` (`ruminant_definitions.csv`) | `replacement_rate` (`ruminant_definitions.csv` — both sexes) | Kidding interval (e.g. 200–365 d) for does; feeding duration for kids |
-| **Swine** | `breeder_sows`, `boars` | `piglets_suckling` (`monogastric_definitions.csv`) | `replacement_rate` (`monogastric_definitions.csv` — sows only) | Farrowing interval (e.g. 149 d) for sows; feeding duration (110 d) for pigs |
-| **Poultry** | `laying_hens`, `free_range_laying_hens`, `breeder_meat_hens` | `fertility_rate`, `eggs_per_year` (`monogastric_definitions.csv`) | `replacement_rate` (`monogastric_definitions.csv`) | Laying flock cycle (e.g. 441–511 d) for hens; life cycle (e.g. 42 d) for broilers |
-
----
-
-# 5. Next Steps
-
-* [Technical File Reference](Technical_reference.html) — detailed column-by-column descriptions of all CSV templates.
-* [R Workflow](Workflow.html) — full execution walkthrough in R.
-* [App Workflow](app.html) — interactive guide for the Shiny application.
-* [Theoretical Basis: IPCC Tier 2](Theoretical_basis.html) — mathematical formulas for enteric methane, manure, and nitrogen.
+For the full mathematical equations ($VS$, $B_0$, $MCF$, $EF_3$, $EF_4$, $EF_5$), see [Methodology & Equations](Theoretical_basis.html).

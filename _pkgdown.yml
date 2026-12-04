@@ -11,43 +11,24 @@ navbar:
   left:
     - icon: fa-home
       href: index.html
-    - text: "Getting Started"
+      aria-label: Home
+    - text: "Guides"
       icon: fas fa-book-open
       menu:
-        - text: "Overview & Features"
-          href: articles/Introduction.html
-        - text: "R Scripting Workflow"
-          href: articles/Workflow.html
-        - text: "Interactive Shiny App"
+        - text: "Web Application"
           href: articles/app.html
-    - text: "How-To Guides"
-      icon: fas fa-map-signs
-      menu:
-        - text: "Herd Demography & Life Cycles"
+        - text: "R Workflow & Worked Example"
+          href: articles/Workflow.html
+        - text: "Herd Demography & Manure Pathways"
           href: articles/Herd_Demography.html
-        - text: "Manure Management Pathways"
-          href: articles/Manure.html
-        - text: "Feed Land Competition & Trade"
-          href: articles/land_use.html
-        - text: "Feed Water & Carbon Footprint (AWARE)"
-          href: articles/Water_and_Feed_Footprint.html
-        - text: "Adding a Custom Feed Ingredient"
-          href: articles/Adding_Ingredient.html
-    - text: "Case Studies"
-      icon: fas fa-tools
-      menu:
-        - text: "1. Dairy Cattle (Basic)"
-          href: articles/Easy_Example.html
-        - text: "2. Regional Variations (Moderate)"
-          href: articles/Moderate_Example.html
-        - text: "3. Intensive Multi-Cohort AAP (Advanced)"
-          href: articles/Difficult_Example.html
+        - text: "Feed Footprint, Land Use & Custom Ingredients"
+          href: articles/Feed_and_Land_Use.html
     - text: "Reference"
       icon: fas fa-database
       menu:
-        - text: "Technical Data Dictionary"
+        - text: "Data Dictionary"
           href: articles/Technical_reference.html
-        - text: "Theoretical Basis (IPCC Tier 2 & GLEAM)"
+        - text: "Methodology (Theoretical Basis)"
           href: articles/Theoretical_basis.html
         - text: "Function Reference (R API)"
           href: reference/index.html
@@ -122,28 +103,15 @@ reference:
       - herdr_get_ecoalim_path
 
 articles:
-  - title: "Getting Started"
-    desc: "Essential guides to get up and running with herdr in R or through the web GUI."
+  - title: "Guides"
+    desc: "Practical guides for using herdr through the web application or in R."
     contents:
-      - Introduction
-      - Workflow
       - app
-  - title: "How-To Guides"
-    desc: "Problem-oriented guides explaining key biological, spatial, and nutritional modules."
-    contents:
+      - Workflow
       - Herd_Demography
-      - Manure
-      - land_use
-      - Water_and_Feed_Footprint
-      - Adding_Ingredient
-  - title: "Case Studies"
-    desc: "Step-by-step reproducible examples from farm-scale to complex multi-cohort systems."
-    contents:
-      - Easy_Example
-      - Moderate_Example
-      - Difficult_Example
+      - Feed_and_Land_Use
   - title: "Methodology & Reference"
-    desc: "Complete mathematical formulations, data schemas, and database dictionaries."
+    desc: "Mathematical formulations, input/output schemas, and reference databases."
     contents:
       - Technical_reference
       - Theoretical_basis

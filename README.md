@@ -1,6 +1,6 @@
 # herdr <img src="man/figures/logo.png" align="right" height="139" alt="herdr logo" />
 
-[![Project Status: Active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active) [![R-CMD-check](https://github.com/JuanCBM99/herdr/actions/workflows/build.yaml/badge.svg)](https://github.com/JuanCBM99/herdr/actions/workflows/build.yaml) [![docs](https://github.com/JuanCBM99/herdr/actions/workflows/docs.yaml/badge.svg)](https://github.com/JuanCBM99/herdr/actions/workflows/docs.yaml) [![codecov](https://codecov.io/gh/JuanCBM99/herdr/branch/dev/graph/badge.svg?token=GMIP6FM869)](https://codecov.io/gh/JuanCBM99/herdr) [![test-coverage](https://github.com/JuanCBM99/herdr/actions/workflows/test-coverage.yaml/badge.svg)](https://github.com/JuanCBM99/herdr/actions/workflows/test-coverage.yaml) [![Tutorial](https://img.shields.io/badge/Video-Tutorial-red?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=wmGIQ3g-ZFk) [![Made with R](https://img.shields.io/badge/Made%20with-R-276DC3.svg)](https://www.r-project.org/)
+[![Project Status: Active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active) [![R-CMD-check](https://github.com/JuanCBM99/herdr/actions/workflows/build.yaml/badge.svg)](https://github.com/JuanCBM99/herdr/actions/workflows/build.yaml) [![docs](https://github.com/JuanCBM99/herdr/actions/workflows/docs.yaml/badge.svg)](https://github.com/JuanCBM99/herdr/actions/workflows/docs.yaml) [![codecov](https://codecov.io/gh/JuanCBM99/herdr/branch/main/graph/badge.svg?token=GMIP6FM869)](https://codecov.io/gh/JuanCBM99/herdr) [![test-coverage](https://github.com/JuanCBM99/herdr/actions/workflows/test-coverage.yaml/badge.svg)](https://github.com/JuanCBM99/herdr/actions/workflows/test-coverage.yaml) [![Tutorial](https://img.shields.io/badge/Video-Tutorial-red?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=wmGIQ3g-ZFk) [![Made with R](https://img.shields.io/badge/Made%20with-R-276DC3.svg)](https://www.r-project.org/)
 
 `herdr` estimates greenhouse gas emissions, feed-related land and water footprints, livestock production, and protein efficiency (including DIAAS and Land Use Ratio) for cattle, sheep, goats, swine, and poultry using IPCC Tier 2 and FEDNA methodologies.
 
@@ -38,11 +38,11 @@ results$totals
 results$intensities
 
 # Plot results or launch the Shiny app locally
-plot_herdr_results(results, metric = "ghg", unit = "protein")
+plot_herdr_results(results, impact_category = "ghg", functional_unit = "protein")
 run_herdr_app()
 ```
 
-On the first local run requiring feed-origin trade tracing, `herdr` downloads and caches the FAOSTAT background datasets (~187 MB) once. Full methodology, input formats, and worked examples are available in the [documentation](https://juancbm99.github.io/herdr/).
+On the first local run, `herdr` downloads and caches the FAOSTAT background datasets (`fao_crops.parquet`, ~24 MB; `fao_trade_matrix.parquet`, ~187 MB when bilateral trade tracing is used) once. Full methodology, input formats, and worked examples are available in the [documentation](https://juancbm99.github.io/herdr/).
 
 ## Citation
 

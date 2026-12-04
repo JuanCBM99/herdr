@@ -1,264 +1,137 @@
 ---
-title: "General Workflow: Step-by-Step Scripting Guide"
-output: 
+title: "R Workflow & Worked Example"
+output:
   rmarkdown::html_vignette:
     toc: true
     toc_depth: 3
 vignette: >
-  %\VignetteIndexEntry{General Workflow: Step-by-Step Scripting Guide}
+  %\VignetteIndexEntry{R Workflow & Worked Example}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
+```{r setup, include = FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>"
 )
 ```
 
-# Introduction
+This guide covers the standard R workflow for `herdr`: initializing a project, organizing input tables, running individual modules or a full impact assessment, and scaling to multi-region or automatic herd-cycle scenarios.
 
-This guide walks you through building and executing a complete livestock environmental and nutritional assessment in R from scratch using **`herdr`**.
+## 1. Project Setup
 
-Whether you are modeling a single dairy farm, an intensive swine or poultry operation, or a national inventory across regions, following this structured workflow ensures full consistency across IPCC Tier 2 greenhouse gases, upstream feed LCA & water deprivation (EF 3.1 / AWARE), agroecological land competition, and edible protein outputs.
-
----
-
-# 1. Installation & Environment Setup
-
-## Step 1: Install and Load `herdr`
-
-Install the package directly from GitHub:
+Create a working directory with editable CSV templates and bundled reference examples:
 
 ```r
-if (!requireNamespace("remotes", quietly = TRUE)) {
-  install.packages("remotes")
-}
-
-remotes::install_github("JuanCBM99/herdr")
 library(herdr)
-```
-
-## Step 2: Initialize Your Working Directory
-
-Run `herdr_init()` in your R console or project root:
-
-```r
 herdr_init()
 ```
 
-This creates two standard folders in your working directory (an `output/` folder is created automatically when saving results with `saveoutput = TRUE`):
+`herdr_init()` creates two directories:
 
-* **`user_data/`**: The active working directory containing 11 CSV files split cleanly into two groups:
-  * **7 Farm Scenario Files (edit these):** `livestock_census.csv`, `livestock_weights.csv`, `ruminant_definitions.csv`, `monogastric_definitions.csv`, `diet_profiles.csv`, `diet_ingredients.csv`, and `manure_management.csv` *(single-species projects only need their own definitions file)*.
-  * **4 Reference Libraries (leave untouched unless adding custom ingredients/factors):** `feed_characteristics.csv`, `mapping.csv`, `ipcc_coefficients.csv`, and `ipcc_mm.csv`. Background databases (`forages.parquet`, `fao_crops.parquet`, `fao_trade_matrix.parquet`, `ecoalim.parquet`) are resolved automatically via bundled assets and central cache.
-* **`Examples/`**: Pre-configured baseline datasets (`Blank_IPCC_2019`, `Level1_Spain_Dairy_Cattle_2015`, `Level2_Spain_Dairy_Cattle_2015`, `Monogastric_Example`, `Video_Example`) ready to use as templates.
+- `user_data/`: active project files — 7 scenario CSVs you edit (`livestock_census.csv`, `livestock_weights.csv`, `ruminant_definitions.csv`, `monogastric_definitions.csv`, `diet_profiles.csv`, `diet_ingredients.csv`, `manure_management.csv`) and 4 reference libraries (`feed_characteristics.csv`, `mapping.csv`, `ipcc_coefficients.csv`, `ipcc_mm.csv`).
+- `Examples/`: five ready-to-run templates (`Blank_IPCC_2019`, `Level1_Spain_Dairy_Cattle_2015`, `Level2_Spain_Dairy_Cattle_2015`, `Monogastric_Example`, `Video_Example`).
 
----
+When `saveoutput = TRUE` (the default), results are written to `output/`.
 
-# 2. Project Architecture, Demographic Keys & Strict Taxonomy
+## 2. Cohort Keys & Taxonomy
 
-All data tables in `herdr` are linked using **four primary demographic cohort keys**:
+All scenario tables join by exact lowercase string matching on four keys:
 
-```text
-┌────────────────────────────────────────────────────────────────────────────────────────┐
-│                          PRIMARY DEMOGRAPHIC COHORT KEYS                               │
-├─────────────────┬─────────────────────────┬──────────────┬─────────────────────────────┤
-│  farm_id        │  animal_tag             │  region      │  subregion                  │
-│  (Mandatory)    │  (Mandatory)            │  (Optional)  │  (Optional)                 │
-│  e.g., "farm_1" │  e.g., "dairy_cows"     │  e.g., spain │  e.g., "north"              │
-└─────────────────┴─────────────────────────┴──────────────┴─────────────────────────────┘
-```
+- **`farm_id`** (required): farm or holding identifier (e.g., `farm_1`).
+- **`animal_tag`** (required): cohort identifier (e.g., `mature_dairy_cattle`, `fattening_pigs`).
+- **`region`** (optional): country or macro-region (e.g., `spain`).
+- **`subregion`** (optional): administrative or management sub-unit (e.g., `north`).
 
-> ⚠️ **Critical Join & Ordering Rules:**
-> 1. **Exact Key Matching:** Every unique combination of `farm_id`, `animal_tag`, `region`, and `subregion` declared in `livestock_census.csv` must match the definition, weight, and manure tables exactly (all four keys are read as character strings, preserving leading zeros such as `"001"` or `"08019"`). Canonical IPCC/system descriptors use lowercase with underscores.
-> 2. **Spatial vs. Management Grouping:** Together, `(farm_id, region, subregion)` define a physical farm/location. Different management phases or housing variants within the same farm (e.g., lactating vs. dry cows, or caged vs. free-range hens) should share the same `(farm_id, region, subregion)` and be distinguished via `animal_tag` so their enterprise intensities integrate properly in output tables.
-> 3. **Preserved Row Order:** The top-to-bottom row order in `livestock_census.csv` is preserved in all output tables (`results$totals`, `results$intensities`) and bar charts (`plot_herdr_results()`).
+Cohorts belonging to the same physical enterprise share `(farm_id, region, subregion)` so that breeding/rearing overheads are integrated into commercial outputs in `results$intensities`. The row order in `livestock_census.csv` controls display order in tables and plots.
 
-### Strict Taxonomy (`animal_type`, `animal_subtype`, `production_role`)
+`ruminant_definitions.csv` and `monogastric_definitions.csv` enforce strict values:
 
-To guarantee unambiguous biophysical allocation and manure factor lookups, `herdr` enforces strict values in `ruminant_definitions.csv` and `monogastric_definitions.csv` (no legacy aliases or empty strings allowed):
-
-| Table | `animal_type` (Strict) | `animal_subtype` (Strict) | `production_role` (Strict) |
+| File | `animal_type` | `animal_subtype` | `production_role` |
 |:---|:---|:---|:---|
-| **`ruminant_definitions.csv`** | `cattle`, `sheep`, `goat` | `dairy` or `meat` | `mature`, `replacement`, or `slaughter` |
-| **`monogastric_definitions.csv`** | `swine` | `meat` | `mature`, `replacement`, or `slaughter` |
-| **`monogastric_definitions.csv`** | `poultry` | `meat` or `layer` | `mature`, `replacement`, or `slaughter` |
+| `ruminant_definitions.csv` | `cattle`, `sheep`, `goat` | `dairy`, `meat` | `mature`, `replacement`, `growing`, `slaughter` |
+| `monogastric_definitions.csv` | `swine` | `meat` | `mature`, `replacement`, `growing`, `slaughter` |
+| `monogastric_definitions.csv` | `poultry` | `meat`, `layer` | `mature`, `replacement`, `growing`, `slaughter` |
 
----
+See the [Data Dictionary](Technical_reference.html) for the full column-by-column schema.
 
-# 3. Preparing Input Tables (`user_data/`)
+## 3. Worked Example (Modular Execution)
 
-You can edit the CSV templates located in `user_data/` using any spreadsheet editor, the interactive Shiny App (`run_herdr_app()`), or programmatically in R. For the full column-by-column schema, see the [Technical Data Dictionary](Technical_reference.html).
+The bundled `Level1_Spain_Dairy_Cattle_2015` dataset models national mature dairy cattle in Spain (2015). All core physiological, direct emission, upstream feed, and production modules run offline directly from the package data:
 
-### Summary of Required Input Tables:
-
-| Domain | File | Primary Purpose | Key Columns |
-|:---|:---|:---|:---|
-| **1. Population** | `livestock_census.csv` | Animal head counts (AAP) & display order | `farm_id`, `animal_tag`, `region`, `subregion`, `population` |
-| **2. Body Weights** | `livestock_weights.csv` | Weight boundaries & cycle lengths | `adult_weight_kg`, `productive_period_days`, `initial_weight_kg`, `final_weight_kg` |
-| **3. Definitions** | `ruminant_definitions.csv` <br> `monogastric_definitions.csv` | Species taxonomy, IPCC/FEDNA traits & yields | `animal_type`, `animal_subtype`, `production_role`, `diet_tag`, `replacement_rate` |
-| **4. Feeding Rations**| `diet_profiles.csv` <br> `diet_ingredients.csv` | Macro shares & micro feedstuffs | `forage_share`, `concentrate_share`, `ingredient`, `ingredient_share` |
-| **5. Manure Systems** | `manure_management.csv` | Housing, storage & pasture shares | `system_base`, `system_variant`, `system_climate`, `b_0`, `allocation` |
-
-### Two Golden Rules for Diets & Manure:
-1. **Diet Proportions:** In `diet_profiles.csv`, `forage_share + concentrate_share + milk_share + milk_replacer_share` must sum to **100%**. In `diet_ingredients.csv`, `ingredient_share` values must sum to **100%** within each active category.
-2. **Manure Allocations:** In `manure_management.csv`, the sum of `allocation` for each unique cohort must equal exactly **1.0** (100%).
-
----
-
-# 4. Executing the Environmental Assessment
-
-## 4.1. Consolidated Pipeline (`generate_impact_assessment`)
-
-The fastest and most complete way to run the model is `generate_impact_assessment()`. It executes the entire upstream chain (energy balance, DMI, enteric fermentation, manure management, upstream feed LCA & water deprivation, agroecological land use, and GLEAM production) and returns a **named list with two dataframes**:
-
-* **`results$totals`** (saved to `output/total_emissions_and_land_use.csv`): **Table 1 — Absolute Bio-Environmental Inventory & Per-Head Metrics** for every cohort.
-* **`results$intensities`** (saved to `output/product_intensities.csv`): **Table 2 — Enterprise-Integrated Commercial & Nutritional Intensities** across milk, meat, eggs, wool, edible protein, human-edible Protein FCRs (Wilkinson, 2011), DIAAS-adjusted `EPCR_DIAAS` / `PQR` (Ertl et al., 2016a, 2016b), and Land Use Ratio `LUR` (van Zanten et al., 2016; Hennessy et al., 2021; GAEZ v5).
-
-```r
+```{r worked-example, message = FALSE, warning = FALSE}
 library(herdr)
 
-# Run full assessment for reference year 2024
+ex_dir <- system.file("Examples/Level1_Spain_Dairy_Cattle_2015", package = "herdr")
+
+# 1. Dry matter intake (kg DM / head / day)
+dmi <- calculate_DMI(saveoutput = FALSE, data_dir = ex_dir)
+dmi[, c("animal_tag", "GE_MJday", "DMI_kgday", "DMI_bw_pct")]
+
+# 2. Direct enteric CH4 and manure CH4
+enteric <- calculate_emissions_enteric(saveoutput = FALSE, data_dir = ex_dir)
+manure  <- calculate_CH4_manure(saveoutput = FALSE, data_dir = ex_dir)
+
+data.frame(
+  animal_tag       = enteric$animal_tag,
+  CH4_enteric_Gg   = round(enteric$total_CH4_enteric_Ggyear, 2),
+  CH4_manure_Gg    = round(sum(manure$total_CH4_mm_kgyear) / 1e6, 2)
+)
+
+# 3. Upstream feed carbon and AWARE water footprints
+feed <- calculate_feed_emissions(saveoutput = FALSE, data_dir = ex_dir, DMI_df = dmi)
+feed[, c("animal_tag", "feed_CO2e_total_kg_year", "feed_CO2e_luc_kg_year", "feed_water_m3_year")]
+
+# 4. Physical production and edible protein outputs
+prod <- calculate_production(saveoutput = FALSE, data_dir = ex_dir)
+prod[, c("animal_tag", "milk_FPCM_kg", "meat_carcass_weight_kg", "total_protein_kg", "total_HDP_kg")]
+```
+
+## 4. Full Integrated Assessment & Plotting
+
+`generate_impact_assessment()` orchestrates the entire pipeline — population, energy, enteric CH4, manure CH4 and N2O, feed LCA and water, FAOSTAT land use, production, biophysical co-product allocation (IDF 2022), DIAAS protein efficiency (`EPCR_DIAAS`, `PQR`), and Land Use Ratio (`LUR`):
+
+```r
 results <- generate_impact_assessment(
-  farm_country    = "Spain",
-  year            = 2024,
-  automatic_cycle = FALSE,
-  gwp_report      = "AR5",
-  saveoutput      = TRUE
+  farm_country = "Spain",
+  year         = 2024,
+  gwp_report   = "AR5",
+  data_dir     = "user_data"
 )
 
-# Inspect Table 1: Absolute cohort inventory & per-head footprints
-head(results$totals)
+# Table 1: Cohort-level emissions, land, water, and per-head footprints
+results$totals
 
-# Inspect Table 2: Enterprise-integrated product & protein intensities
-head(results$intensities)
+# Table 2: Enterprise product, protein, DIAAS, and LUR intensities
+results$intensities
 ```
 
-### How Table 1 (`totals`) and Table 2 (`intensities`) Work Together:
+> **Background datasets:** The first time `calculate_land_use()` or `generate_impact_assessment()` runs, `herdr` downloads and caches `fao_crops.parquet` (~24 MB) and, when any `country_of_origin` is `NA`, `fao_trade_matrix.parquet` (~187 MB). Both files are stored once in `herdr_cache_dir()` and reused automatically.
 
-| Output Table | Scope & Purpose | Key Columns |
-|:---|:---|:---|
-| **Table 1 (`results$totals`)** | **Direct Cohort Inventory:** Reports the exact direct emissions, feed intake, land use, water deprivation, and per-head footprint of each individual cohort (`mature`, `replacement`, `slaughter`). | `feed_intake_kg`, `feed_CP_total_kg`, `feed_CP_human_edible_kg`, `feed_HDP_kg`, `CO2eq_enteric`, `CO2eq_manure`, `CO2eq_N2O_direct`, `CO2eq_N2O_indirect`, `CO2eq_feed_fossil_Gg`, `CO2eq_feed_luc_Gg`, `CO2eq_Total_Gg`, `CO2eq_cradle_to_farm_Gg`, `Land_cropland_m2`, `Land_grassland_convertible_m2`, `Land_grassland_unconvertible_m2`, `Land_m2`, `potential_crop_HDP_kg`, `Water_feed_m3`, `CO2eq_Total_head`, `CO2eq_cradle_to_farm_head`, `Land_head`, `Water_head` |
-| **Table 2 (`results$intensities`)** | **Enterprise-Integrated Intensities:** Groups cohorts by enterprise `(farm_id, region, subregion, animal_type, animal_subtype)` and attributes non-commercial rearing/breeding overhead (`replacement` and `mature` breeders) to commercial outputs (`milk`, `meat`, `egg`, `wool`, `protein`). | `milk_FPCM_kg`, `meat_carcass_weight_kg`, `egg_fresh_kg`, `wool_kg`, `total_protein_kg`, `total_HDP_kg`, `GHG_intensity_*`, `GHG_cradle_to_farm_*`, `Land_intensity_*`, `Water_intensity_*`, `Protein_FCR_total`, `Protein_FCR_human_edible`, `EPCR_DIAAS`, `PQR`, `LUR` |
-
----
-
-## 4.2. Modular Step-by-Step Execution
-
-Researchers seeking intermediate physiological outputs can run individual modules sequentially:
+Results can be plotted directly with `plot_herdr_results()`:
 
 ```r
-# 1. Animal Demography & Population Balance
-pop_data <- calculate_population(automatic_cycle = FALSE)
+# GHG footprint per kg edible protein (Scope 1 + feed fossil + feed LUC)
+plot_herdr_results(results, impact_category = "ghg", functional_unit = "protein")
 
-# 2. Weighted Nutritional Diet Characteristics
-feed_vars <- calculate_weighted_variable()
+# Agroecological land use (cropland vs. convertible / unconvertible grassland)
+plot_herdr_results(results, impact_category = "land", functional_unit = "total")
 
-# 3. Gross Energy Intake (GE) & Monogastric Metabolizable Energy (ME)
-ge_data <- calculate_ge()
-mono_me <- calculate_monogastric_energy()
+# Water deprivation (AWARE) per kg commercial product
+plot_herdr_results(results, impact_category = "water", functional_unit = "milk")
 
-# 4. Dry Matter Intake (DMI) & Volatile Solids (VS)
-dmi_data <- calculate_DMI()
-vs_data  <- calculate_vs()
+# Protein efficiency (FCR, EPCR_DIAAS, PQR) and Land Use Ratio (LUR)
+plot_herdr_results(results, impact_category = "fcr")
 
-# 5. Enteric Methane Emissions (CH4)
-enteric_emiss <- calculate_emissions_enteric()
-
-# 6. Manure Methane & Nitrous Oxide (CH4, Direct & Indirect N2O)
-manure_ch4     <- calculate_CH4_manure()
-manure_n2o_dir <- calculate_N2O_direct_manure()
-manure_n2o_vol <- calculate_N2O_indirect_volatilization()
-manure_n2o_lea <- calculate_N2O_indirect_leaching()
-
-# 7. Upstream Feed LCA (Fossil vs LUC CO2e) & AWARE Water Deprivation
-feed_lca <- calculate_feed_emissions()
-
-# 8. Feed Land Use Footprint & FAO Trade Origin
-land_data <- calculate_land_use(farm_country = "Spain", year = 2024)
-
-# 9. Animal Productivity & Edible Human Protein (GLEAM)
-prod_data <- calculate_production()
+# Three-panel overview (GHG, land, water)
+plot_herdr_results(results, impact_category = "overview")
 ```
 
----
+## 5. Scaling Up: Regions, Multi-Cohort Herds & Automatic Cycles
 
-# 5. Visualizing & Benchmarking Results
-
-Pass `results` directly to `plot_herdr_results()` to generate publication-ready stacked `ggplot2` charts. You can combine any **`impact_category`** (`"ghg"`, `"land"`, `"water"`, `"overview"`, `"fcr"`) with any **`functional_unit`** (`"total"`, `"product"`, `"milk"`, `"meat"`, `"egg"`, `"wool"`, `"protein"`, `"head"`, `"fcr"`):
-
-```r
-# 1. Multi-Impact Overview (Carbon, Land, and Water panels side by side)
-p_overview <- plot_herdr_results(
-  df              = results,
-  group_cols      = c("animal_type", "region"),
-  func_name       = "generate_impact_assessment",
-  impact_category = "overview",
-  functional_unit = "total"
-)
-
-# 2. Carbon Footprint per kg Commercial Product (Scope 1 + Feed Fossil + Feed LUC)
-p_product_ghg <- plot_herdr_results(
-  df              = results,
-  group_cols      = c("animal_type", "animal_subtype"),
-  func_name       = "generate_impact_assessment",
-  impact_category = "ghg",
-  functional_unit = "product"
-)
-
-# 3. Agroecological Land Footprint per kg Edible Protein (m2 / kg human protein)
-p_protein_land <- plot_herdr_results(
-  df              = results,
-  group_cols      = c("animal_tag"),
-  func_name       = "generate_impact_assessment",
-  impact_category = "land",
-  functional_unit = "protein"
-)
-
-# 4. AWARE Water Deprivation per Animal Head (m3 depriv. / head / year)
-p_head_water <- plot_herdr_results(
-  df              = results,
-  group_cols      = c("animal_type"),
-  func_name       = "generate_impact_assessment",
-  impact_category = "water",
-  functional_unit = "head"
-)
-
-# 5. Protein Feed Conversion, Human Food Competition & DIAAS Quality (Wilkinson 2011; Ertl et al. 2016b)
-p_fcr <- plot_herdr_results(
-  df              = results,
-  group_cols      = c("animal_type", "animal_subtype"),
-  func_name       = "generate_impact_assessment",
-  impact_category = "fcr",
-  functional_unit = "fcr"
-)
-
-# Display chart
-print(p_product_ghg)
-
-# Export chart to disk
-ggplot2::ggsave("output/product_intensity_chart.png", plot = p_product_ghg, width = 10, height = 6, dpi = 300)
-```
-
----
-
-# 6. Common Issues & Troubleshooting
-
-| Issue / Alert | Cause | Solution |
-|:---|:---|:---|
-| **Missing Cohorts Error** | An `animal_tag` in Census is missing in definitions, weights, or manure tables. | Ensure all 4 keys (`farm_id`, `animal_tag`, `region`, `subregion`) match across all input tables. |
-| **Invalid `animal_subtype` or `production_role`** | A non-standard value (e.g. `beef`, `other`, or blank) was entered in definitions. | Use strictly `dairy` or `meat` for ruminants, `meat` for swine, `meat` or `layer` for poultry, and `mature`, `replacement`, or `slaughter` for `production_role`. |
-| **Shares do not sum to 100%** | Diet category or ingredient proportions do not sum to 100. | Adjust `forage_share`, `concentrate_share`, etc. in `diet_profiles.csv`, or `ingredient_share` in `diet_ingredients.csv`. |
-| **Manure allocation != 1.0** | Allocations for a cohort do not sum to 1.0. | Adjust `allocation` values in `manure_management.csv` so their sum equals exactly 1.0 per cohort. |
-| **Unknown Ingredient** | An ingredient in diets is missing in reference libraries. | Add the ingredient to `feed_characteristics.csv` and `mapping.csv` (see [Adding a New Ingredient](Adding_Ingredient.html)). |
-
----
-
-# Next Steps
-
-* [Technical Data Dictionary](Technical_reference.html) — detailed column-by-column schema and database connectors.
-* [Interactive Shiny App](app.html) — walk through the graphical interface.
-* [Herd Demography & Population Dynamics](Herd_Demography.html) — reproductive cycles, AAP rules, and automatic closures.
-* [Theoretical Basis](Theoretical_basis.html) — complete mathematical formulation (IPCC Tier 2, GLEAM, IDF 2022, and Enterprise Attribution).
+- **Multi-region or multi-farm comparisons** (see `Examples/Level2_Spain_Dairy_Cattle_2015`): add rows with distinct `farm_id`, `region`, or `subregion` values across all input tables. Cohorts with different diets or climates use distinct `diet_tag` values and climate parameters, and can be aggregated with `group_cols = c("region", "subregion")` in `plot_herdr_results()`.
+- **Automatic herd demography** (`automatic_cycle = TRUE`): declare only mature breeding stock in `livestock_census.csv`; `herdr` derives replacements, growing phases (such as `beef_calves_*` and `beef_fattening_*`), and standing slaughter places using IPCC Average Annual Population (AAP). See [Herd Demography & Manure](Herd_Demography.html).
+- **Custom GWP values:** choose `"SAR"`, `"AR4"`, `"AR5"`, or `"AR6"`, or pass a custom named vector via `gwp_report = c(CH4 = 27, N2O = 273)`.
+- **Filtering subsets:** pass `farm_id`, `region`, `subregion`, `animal` (`animal_type`), or `type` (`animal_subtype`) vectors to `generate_impact_assessment()` to evaluate specific strata without editing the CSV files.
+- **Feed LCA, land competition & equations:** see [Feed Footprint, Land Use & Custom Ingredients](Feed_and_Land_Use.html) and [Methodology (Theoretical Basis)](Theoretical_basis.html).

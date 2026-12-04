@@ -1,8 +1,11 @@
 #' Calculate Feed Environmental Footprint (GHG Emissions and Water Use)
 #'
 #' Computes greenhouse gas emissions (total, fossil, and land-use change / deforestation)
-#' and water deprivation footprint (m3) resulting from animal feed consumption
-#' based on the INRAE/ADEME ECOALIM V9 Life Cycle Assessment (EF 3.1) database.
+#' and water deprivation footprint (m3 depriv., AWARE) resulting from animal feed consumption
+#' based on the bundled EF 3.1 feed LCI table (`ecoalim.parquet`), combining INRAE/ADEME
+#' ECOALIM v9, AGRIBALYSE v3.2 (Agriculture + Processing stages), whole-crop silages
+#' (Fan et al., 2017), and Spanish ryegrass/grassland forages (MAPA 2010, IPCC 2019 Ch. 11,
+#' EU Reg. 2022/996 Annex IX, and Salcedo 2020).
 #'
 #' @param automatic_cycle Logical. If TRUE, uses the built-in model for automatic farm cycle calculation. Default is FALSE.
 #' @param saveoutput Logical. If TRUE (default), results are saved to output folder.
