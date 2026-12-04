@@ -51,7 +51,7 @@ calculate_production <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
     if (!"production_role" %in% names(ruminants)) {
       stop(paste0(
         "Data Error: Missing required column 'production_role' in '", ruminants_file,
-        "'. Valid options: 'mature', 'replacement', 'slaughter'."
+        "'. Valid options: 'mature', 'replacement', 'growing', 'slaughter'."
       ), call. = FALSE)
     }
     ruminants$production_role <- tolower(trimws(as.character(ruminants$production_role)))
@@ -59,12 +59,12 @@ calculate_production <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
 
     active_rum <- ruminants[!is.na(ruminants$animal_type) & trimws(as.character(ruminants$animal_type)) != "", , drop = FALSE]
     if (nrow(active_rum) > 0) {
-      bad_role <- active_rum$animal_tag[is.na(active_rum$production_role) | !active_rum$production_role %in% c("mature", "replacement", "slaughter")]
+      bad_role <- active_rum$animal_tag[is.na(active_rum$production_role) | !active_rum$production_role %in% c("mature", "replacement", "growing", "slaughter")]
       if (length(bad_role) > 0) {
         stop(paste0(
           "Data Error: Invalid 'production_role' in '", ruminants_file, "' for cohort(s): ",
           paste(unique(bad_role), collapse = ", "),
-          ". Must be strictly 'mature', 'replacement', or 'slaughter'."
+          ". Must be strictly 'mature', 'replacement', 'growing', or 'slaughter'."
         ), call. = FALSE)
       }
       bad_sub <- active_rum$animal_tag[is.na(active_rum$animal_subtype) | !active_rum$animal_subtype %in% c("dairy", "meat")]
@@ -101,7 +101,7 @@ calculate_production <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
     if (!"production_role" %in% names(monogastrics)) {
       stop(paste0(
         "Data Error: Missing required column 'production_role' in '", monogastrics_file,
-        "'. Valid options: 'mature', 'replacement', 'slaughter'."
+        "'. Valid options: 'mature', 'replacement', 'growing', 'slaughter'."
       ), call. = FALSE)
     }
     monogastrics$production_role <- tolower(trimws(as.character(monogastrics$production_role)))
@@ -109,12 +109,12 @@ calculate_production <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
 
     active_mono <- monogastrics[!is.na(monogastrics$animal_type) & trimws(as.character(monogastrics$animal_type)) != "", , drop = FALSE]
     if (nrow(active_mono) > 0) {
-      bad_role_m <- active_mono$animal_tag[is.na(active_mono$production_role) | !active_mono$production_role %in% c("mature", "replacement", "slaughter")]
+      bad_role_m <- active_mono$animal_tag[is.na(active_mono$production_role) | !active_mono$production_role %in% c("mature", "replacement", "growing", "slaughter")]
       if (length(bad_role_m) > 0) {
         stop(paste0(
           "Data Error: Invalid 'production_role' in '", monogastrics_file, "' for cohort(s): ",
           paste(unique(bad_role_m), collapse = ", "),
-          ". Must be strictly 'mature', 'replacement', or 'slaughter'."
+          ". Must be strictly 'mature', 'replacement', 'growing', or 'slaughter'."
         ), call. = FALSE)
       }
       a_type_m <- tolower(trimws(as.character(active_mono$animal_type)))
@@ -231,8 +231,8 @@ calculate_production <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
 
       # Annual number of animals exiting for slaughter (N_exit)
       N_exit = dplyr::case_when(
-        # 1. Replacement/rearing stock: do not exit to commercial slaughter
-        production_role == "replacement" ~ 0,
+        # 1. Replacement/rearing/growing stock: do not exit directly to commercial slaughter
+        production_role %in% c("replacement", "growing") ~ 0,
 
         # 2. Mature breeding stock with replacement rate defined in CSV (or automatic_cycle default)
         #    If replacement_rate == 0 in CSV, yields 0 (breeding stock are not culled)

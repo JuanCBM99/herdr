@@ -271,3 +271,33 @@ test_that("calculate_population_small_ruminants infers species automatically whe
   res_sheep <- calculate_population_small_ruminants(census_sheep, definitions = defs_sheep)
   expect_true("lamb_meat_slaughter" %in% res_sheep$animal_tag)
 })
+
+test_that("small ruminant replacement cohorts scale to IPCC AAP via productive_period_days without distorting slaughter surplus", {
+  mock_census <- tibble::tribble(
+    ~farm_id, ~animal_tag, ~region, ~subregion, ~population,
+    "farm_1", "mature_sheep_female_meat", "spain", "aragon", 1000,
+    "farm_1", "mature_sheep_male_meat",   "spain", "aragon", 40
+  )
+
+  mock_defs <- tibble::tribble(
+    ~farm_id, ~animal_tag, ~region, ~subregion, ~pr_sheep_goat, ~replacement_rate,
+    "farm_1", "mature_sheep_female_meat", "spain", "aragon", 1.5, 0.20,
+    "farm_1", "mature_sheep_male_meat",   "spain", "aragon", 0.0, 0.25
+  )
+
+  # Female replacements reared for 270 d (< 1 yr), male replacements for 420 d (> 1 yr)
+  mock_weights <- tibble::tribble(
+    ~farm_id, ~animal_tag, ~region, ~subregion, ~productive_period_days,
+    "farm_1", "mature_sheep_female_meat",      "spain", "aragon", 365,
+    "farm_1", "lamb_female_meat_replacement",  "spain", "aragon", 270,
+    "farm_1", "lamb_male_meat_replacement",    "spain", "aragon", 420,
+    "farm_1", "lamb_meat_slaughter",           "spain", "aragon", 90
+  )
+
+  res <- calculate_population_small_ruminants(mock_census, definitions = mock_defs, weights = mock_weights, species = "sheep")
+
+  # Annual replacement flows: 200 female, 10 male; Births = 1500 -> Annual slaughter = 1290
+  expect_equal(res$population[res$animal_tag == "lamb_female_meat_replacement"], 200 * (270 / 365), tolerance = 1e-4)
+  expect_equal(res$population[res$animal_tag == "lamb_male_meat_replacement"], 10 * (420 / 365), tolerance = 1e-4)
+  expect_equal(res$population[res$animal_tag == "lamb_meat_slaughter"], 1290 * (90 / 365), tolerance = 1e-4)
+})

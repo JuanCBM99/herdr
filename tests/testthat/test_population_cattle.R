@@ -141,4 +141,114 @@ test_that("demographic parameters vary dynamically across strata and years witho
   expect_equal(repl_2015, 270)
 })
 
+test_that("beef cattle models sequential growing (beef_calves) and fattening (beef_fattening) phases using explicit weights", {
+  mock_census <- tibble::tribble(
+    ~farm_id, ~animal_tag, ~region, ~subregion, ~population,
+    "farm_1", "mature_beef_cattle", "spain", "dehesa", 100,
+    "farm_1", "mature_beef_bull",   "spain", "dehesa", 4
+  )
+
+  mock_defs <- tibble::tribble(
+    ~farm_id, ~animal_tag, ~region, ~subregion, ~pregnancy_rate, ~replacement_rate,
+    "farm_1", "mature_beef_cattle", "spain", "dehesa", 0.79, 0.15,
+    "farm_1", "mature_beef_bull",   "spain", "dehesa", 0,    0.125
+  )
+
+  mock_weights <- tibble::tribble(
+    ~farm_id, ~animal_tag, ~region, ~subregion, ~productive_period_days,
+    "farm_1", "beef_calves_male",      "spain", "dehesa", 183,
+    "farm_1", "beef_calves_female",    "spain", "dehesa", 183,
+    "farm_1", "beef_fattening_male",   "spain", "dehesa", 182,
+    "farm_1", "beef_fattening_female", "spain", "dehesa", 152
+  )
+
+  res <- calculate_population_cattle(mock_census, mock_defs, weights = mock_weights)
+
+  # Births per sex = (100 * 0.79) / 2 = 39.5
+  # Male repl = 4 * 0.125 = 0.5 -> surplus = 39.0
+  # Female repl = 100 * 0.15 = 15.0 -> surplus = 24.5
+  expect_equal(res$population[res$animal_tag == "beef_calves_male_replacement"], 0.5, tolerance = 1e-6)
+  expect_equal(res$population[res$animal_tag == "beef_yearlings_male_replacement"], 0.5, tolerance = 1e-6)
+  expect_equal(res$population[res$animal_tag == "beef_calves_female_replacement"], 15, tolerance = 1e-6)
+  expect_equal(res$population[res$animal_tag == "beef_yearlings_female_replacement"], 15, tolerance = 1e-6)
+
+  expect_equal(res$population[res$animal_tag == "beef_calves_male"], 39 * (183 / 365), tolerance = 1e-4)
+  expect_equal(res$population[res$animal_tag == "beef_calves_female"], 24.5 * (183 / 365), tolerance = 1e-4)
+  expect_equal(res$population[res$animal_tag == "beef_fattening_male"], 39 * (182 / 365), tolerance = 1e-4)
+  expect_equal(res$population[res$animal_tag == "beef_fattening_female"], 24.5 * (152 / 365), tolerance = 1e-4)
+})
+
+test_that("beef cattle errors when productive_period_days is missing for growing or fattening cohorts", {
+  mock_census <- tibble::tribble(
+    ~farm_id, ~animal_tag, ~region, ~subregion, ~population,
+    "farm_1", "mature_beef_cattle", "spain", "dehesa", 100,
+    "farm_1", "mature_beef_bull",   "spain", "dehesa", 4
+  )
+
+  mock_defs <- tibble::tribble(
+    ~farm_id, ~animal_tag, ~region, ~subregion, ~pregnancy_rate, ~replacement_rate,
+    "farm_1", "mature_beef_cattle", "spain", "dehesa", 0.79, 0.15,
+    "farm_1", "mature_beef_bull",   "spain", "dehesa", 0,    0.125
+  )
+
+  incomplete_weights <- tibble::tribble(
+    ~farm_id, ~animal_tag, ~region, ~subregion, ~productive_period_days,
+    "farm_1", "beef_calves_male",   "spain", "dehesa", 183,
+    "farm_1", "beef_calves_female", "spain", "dehesa", 183
+  )
+
+  expect_error(
+    calculate_population_cattle(mock_census, mock_defs, weights = incomplete_weights),
+    "Missing 'productive_period_days'.*beef_fattening_male.*beef_fattening_female"
+  )
+})
+
+test_that("cattle replacement cohorts scale to IPCC AAP via productive_period_days without distorting slaughter surplus", {
+  mock_census <- tibble::tribble(
+    ~farm_id, ~animal_tag, ~region, ~subregion, ~population,
+    "farm_1", "mature_beef_cattle",  "spain", "dehesa", 100,
+    "farm_1", "mature_beef_bull",    "spain", "dehesa", 4,
+    "farm_1", "mature_dairy_cattle", "spain", "north",  200
+  )
+
+  mock_defs <- tibble::tribble(
+    ~farm_id, ~animal_tag, ~region, ~subregion, ~pregnancy_rate, ~replacement_rate,
+    "farm_1", "mature_beef_cattle",  "spain", "dehesa", 0.79, 0.15,
+    "farm_1", "mature_beef_bull",    "spain", "dehesa", 0,    0.125,
+    "farm_1", "mature_dairy_cattle", "spain", "north",  0.90, 0.25
+  )
+
+  # Beef female yearlings 639 d (calving at 33 mo), dairy female yearlings 150 d (short rearing),
+  # dairy calves 365 d; surplus slaughter phases must still subtract annual replacement flows (15 & 50)
+  mock_weights <- tibble::tribble(
+    ~farm_id, ~animal_tag, ~region, ~subregion, ~productive_period_days,
+    "farm_1", "beef_calves_male",                   "spain", "dehesa", 183,
+    "farm_1", "beef_calves_female",                 "spain", "dehesa", 183,
+    "farm_1", "beef_fattening_male",                "spain", "dehesa", 183,
+    "farm_1", "beef_fattening_female",              "spain", "dehesa", 163,
+    "farm_1", "beef_calves_female_replacement",     "spain", "dehesa", 365,
+    "farm_1", "beef_yearlings_female_replacement",  "spain", "dehesa", 639,
+    "farm_1", "beef_yearlings_male_replacement",    "spain", "dehesa", 150,
+    "farm_1", "dairy_calves_female_replacement",    "spain", "north",  365,
+    "farm_1", "dairy_yearlings_female_replacement", "spain", "north",  456,
+    "farm_1", "feedlot_calves_male",                "spain", "north",  365,
+    "farm_1", "feedlot_calves_female",              "spain", "north",  365
+  )
+
+  res <- calculate_population_cattle(mock_census, mock_defs, weights = mock_weights)
+
+  # Beef replacement AAP
+  expect_equal(res$population[res$animal_tag == "beef_calves_female_replacement"], 15, tolerance = 1e-6)
+  expect_equal(res$population[res$animal_tag == "beef_yearlings_female_replacement"], 15 * (639 / 365), tolerance = 1e-4)
+  expect_equal(res$population[res$animal_tag == "beef_yearlings_male_replacement"], 0.5 * (150 / 365), tolerance = 1e-4)
+  # Beef surplus must still subtract annual flow (15 female, 0.5 male), NOT scaled AAP
+  expect_equal(res$population[res$animal_tag == "beef_fattening_female"], (39.5 - 15) * (163 / 365), tolerance = 1e-4)
+  expect_equal(res$population[res$animal_tag == "beef_fattening_male"], (39.5 - 0.5) * (183 / 365), tolerance = 1e-4)
+
+  # Dairy replacement AAP (annual repl = 200 * 0.25 = 50; births/sex = 200 * 0.90 / 2 = 90)
+  expect_equal(res$population[res$animal_tag == "dairy_calves_female_replacement"], 50, tolerance = 1e-6)
+  expect_equal(res$population[res$animal_tag == "dairy_yearlings_female_replacement"], 50 * (456 / 365), tolerance = 1e-4)
+  expect_equal(res$population[res$animal_tag == "feedlot_calves_female"], 90 - 50, tolerance = 1e-6)
+})
+
 

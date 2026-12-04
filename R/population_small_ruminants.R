@@ -12,10 +12,14 @@
 #'   \item \strong{Parturition Frequency}: Number of lambings/kiddings per breeding female per year
 #'         (\code{365 / productive_period_days}), supporting accelerated reproductive systems
 #'         (e.g., 240 days = 1.52 parturitions/year).
-#'   \item \strong{Replacements}: Female and male offspring retained annually to sustain the breeding herd.
+#'   \item \strong{Replacements}: Female and male offspring retained annually to sustain the
+#'         breeding herd, scaled to Average Annual Population (AAP, IPCC Eq. 10.1) using each
+#'         replacement cohort's \code{productive_period_days} (\code{days / 365}, defaulting to
+#'         365 days when omitted).
 #'   \item \strong{Births}: Total offspring born per year (\code{females * frequency * prolificacy}).
-#'   \item \strong{Slaughter Offspring}: Remaining offspring (\code{Births - Replacements}) scaled to
-#'         Average Annual Population (AAP, IPCC Eq. 10.1) based on feeding duration (\code{days / 365}).
+#'   \item \strong{Slaughter Offspring}: Remaining offspring (\code{Births - Annual Replacements})
+#'         scaled to Average Annual Population (AAP, IPCC Eq. 10.1) based on feeding duration
+#'         (\code{days / 365}).
 #' }
 #'
 #' @param census_df Data.frame with filtered census data (\code{farm_id}, \code{region},
@@ -113,8 +117,12 @@ calculate_population_small_ruminants <- function(census_df,
   dairy_freq <- ifelse(dairy_cycle_days > 0, 365 / dairy_cycle_days, 1.0)
   meat_freq  <- ifelse(meat_cycle_days > 0, 365 / meat_cycle_days, 1.0)
 
-  dairy_offspring_days <- herdr_resolve_period_days(base_pops_wide, tag_slau_dairy, weights = weights_df, default_days = 365)
-  meat_offspring_days  <- herdr_resolve_period_days(base_pops_wide, tag_slau_meat,  weights = weights_df, default_days = 365)
+  dairy_offspring_days <- herdr_resolve_period_days(base_pops_wide, tag_slau_dairy,   weights = weights_df, default_days = 365)
+  meat_offspring_days  <- herdr_resolve_period_days(base_pops_wide, tag_slau_meat,    weights = weights_df, default_days = 365)
+  repl_f_dairy_days    <- herdr_resolve_period_days(base_pops_wide, tag_repl_f_dairy, weights = weights_df, default_days = 365)
+  repl_m_dairy_days    <- herdr_resolve_period_days(base_pops_wide, tag_repl_m_dairy, weights = weights_df, default_days = 365)
+  repl_f_meat_days     <- herdr_resolve_period_days(base_pops_wide, tag_repl_f_meat,  weights = weights_df, default_days = 365)
+  repl_m_meat_days     <- herdr_resolve_period_days(base_pops_wide, tag_repl_m_meat,  weights = weights_df, default_days = 365)
 
   dairy_prolificacy <- herdr_resolve_demographic_param(base_pops_wide, tag_f_dairy, "pr_sheep_goat",
                                                        definitions = definitions, rate_parameters = rate_parameters, default_val = 1.27)
@@ -130,27 +138,34 @@ calculate_population_small_ruminants <- function(census_df,
   meat_female_repl  <- herdr_resolve_demographic_param(base_pops_wide, tag_f_meat,  "replacement_rate",
                                                        definitions = definitions, rate_parameters = rate_parameters, default_val = 0.30)
 
-  pop_f_dairy_repl <- base_pops_wide[[tag_f_dairy]] * dairy_female_repl
-  pop_m_dairy_repl <- base_pops_wide[[tag_m_dairy]] * dairy_male_repl
-  pop_f_meat_repl  <- base_pops_wide[[tag_f_meat]]  * meat_female_repl
-  pop_m_meat_repl  <- base_pops_wide[[tag_m_meat]]  * meat_male_repl
+  # Annual replacement flows entering rearing (head/yr)
+  ann_f_dairy_repl <- base_pops_wide[[tag_f_dairy]] * dairy_female_repl
+  ann_m_dairy_repl <- base_pops_wide[[tag_m_dairy]] * dairy_male_repl
+  ann_f_meat_repl  <- base_pops_wide[[tag_f_meat]]  * meat_female_repl
+  ann_m_meat_repl  <- base_pops_wide[[tag_m_meat]]  * meat_male_repl
+
+  # Standing replacement populations (IPCC 2019, Vol 4, Ch 10, Eq. 10.1 AAP)
+  pop_f_dairy_repl <- ann_f_dairy_repl * (repl_f_dairy_days / 365)
+  pop_m_dairy_repl <- ann_m_dairy_repl * (repl_m_dairy_days / 365)
+  pop_f_meat_repl  <- ann_f_meat_repl  * (repl_f_meat_days / 365)
+  pop_m_meat_repl  <- ann_m_meat_repl  * (repl_m_meat_days / 365)
 
   tot_dairy_births <- base_pops_wide[[tag_f_dairy]] * dairy_freq * dairy_prolificacy
   tot_meat_births  <- base_pops_wide[[tag_f_meat]]  * meat_freq  * meat_prolificacy
 
-  ann_dairy_slaughter <- pmax(0, tot_dairy_births - pop_f_dairy_repl - pop_m_dairy_repl)
-  ann_meat_slaughter  <- pmax(0, tot_meat_births  - pop_f_meat_repl  - pop_m_meat_repl)
+  ann_dairy_slaughter <- pmax(0, tot_dairy_births - ann_f_dairy_repl - ann_m_dairy_repl)
+  ann_meat_slaughter  <- pmax(0, tot_meat_births  - ann_f_meat_repl  - ann_m_meat_repl)
 
   pop_dairy_slaughter <- ann_dairy_slaughter * (dairy_offspring_days / 365)
   pop_meat_slaughter  <- ann_meat_slaughter  * (meat_offspring_days / 365)
 
-  if (any((pop_f_dairy_repl + pop_m_dairy_repl > tot_dairy_births + 1e-6) & dairy_prolificacy > 0, na.rm = TRUE)) {
+  if (any((ann_f_dairy_repl + ann_m_dairy_repl > tot_dairy_births + 1e-6) & dairy_prolificacy > 0, na.rm = TRUE)) {
     warning(sprintf(
       "Demographic Warning (Dairy %s): Replacement demand exceeds %s born. Check pr_sheep_goat (prolificacy) vs replacement_rate.",
       species_title, offspring_plural
     ))
   }
-  if (any((pop_f_meat_repl + pop_m_meat_repl > tot_meat_births + 1e-6) & meat_prolificacy > 0, na.rm = TRUE)) {
+  if (any((ann_f_meat_repl + ann_m_meat_repl > tot_meat_births + 1e-6) & meat_prolificacy > 0, na.rm = TRUE)) {
     warning(sprintf(
       "Demographic Warning (Meat %s): Replacement demand exceeds %s born. Check pr_sheep_goat (prolificacy) vs replacement_rate.",
       species_title, offspring_plural

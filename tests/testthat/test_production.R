@@ -264,3 +264,56 @@ test_that("calculate_production excludes suckled milk and hatching eggs in meat 
   expect_equal(meat_ewe$milk_protein_kg[1], 0)
   expect_gt(dairy_cow$milk_fresh_kg[1], 0)
 })
+
+test_that("calculate_production supports production_role = 'growing' without double-counting beef meat", {
+  temp_dir <- tempfile()
+  dir.create(temp_dir)
+
+  readr::write_csv(tibble::tribble(
+    ~farm_id, ~animal_tag, ~region, ~subregion, ~population,
+    "farm_1", "mature_beef_cattle", "spain", "dehesa", 100,
+    "farm_1", "mature_beef_bull",   "spain", "dehesa", 4
+  ), file.path(temp_dir, "livestock_census.csv"))
+
+  readr::write_csv(tibble::tribble(
+    ~farm_id, ~animal_tag, ~region, ~subregion, ~animal_type, ~animal_subtype, ~production_role, ~diet_tag, ~cfi, ~ca, ~c, ~a, ~b, ~milk_yield_kg_year, ~fat_content_pct, ~protein_content_pct, ~wool_yield_kg_year, ~work_hours, ~pr_sheep_goat, ~c_pregnancy_cattle, ~pregnancy_rate, ~replacement_rate,
+    "farm_1", "mature_beef_cattle",                "spain", "dehesa", "cattle", "meat", "mature",      "d1", "cattle/buffalo", "pasture", "females", NA, NA, 0, 0, 0, 0, 0, 0, "cattle and buffalo", 0.79, 0.15,
+    "farm_1", "mature_beef_bull",                  "spain", "dehesa", "cattle", "meat", "mature",      "d1", "cattle_buffalo [bulls]", "pasture", "bulls", NA, NA, 0, 0, 0, 0, 0, 0, NA, 0, 0.125,
+    "farm_1", "beef_calves_male_replacement",      "spain", "dehesa", "cattle", "meat", "replacement", "d1", "cattle/buffalo", "pasture", "bulls", NA, NA, 0, 0, 0, 0, 0, 0, NA, 0, 0,
+    "farm_1", "beef_calves_female_replacement",    "spain", "dehesa", "cattle", "meat", "replacement", "d1", "cattle/buffalo", "pasture", "females", NA, NA, 0, 0, 0, 0, 0, 0, NA, 0, 0,
+    "farm_1", "beef_yearlings_male_replacement",   "spain", "dehesa", "cattle", "meat", "replacement", "d1", "cattle/buffalo", "pasture", "bulls", NA, NA, 0, 0, 0, 0, 0, 0, NA, 0, 0,
+    "farm_1", "beef_yearlings_female_replacement", "spain", "dehesa", "cattle", "meat", "replacement", "d1", "cattle/buffalo", "pasture", "females", NA, NA, 0, 0, 0, 0, 0, 0, NA, 0, 0,
+    "farm_1", "beef_calves_male",                  "spain", "dehesa", "cattle", "meat", "growing",     "d1", "cattle/buffalo", "pasture", "bulls", NA, NA, 0, 0, 0, 0, 0, 0, NA, 0, 0,
+    "farm_1", "beef_calves_female",                "spain", "dehesa", "cattle", "meat", "growing",     "d1", "cattle/buffalo", "pasture", "females", NA, NA, 0, 0, 0, 0, 0, 0, NA, 0, 0,
+    "farm_1", "beef_fattening_male",               "spain", "dehesa", "cattle", "meat", "slaughter",   "d1", "cattle/buffalo", "stall",   "bulls", NA, NA, 0, 0, 0, 0, 0, 0, NA, 0, 0,
+    "farm_1", "beef_fattening_female",             "spain", "dehesa", "cattle", "meat", "slaughter",   "d1", "cattle/buffalo", "stall",   "females", NA, NA, 0, 0, 0, 0, 0, 0, NA, 0, 0
+  ), file.path(temp_dir, "ruminant_definitions.csv"))
+
+  readr::write_csv(tibble::tribble(
+    ~farm_id, ~animal_tag, ~region, ~subregion, ~adult_weight_kg, ~productive_period_days, ~initial_weight_kg, ~final_weight_kg,
+    "farm_1", "mature_beef_cattle",                "spain", "dehesa", 642,    365, 642,    642,
+    "farm_1", "mature_beef_bull",                  "spain", "dehesa", 974.67, 365, 974.67, 974.67,
+    "farm_1", "beef_calves_male_replacement",      "spain", "dehesa", 974.67, 365, 39.23,  536.07,
+    "farm_1", "beef_calves_female_replacement",    "spain", "dehesa", 642,    365, 36.43,  353.1,
+    "farm_1", "beef_yearlings_male_replacement",   "spain", "dehesa", 974.67, 365, 536.07, 779.73,
+    "farm_1", "beef_yearlings_female_replacement", "spain", "dehesa", 642,    365, 353.1,  513.6,
+    "farm_1", "beef_calves_male",                  "spain", "dehesa", 994.33, 183, 39.9,   200,
+    "farm_1", "beef_calves_female",                "spain", "dehesa", 642,    183, 37.07,  180,
+    "farm_1", "beef_fattening_male",               "spain", "dehesa", 994.33, 182, 200,    500,
+    "farm_1", "beef_fattening_female",             "spain", "dehesa", 642,    152, 180,    450
+  ), file.path(temp_dir, "livestock_weights.csv"))
+
+  res <- suppressMessages(calculate_production(automatic_cycle = TRUE, saveoutput = FALSE, data_dir = temp_dir))
+
+  growing_rows <- res %>% dplyr::filter(production_role == "growing")
+  expect_equal(nrow(growing_rows), 2)
+  expect_true(all(growing_rows$N_exit == 0))
+  expect_true(all(growing_rows$meat_live_weight_kg == 0))
+
+  fat_m <- res %>% dplyr::filter(animal_tag == "beef_fattening_male")
+  fat_f <- res %>% dplyr::filter(animal_tag == "beef_fattening_female")
+  expect_equal(fat_m$N_exit[1], 39, tolerance = 1e-4)
+  expect_equal(fat_m$meat_live_weight_kg[1], 39 * 500, tolerance = 1e-2)
+  expect_equal(fat_f$N_exit[1], 24.5, tolerance = 1e-4)
+  expect_equal(fat_f$meat_live_weight_kg[1], 24.5 * 450, tolerance = 1e-2)
+})

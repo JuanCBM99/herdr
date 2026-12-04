@@ -127,6 +127,8 @@ DEMOGRAPHIC_SPECIES_MAP <- list(
     "feedlot_calves_female",
     "beef_calves_male",
     "beef_calves_female",
+    "beef_fattening_male",
+    "beef_fattening_female",
     "beef_calves_male_replacement",
     "beef_calves_female_replacement",
     "beef_yearlings_male_replacement",
@@ -679,9 +681,9 @@ validate_project_data <- function(rv, automatic_cycle = FALSE) {
                     paste0("Cohort '", cohort_lbl, "' in Ruminants has invalid animal_subtype '", sub_val, "'. Must be strictly 'dairy' or 'meat'."))
         }
         role_val <- if ("production_role" %in% names(clean_def_meta)) tolower(trimws(as.character(clean_def_meta$production_role[r]))) else ""
-        if (is.na(role_val) || !role_val %in% c("mature", "replacement", "slaughter")) {
+        if (is.na(role_val) || !role_val %in% c("mature", "replacement", "growing", "slaughter")) {
           add_issue("error", "def", "Ruminants", "Invalid Production Role",
-                    paste0("Cohort '", cohort_lbl, "' in Ruminants has invalid production_role '", role_val, "'. Must be strictly 'mature', 'replacement', or 'slaughter'."))
+                    paste0("Cohort '", cohort_lbl, "' in Ruminants has invalid production_role '", role_val, "'. Must be strictly 'mature', 'replacement', 'growing', or 'slaughter'."))
         }
       }
     }
@@ -704,9 +706,9 @@ validate_project_data <- function(rv, automatic_cycle = FALSE) {
                     paste0("Poultry cohort '", cohort_lbl, "' in Monogastrics has invalid animal_subtype '", sub_val, "'. For poultry, animal_subtype must be strictly 'meat' or 'layer'."))
         }
         role_val <- if ("production_role" %in% names(clean_mono_meta)) tolower(trimws(as.character(clean_mono_meta$production_role[r]))) else ""
-        if (is.na(role_val) || !role_val %in% c("mature", "replacement", "slaughter")) {
+        if (is.na(role_val) || !role_val %in% c("mature", "replacement", "growing", "slaughter")) {
           add_issue("error", "mono", "Monogastrics", "Invalid Production Role",
-                    paste0("Cohort '", cohort_lbl, "' in Monogastrics has invalid production_role '", role_val, "'. Must be strictly 'mature', 'replacement', or 'slaughter'."))
+                    paste0("Cohort '", cohort_lbl, "' in Monogastrics has invalid production_role '", role_val, "'. Must be strictly 'mature', 'replacement', 'growing', or 'slaughter'."))
         }
       }
     }

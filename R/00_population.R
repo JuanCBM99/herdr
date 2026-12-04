@@ -170,6 +170,8 @@ calculate_population <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
     "feedlot_calves_female", "cattle", "dairy",
     "beef_calves_male", "cattle", "meat",
     "beef_calves_female", "cattle", "meat",
+    "beef_fattening_male", "cattle", "meat",
+    "beef_fattening_female", "cattle", "meat",
     "beef_calves_male_replacement", "cattle", "meat",
     "beef_calves_female_replacement", "cattle", "meat",
     "beef_yearlings_male_replacement", "cattle", "meat",

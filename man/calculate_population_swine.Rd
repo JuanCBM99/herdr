@@ -35,8 +35,10 @@ farrowing rates, litter sizes, sow replacement rates, and fattening durations.
 \itemize{
   \item \strong{Mature Parents}: \code{breeder_sows}, \code{boars}.
   \item \strong{Annual Piglets}: \code{breeder_sows * farrowing_rate * litter_size}.
-  \item \strong{Replacement Sows}: \code{breeder_sows * replacement_rate} retained annually.
-  \item \strong{Fattening Pigs}: Slaughter pigs (\code{Annual Piglets - Replacements})
+  \item \strong{Replacement Sows}: \code{breeder_sows * replacement_rate} retained annually,
+        scaled to Average Annual Population (AAP, IPCC Eq. 10.1) based on rearing duration
+        (\code{productive_period_days / 365}, defaulting to 365 days when omitted).
+  \item \strong{Fattening Pigs}: Slaughter pigs (\code{Annual Piglets - Annual Replacements})
         scaled to Average Annual Population (AAP, IPCC Eq. 10.1) based on fattening days
         (\code{days / 365}).
 }

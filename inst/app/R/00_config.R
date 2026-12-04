@@ -27,7 +27,7 @@ dynamic_dropdowns <- list(
     diet_tag        = list(source_table = "diet_prof", extract_column = "diet_tag", type = "dropdown", strict = FALSE),
     animal_type     = list(choices = c("cattle", "sheep", "goat"), type = "dropdown", strict = TRUE),
     animal_subtype  = list(choices = c("dairy", "meat"), type = "dropdown", strict = TRUE),
-    production_role = list(choices = c("mature", "replacement", "slaughter"), type = "dropdown", strict = TRUE),
+    production_role = list(choices = c("mature", "replacement", "growing", "slaughter"), type = "dropdown", strict = TRUE),
     cfi             = list(source_table = "ipcc_coef", filter_column = "coefficient", filter_value = "cfi",         extract_column = "description", type = "dropdown", strict = FALSE),
     ca              = list(source_table = "ipcc_coef", filter_column = "coefficient", filter_value = "ca",          extract_column = "description", type = "dropdown", strict = FALSE),
     c               = list(source_table = "ipcc_coef", filter_column = "coefficient", filter_value = "c",           extract_column = "description", type = "dropdown", strict = FALSE),
@@ -41,7 +41,7 @@ dynamic_dropdowns <- list(
     diet_tag        = list(source_table = "diet_prof", extract_column = "diet_tag", type = "dropdown", strict = FALSE),
     animal_type     = list(choices = c("swine", "poultry"), type = "dropdown", strict = TRUE),
     animal_subtype  = list(choices = c("meat", "layer"), type = "dropdown", strict = TRUE),
-    production_role = list(choices = c("mature", "replacement", "slaughter"), type = "dropdown", strict = TRUE)
+    production_role = list(choices = c("mature", "replacement", "growing", "slaughter"), type = "dropdown", strict = TRUE)
   ),
   weights = list(
     animal_tag      = list(source_table = "census", extract_column = "animal_tag", type = "dropdown", strict = FALSE)
@@ -110,7 +110,7 @@ modal_tooltips <- list(
   work_hours               = "Number of hours per day the animal is used for physical draft/work.",
   animal_type              = "Broad species category (e.g., 'cattle', 'sheep', 'swine').",
   animal_subtype           = "Specific production type ('dairy' or 'meat' for ruminants; 'meat' for swine; 'meat' or 'layer' for poultry).",
-  production_role          = "Role in production cycle: 'mature' (breeding/milking/laying adults), 'replacement' (growing breeding stock), or 'slaughter' (growing animals for meat).",
+  production_role          = "Role in production cycle: 'mature' (breeding/milking/laying adults), 'replacement' (growing breeding stock), 'growing' (intermediate non-breeding phase, e.g., suckling/weaned calves transitioning to fattening with no commercial slaughter exit), or 'slaughter' (finishing/fattening animals exiting to meat production).",
   cfi_maintenance          = "Maintenance coefficient in kcal/kg_day",
   frac_fat_pct             = "Fat fraction in the animal's daily weight gain as a decimal fraction (0-1, e.g., 0.266; NOT 0-100%).",
   frac_protein_pct         = "Protein fraction in the animal's daily weight gain as a decimal fraction (0-1, e.g., 0.159; NOT 0-100%).",

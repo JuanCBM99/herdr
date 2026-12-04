@@ -50,10 +50,14 @@ interval), replacement dynamics, and feeding period days for slaughter offspring
   \item \strong{Parturition Frequency}: Number of lambings/kiddings per breeding female per year
         (\code{365 / productive_period_days}), supporting accelerated reproductive systems
         (e.g., 240 days = 1.52 parturitions/year).
-  \item \strong{Replacements}: Female and male offspring retained annually to sustain the breeding herd.
+  \item \strong{Replacements}: Female and male offspring retained annually to sustain the
+        breeding herd, scaled to Average Annual Population (AAP, IPCC Eq. 10.1) using each
+        replacement cohort's \code{productive_period_days} (\code{days / 365}, defaulting to
+        365 days when omitted).
   \item \strong{Births}: Total offspring born per year (\code{females * frequency * prolificacy}).
-  \item \strong{Slaughter Offspring}: Remaining offspring (\code{Births - Replacements}) scaled to
-        Average Annual Population (AAP, IPCC Eq. 10.1) based on feeding duration (\code{days / 365}).
+  \item \strong{Slaughter Offspring}: Remaining offspring (\code{Births - Annual Replacements})
+        scaled to Average Annual Population (AAP, IPCC Eq. 10.1) based on feeding duration
+        (\code{days / 365}).
 }
 }
 

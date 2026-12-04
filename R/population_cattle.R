@@ -6,11 +6,17 @@
 #' @section Demographic Flow Logic:
 #' \itemize{
 #'   \item \strong{Mature Parents}: \code{mature_dairy_cattle}, \code{mature_beef_cattle}, \code{mature_beef_bull}.
-#'   \item \strong{Replacements}: Female and male calves needed annually to maintain mature stock.
+#'   \item \strong{Replacements}: Female and male calves and yearlings retained annually to maintain
+#'         mature stock, scaled to Average Annual Population (AAP, IPCC Eq. 10.1) using each
+#'         replacement cohort's \code{productive_period_days} (\code{days / 365}, defaulting to
+#'         365 days when omitted).
 #'   \item \strong{Births}: Calculated assuming an equal 50:50 sex ratio (calves divided by 2).
-#'   \item \strong{Slaughter / Feedlot Calves}: Non-replacement offspring scaled to Average Annual
-#'         Population (AAP, IPCC Eq. 10.1) based on feeding duration (\code{days / 365}).
-#'   \item \strong{Yearlings}: Retained replacement calves mapped 1:1 into yearling cohorts.
+#'   \item \strong{Slaughter / Feedlot Calves}: Non-replacement offspring (\code{Births - Annual Replacements})
+#'         scaled to Average Annual Population (AAP, IPCC Eq. 10.1) based on feeding duration
+#'         (\code{days / 365}). For beef cattle, surplus calves pass sequentially through two phases —
+#'         suckling/growing (\code{beef_calves_male}, \code{beef_calves_female}) and fattening/finishing
+#'         (\code{beef_fattening_male}, \code{beef_fattening_female}) — each requiring an explicit
+#'         \code{productive_period_days} entry in \code{livestock_weights.csv}.
 #' }
 #'
 #' @param census_cattle Filtered census data for cattle.
@@ -83,41 +89,89 @@ calculate_population_cattle <- function(census_cattle, rate_parameters = NULL, d
   dairy_female_repl <- herdr_resolve_demographic_param(base_pops_wide, "mature_dairy_cattle", "replacement_rate",
                                                       definitions = definitions, rate_parameters = rate_parameters, default_val = 0.27)
 
-  # 3c. Feeding durations for IPCC Average Annual Population (AAP) scaling
-  feedlot_days_male   <- herdr_resolve_period_days(base_pops_wide, "feedlot_calves_male", weights = weights_df, default_days = 365)
-  feedlot_days_female <- herdr_resolve_period_days(base_pops_wide, "feedlot_calves_female", weights = weights_df, default_days = feedlot_days_male)
-  beef_days_male      <- herdr_resolve_period_days(base_pops_wide, "beef_calves_male", weights = weights_df, default_days = 365)
-  beef_days_female    <- herdr_resolve_period_days(base_pops_wide, "beef_calves_female", weights = weights_df, default_days = beef_days_male)
+  # 3c. Phase durations for IPCC Average Annual Population (AAP, Vol 4, Ch 10, Eq. 10.1) scaling
+  feedlot_days_male                <- herdr_resolve_period_days(base_pops_wide, "feedlot_calves_male",                weights = weights_df, default_days = 365)
+  feedlot_days_female              <- herdr_resolve_period_days(base_pops_wide, "feedlot_calves_female",              weights = weights_df, default_days = feedlot_days_male)
+  beef_days_male                   <- herdr_resolve_period_days(base_pops_wide, "beef_calves_male",                   weights = weights_df, default_days = NA_real_)
+  beef_days_female                 <- herdr_resolve_period_days(base_pops_wide, "beef_calves_female",                 weights = weights_df, default_days = NA_real_)
+  beef_fattening_days_male         <- herdr_resolve_period_days(base_pops_wide, "beef_fattening_male",                weights = weights_df, default_days = NA_real_)
+  beef_fattening_days_female       <- herdr_resolve_period_days(base_pops_wide, "beef_fattening_female",              weights = weights_df, default_days = NA_real_)
+  beef_calves_male_repl_days       <- herdr_resolve_period_days(base_pops_wide, "beef_calves_male_replacement",       weights = weights_df, default_days = 365)
+  beef_calves_female_repl_days     <- herdr_resolve_period_days(base_pops_wide, "beef_calves_female_replacement",     weights = weights_df, default_days = 365)
+  dairy_calves_female_repl_days    <- herdr_resolve_period_days(base_pops_wide, "dairy_calves_female_replacement",    weights = weights_df, default_days = 365)
+  beef_yearlings_male_repl_days    <- herdr_resolve_period_days(base_pops_wide, "beef_yearlings_male_replacement",    weights = weights_df, default_days = 365)
+  beef_yearlings_female_repl_days  <- herdr_resolve_period_days(base_pops_wide, "beef_yearlings_female_replacement",  weights = weights_df, default_days = 365)
+  dairy_yearlings_female_repl_days <- herdr_resolve_period_days(base_pops_wide, "dairy_yearlings_female_replacement", weights = weights_df, default_days = 365)
 
   # =========================================================================
   # Step 4: Demographic Modeling Equations
   # =========================================================================
   calculated_pops <- base_pops_wide %>%
     dplyr::mutate(
-      # 4a. Annual replacement calves required to maintain mature stock
-      pop_beef_calves_male_repl    = mature_beef_bull   * beef_male_repl,
-      pop_beef_calves_female_repl  = mature_beef_cattle * beef_female_repl,
-      pop_dairy_calves_female_repl = mature_dairy_cattle * dairy_female_repl,
+      # 4a. Annual replacement animals entering rearing to maintain mature stock (head/yr)
+      annual_beef_male_repl    = mature_beef_bull    * beef_male_repl,
+      annual_beef_female_repl  = mature_beef_cattle  * beef_female_repl,
+      annual_dairy_female_repl = mature_dairy_cattle * dairy_female_repl,
 
       # 4b. Annual calves born by sex (assuming a 50:50 sex ratio)
       dairy_births_half = (mature_dairy_cattle * dairy_calving) / 2,
       beef_births_half  = (mature_beef_cattle  * beef_calving)  / 2,
 
-      # 4c. Commercial feedlot and slaughter calves (Born - Replacements, scaled to IPCC AAP)
-      pop_feedlot_calves_male   = dairy_births_half * (feedlot_days_male / 365),
-      pop_feedlot_calves_female = pmax(0, dairy_births_half - pop_dairy_calves_female_repl) * (feedlot_days_female / 365),
-      pop_beef_calves_male      = pmax(0, beef_births_half  - pop_beef_calves_male_repl)   * (beef_days_male / 365),
-      pop_beef_calves_female    = pmax(0, beef_births_half  - pop_beef_calves_female_repl) * (beef_days_female / 365)
+      # 4c. Surplus non-replacement beef calves entering growing (k3/k5) and fattening (k4/k6)
+      beef_surplus_male   = pmax(0, beef_births_half - annual_beef_male_repl),
+      beef_surplus_female = pmax(0, beef_births_half - annual_beef_female_repl)
     )
 
-  # Demographic integrity warnings (replacements exceeding available births)
-  if (any(calculated_pops$pop_dairy_calves_female_repl > calculated_pops$dairy_births_half + 1e-6, na.rm = TRUE)) {
+  # Require explicit productive_period_days in livestock_weights.csv for all active beef cohorts
+  missing_beef_days <- character()
+  if (any(calculated_pops$beef_surplus_male > 0 & is.na(beef_days_male))) {
+    missing_beef_days <- c(missing_beef_days, "beef_calves_male")
+  }
+  if (any(calculated_pops$beef_surplus_female > 0 & is.na(beef_days_female))) {
+    missing_beef_days <- c(missing_beef_days, "beef_calves_female")
+  }
+  if (any(calculated_pops$beef_surplus_male > 0 & is.na(beef_fattening_days_male))) {
+    missing_beef_days <- c(missing_beef_days, "beef_fattening_male")
+  }
+  if (any(calculated_pops$beef_surplus_female > 0 & is.na(beef_fattening_days_female))) {
+    missing_beef_days <- c(missing_beef_days, "beef_fattening_female")
+  }
+  if (length(missing_beef_days) > 0) {
+    stop(
+      "Data Error: Missing 'productive_period_days' in 'livestock_weights.csv' for beef cohort(s): ",
+      paste(missing_beef_days, collapse = ", "),
+      ". Explicit phase durations (days) are required when modeling beef cattle.",
+      call. = FALSE
+    )
+  }
+
+  calculated_pops <- calculated_pops %>%
+    dplyr::mutate(
+      # 4d. Standing replacement populations (IPCC 2019, Vol 4, Ch 10, Eq. 10.1 AAP)
+      pop_beef_calves_male_repl       = annual_beef_male_repl    * (beef_calves_male_repl_days / 365),
+      pop_beef_calves_female_repl     = annual_beef_female_repl  * (beef_calves_female_repl_days / 365),
+      pop_dairy_calves_female_repl    = annual_dairy_female_repl * (dairy_calves_female_repl_days / 365),
+      pop_beef_yearlings_male_repl    = annual_beef_male_repl    * (beef_yearlings_male_repl_days / 365),
+      pop_beef_yearlings_female_repl  = annual_beef_female_repl  * (beef_yearlings_female_repl_days / 365),
+      pop_dairy_yearlings_female_repl = annual_dairy_female_repl * (dairy_yearlings_female_repl_days / 365),
+
+      # 4e. Commercial feedlot, growing, and fattening calves (scaled to IPCC AAP)
+      pop_feedlot_calves_male   = dairy_births_half * (feedlot_days_male / 365),
+      pop_feedlot_calves_female = pmax(0, dairy_births_half - annual_dairy_female_repl) * (feedlot_days_female / 365),
+      pop_beef_calves_male      = dplyr::if_else(beef_surplus_male > 0,   beef_surplus_male   * (beef_days_male / 365), 0),
+      pop_beef_calves_female    = dplyr::if_else(beef_surplus_female > 0, beef_surplus_female * (beef_days_female / 365), 0),
+      pop_beef_fattening_male   = dplyr::if_else(beef_surplus_male > 0,   beef_surplus_male   * (beef_fattening_days_male / 365), 0),
+      pop_beef_fattening_female = dplyr::if_else(beef_surplus_female > 0, beef_surplus_female * (beef_fattening_days_female / 365), 0)
+    )
+
+  # Demographic integrity warnings (annual replacements exceeding available annual births)
+  if (any(calculated_pops$annual_dairy_female_repl > calculated_pops$dairy_births_half + 1e-6, na.rm = TRUE)) {
     warning("Demographic Warning (Dairy Cattle): Female replacement demand exceeds female calves born. Check pregnancy_rate vs replacement_rate.")
   }
-  if (any(calculated_pops$pop_beef_calves_female_repl > calculated_pops$beef_births_half + 1e-6, na.rm = TRUE)) {
+  if (any(calculated_pops$annual_beef_female_repl > calculated_pops$beef_births_half + 1e-6, na.rm = TRUE)) {
     warning("Demographic Warning (Beef Cattle): Female replacement demand exceeds female calves born. Check pregnancy_rate vs replacement_rate.")
   }
-  if (any(calculated_pops$pop_beef_calves_male_repl > calculated_pops$beef_births_half + 1e-6, na.rm = TRUE)) {
+  if (any(calculated_pops$annual_beef_male_repl > calculated_pops$beef_births_half + 1e-6, na.rm = TRUE)) {
     warning("Demographic Warning (Beef Bulls): Male replacement demand exceeds male calves born. Check pregnancy_rate vs replacement_rate.")
   }
 
@@ -128,19 +182,18 @@ calculate_population_cattle <- function(census_cattle, rate_parameters = NULL, d
     dplyr::select(
       farm_id, region, subregion,
       mature_beef_bull, mature_dairy_cattle, mature_beef_cattle,
-      feedlot_calves_male             = pop_feedlot_calves_male,
-      feedlot_calves_female           = pop_feedlot_calves_female,
-      beef_calves_male                = pop_beef_calves_male,
-      beef_calves_female              = pop_beef_calves_female,
-      beef_calves_male_replacement    = pop_beef_calves_male_repl,
-      beef_calves_female_replacement  = pop_beef_calves_female_repl,
-      dairy_calves_female_replacement = pop_dairy_calves_female_repl
-    ) %>%
-    # 5a. Map replacement yearlings 1:1 from replacement calves
-    dplyr::mutate(
-      beef_yearlings_male_replacement    = beef_calves_male_replacement,
-      beef_yearlings_female_replacement  = beef_calves_female_replacement,
-      dairy_yearlings_female_replacement = dairy_calves_female_replacement
+      feedlot_calves_male                = pop_feedlot_calves_male,
+      feedlot_calves_female              = pop_feedlot_calves_female,
+      beef_calves_male                   = pop_beef_calves_male,
+      beef_calves_female                 = pop_beef_calves_female,
+      beef_fattening_male                = pop_beef_fattening_male,
+      beef_fattening_female              = pop_beef_fattening_female,
+      beef_calves_male_replacement       = pop_beef_calves_male_repl,
+      beef_calves_female_replacement     = pop_beef_calves_female_repl,
+      dairy_calves_female_replacement    = pop_dairy_calves_female_repl,
+      beef_yearlings_male_replacement    = pop_beef_yearlings_male_repl,
+      beef_yearlings_female_replacement  = pop_beef_yearlings_female_repl,
+      dairy_yearlings_female_replacement = pop_dairy_yearlings_female_repl
     ) %>%
     tidyr::pivot_longer(
       cols = -c(farm_id, region, subregion),
@@ -177,15 +230,20 @@ calculate_population_cattle <- function(census_cattle, rate_parameters = NULL, d
   }
 
   if (tot_beef_cows > 0) {
-    tot_beef_slaughter <- sum(final_cattle_pop$population[final_cattle_pop$animal_tag %in% c("beef_calves_male", "beef_calves_female")], na.rm = TRUE)
-    avg_beef_days <- mean(beef_days_male[base_pops_wide$mature_beef_cattle > 0], na.rm = TRUE)
-    beef_note <- if (any(beef_days_male < 365) || any(beef_days_female < 365)) {
-      sprintf(" -> %s standing beef calves (AAP, %.0f days)", format(round(tot_beef_slaughter, 1), big.mark = ","), avg_beef_days)
-    } else {
-      sprintf(" -> %s beef calves to slaughter", format(round(tot_beef_slaughter), big.mark = ","))
-    }
-    beef_calv_vals <- unique(round(beef_calving[base_pops_wide$mature_beef_cattle > 0] * 100, 1))
-    beef_repl_vals <- unique(round(beef_female_repl[base_pops_wide$mature_beef_cattle > 0] * 100, 1))
+    beef_idx <- base_pops_wide$mature_beef_cattle > 0
+    tot_beef_growing <- sum(final_cattle_pop$population[final_cattle_pop$animal_tag %in% c("beef_calves_male", "beef_calves_female")], na.rm = TRUE)
+    tot_beef_fattening <- sum(final_cattle_pop$population[final_cattle_pop$animal_tag %in% c("beef_fattening_male", "beef_fattening_female")], na.rm = TRUE)
+    avg_beef_days <- mean(beef_days_male[beef_idx], na.rm = TRUE)
+    avg_fat_days <- mean(beef_fattening_days_male[beef_idx], na.rm = TRUE)
+    beef_note <- sprintf(
+      " -> %s standing beef calves (AAP, %.0f d) -> %s standing beef fattening (AAP, %.0f d)",
+      format(round(tot_beef_growing, 1), big.mark = ","),
+      avg_beef_days,
+      format(round(tot_beef_fattening, 1), big.mark = ","),
+      avg_fat_days
+    )
+    beef_calv_vals <- unique(round(beef_calving[beef_idx] * 100, 1))
+    beef_repl_vals <- unique(round(beef_female_repl[beef_idx] * 100, 1))
     beef_calv_str <- if (length(beef_calv_vals) == 1) sprintf("%.1f%%", beef_calv_vals) else sprintf("%.1f%%-%.1f%%", min(beef_calv_vals), max(beef_calv_vals))
     beef_repl_str <- if (length(beef_repl_vals) == 1) sprintf("%.1f%%", beef_repl_vals) else sprintf("%.1f%%-%.1f%%", min(beef_repl_vals), max(beef_repl_vals))
     message(sprintf("   \u2022 Beef cattle: %s cows (pregnancy rate %s, repl %s)%s",

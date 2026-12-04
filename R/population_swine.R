@@ -7,8 +7,10 @@
 #' \itemize{
 #'   \item \strong{Mature Parents}: \code{breeder_sows}, \code{boars}.
 #'   \item \strong{Annual Piglets}: \code{breeder_sows * farrowing_rate * litter_size}.
-#'   \item \strong{Replacement Sows}: \code{breeder_sows * replacement_rate} retained annually.
-#'   \item \strong{Fattening Pigs}: Slaughter pigs (\code{Annual Piglets - Replacements})
+#'   \item \strong{Replacement Sows}: \code{breeder_sows * replacement_rate} retained annually,
+#'         scaled to Average Annual Population (AAP, IPCC Eq. 10.1) based on rearing duration
+#'         (\code{productive_period_days / 365}, defaulting to 365 days when omitted).
+#'   \item \strong{Fattening Pigs}: Slaughter pigs (\code{Annual Piglets - Annual Replacements})
 #'         scaled to Average Annual Population (AAP, IPCC Eq. 10.1) based on fattening days
 #'         (\code{days / 365}).
 #' }
@@ -85,9 +87,10 @@ calculate_population_swine <- function(census_swine, rate_parameters = NULL, def
   # =========================================================================
   weights_df <- herdr_load_weights_df(weights, data_dir)
 
-  # 3a. Durations of reproductive cycle and fattening period
-  sow_cycle_days <- herdr_resolve_period_days(base_pops_wide, "breeder_sows",   weights = weights_df, default_days = 148.9)
-  fattening_days <- herdr_resolve_period_days(base_pops_wide, "fattening_pigs", weights = weights_df, default_days = 110)
+  # 3a. Durations of reproductive cycle, gilt rearing, and fattening period
+  sow_cycle_days <- herdr_resolve_period_days(base_pops_wide, "breeder_sows",     weights = weights_df, default_days = 148.9)
+  repl_sow_days  <- herdr_resolve_period_days(base_pops_wide, "replacement_sows", weights = weights_df, default_days = 365)
+  fattening_days <- herdr_resolve_period_days(base_pops_wide, "fattening_pigs",   weights = weights_df, default_days = 110)
 
   # 3b. Sow replacement rate (priority: definitions -> rate_parameters -> default 25%)
   sow_replacement_rate <- herdr_resolve_demographic_param(base_pops_wide, "breeder_sows", "replacement_rate",
@@ -111,18 +114,19 @@ calculate_population_swine <- function(census_swine, rate_parameters = NULL, def
       # 4a. Annual weaned piglets pool produced by breeder sows
       annual_piglets = breeder_sows * farrowing_rate * litter_size,
 
-      # 4b. Annual replacement gilts/sows retained
-      pop_replacement_sows = breeder_sows * sow_replacement_rate,
+      # 4b. Annual replacement gilts/sows retained (head/yr) and standing AAP (IPCC Eq. 10.1)
+      annual_replacement_sows = breeder_sows * sow_replacement_rate,
+      pop_replacement_sows    = annual_replacement_sows * (repl_sow_days / 365),
 
-      # 4c. Annual commercial slaughter pigs (Born - Replacements, clamped at 0)
-      annual_slaughter = pmax(0, annual_piglets - pop_replacement_sows),
+      # 4c. Annual commercial slaughter pigs (Born - Annual Replacements, clamped at 0)
+      annual_slaughter = pmax(0, annual_piglets - annual_replacement_sows),
 
       # 4d. Standing herd census of fattening pigs (Average Annual Population, IPCC Eq. 10.1)
       pop_fattening_pigs = annual_slaughter * (fattening_days / 365)
     )
 
-  # Demographic integrity warning (replacements exceeding available piglets)
-  if (any(calculated_pops$pop_replacement_sows > calculated_pops$annual_piglets + 1e-6, na.rm = TRUE)) {
+  # Demographic integrity warning (annual replacements exceeding available piglets)
+  if (any(calculated_pops$annual_replacement_sows > calculated_pops$annual_piglets + 1e-6, na.rm = TRUE)) {
     warning("Demographic Warning (Swine): Replacement demand exceeds annual piglets produced. Check litter size (piglets_born/piglets_suckling) vs replacement_rate.")
   }
 

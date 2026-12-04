@@ -117,3 +117,28 @@ test_that("calculate_population_swine works standalone when definitions is NULL"
   expect_setequal(res$animal_tag, c("breeder_sows", "replacement_sows", "fattening_pigs"))
   expect_true(all(res$population > 0))
 })
+
+test_that("calculate_population_swine scales replacement_sows to IPCC AAP via productive_period_days", {
+  census_swine <- tibble::tribble(
+    ~farm_id, ~animal_tag, ~region, ~subregion, ~population,
+    "farm_1", "breeder_sows", "spain", NA_character_, 1000
+  )
+  defs_swine <- tibble::tribble(
+    ~farm_id, ~animal_tag, ~region, ~subregion, ~animal_type, ~animal_subtype, ~piglets_suckling, ~replacement_rate,
+    "farm_1", "breeder_sows",     "spain", NA_character_, "swine", "meat", 12.0,     0.25,
+    "farm_1", "replacement_sows", "spain", NA_character_, "swine", "meat", NA_real_, NA_real_,
+    "farm_1", "fattening_pigs",   "spain", NA_character_, "swine", "meat", NA_real_, NA_real_
+  )
+  weights_swine <- tibble::tribble(
+    ~farm_id, ~animal_tag, ~region, ~subregion, ~productive_period_days,
+    "farm_1", "breeder_sows",     "spain", NA_character_, 146,
+    "farm_1", "replacement_sows", "spain", NA_character_, 75,
+    "farm_1", "fattening_pigs",   "spain", NA_character_, 110
+  )
+
+  res <- calculate_population_swine(census_swine, definitions = defs_swine, weights = weights_swine)
+
+  # Annual piglets = 1000 * (365/146) * 12 = 30,000; Annual repl = 250 -> Annual slaughter = 29,750
+  expect_equal(res$population[res$animal_tag == "replacement_sows"], 250 * (75 / 365), tolerance = 1e-4)
+  expect_equal(res$population[res$animal_tag == "fattening_pigs"], 29750 * (110 / 365), tolerance = 1e-4)
+})
