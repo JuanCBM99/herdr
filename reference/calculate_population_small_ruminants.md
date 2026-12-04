@@ -70,14 +70,17 @@ and `population` (head/year or AAP) for all non-zero cohorts.
   parturitions/year).
 
 - **Replacements**: Female and male offspring retained annually to
-  sustain the breeding herd.
+  sustain the breeding herd, scaled to Average Annual Population (AAP,
+  IPCC Eq. 10.1) using each replacement cohort's
+  `productive_period_days` (`days / 365`, defaulting to 365 days when
+  omitted).
 
 - **Births**: Total offspring born per year
   (`females * frequency * prolificacy`).
 
-- **Slaughter Offspring**: Remaining offspring (`Births - Replacements`)
-  scaled to Average Annual Population (AAP, IPCC Eq. 10.1) based on
-  feeding duration (`days / 365`).
+- **Slaughter Offspring**: Remaining offspring
+  (`Births - Annual Replacements`) scaled to Average Annual Population
+  (AAP, IPCC Eq. 10.1) based on feeding duration (`days / 365`).
 
 ## Examples
 

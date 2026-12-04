@@ -44,13 +44,17 @@
     allocation method for dairy systems (3.1 MJ/kg FPCM milk vs. 15.0
     MJ/kg live weight gain) to partition impacts and feed intake between
     milk and surplus meat co-products.
-  - Implemented the human-edible Protein FCR (**Wilkinson, 2011**) &
+  - Implemented the human-edible Protein FCR (**Wilkinson, 2011**),
     **DIAAS-adjusted (FAO 2013; Ertl et al., 2016a, 2016b)** Protein
-    Feed Efficiency and Quality framework: reports `feed_CP_total_kg`,
-    `feed_CP_human_edible_kg`, `feed_HDP_kg`, `total_HDP_kg`,
-    `Protein_FCR_total`, `Protein_FCR_human_edible`, `EPCR_DIAAS`
-    (quality-adjusted Edible Protein Conversion Ratio), and `PQR`
-    (Protein Quality Ratio).
+    Feed Efficiency and Quality framework, and **Land Use Ratio (`LUR`;
+    van Zanten et al., 2016; Hennessy et al., 2021; GAEZ v5)**: reports
+    `feed_CP_total_kg`, `feed_CP_human_edible_kg`, `feed_HDP_kg`,
+    `potential_crop_HDP_kg`, `total_HDP_kg`, `Protein_FCR_total`,
+    `Protein_FCR_human_edible`, `EPCR_DIAAS` (quality-adjusted Edible
+    Protein Conversion Ratio), `PQR` (Protein Quality Ratio), and `LUR`
+    (Land Use Ratio using bundled
+    `inst/extdata/gaez_suitability.parquet` with a 50/50 global +
+    protein crop rotation).
   - Enhanced land use reporting with complete agroecological
     partitioning following **Mottet et al. (2017)**: `Land_cropland_m2`,
     `Land_grassland_convertible_m2`, `Land_grassland_unconvertible_m2`,

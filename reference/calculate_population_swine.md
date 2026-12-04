@@ -51,11 +51,14 @@ A tibble with the modeled swine population structure.
 - **Annual Piglets**: `breeder_sows * farrowing_rate * litter_size`.
 
 - **Replacement Sows**: `breeder_sows * replacement_rate` retained
-  annually.
+  annually, scaled to Average Annual Population (AAP, IPCC Eq. 10.1)
+  based on rearing duration (`productive_period_days / 365`, defaulting
+  to 365 days when omitted).
 
-- **Fattening Pigs**: Slaughter pigs (`Annual Piglets - Replacements`)
-  scaled to Average Annual Population (AAP, IPCC Eq. 10.1) based on
-  fattening days (`days / 365`).
+- **Fattening Pigs**: Slaughter pigs
+  (`Annual Piglets - Annual Replacements`) scaled to Average Annual
+  Population (AAP, IPCC Eq. 10.1) based on fattening days
+  (`days / 365`).
 
 ## Examples
 

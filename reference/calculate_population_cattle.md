@@ -50,18 +50,23 @@ A tibble with the modeled cattle population structure.
 - **Mature Parents**: `mature_dairy_cattle`, `mature_beef_cattle`,
   `mature_beef_bull`.
 
-- **Replacements**: Female and male calves needed annually to maintain
-  mature stock.
+- **Replacements**: Female and male calves and yearlings retained
+  annually to maintain mature stock, scaled to Average Annual Population
+  (AAP, IPCC Eq. 10.1) using each replacement cohort's
+  `productive_period_days` (`days / 365`, defaulting to 365 days when
+  omitted).
 
 - **Births**: Calculated assuming an equal 50:50 sex ratio (calves
   divided by 2).
 
-- **Slaughter / Feedlot Calves**: Non-replacement offspring scaled to
-  Average Annual Population (AAP, IPCC Eq. 10.1) based on feeding
-  duration (`days / 365`).
-
-- **Yearlings**: Retained replacement calves mapped 1:1 into yearling
-  cohorts.
+- **Slaughter / Feedlot Calves**: Non-replacement offspring
+  (`Births - Annual Replacements`) scaled to Average Annual Population
+  (AAP, IPCC Eq. 10.1) based on feeding duration (`days / 365`). For
+  beef cattle, surplus calves pass sequentially through two phases —
+  suckling/growing (`beef_calves_male`, `beef_calves_female`) and
+  fattening/finishing (`beef_fattening_male`, `beef_fattening_female`) —
+  each requiring an explicit `productive_period_days` entry in
+  `livestock_weights.csv`.
 
 ## Examples
 

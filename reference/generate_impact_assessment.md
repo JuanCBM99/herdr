@@ -14,12 +14,18 @@ divides whole-herd total feed crude protein by edible animal protein
 crude protein by the explicit `human_edible` column in `mapping.csv`
 (default binary `0/1` classification anchored on arable non-forage
 concentrates with `economic_allocation > 0.33`, excluding inedible/waste
-items and including commercial food-grade dairy feeds), and `EPCR_DIAAS`
+items and including commercial food-grade dairy feeds), `EPCR_DIAAS`
 adjusts both human-edible feed protein (`diaas_pct` in `mapping.csv`)
 and animal product protein (Ertl et al., 2016b, Table 5) by their
 Digestible Indispensable Amino Acid Score (FAO 2013 0.5-3 yr child
 pattern, untruncated), alongside the Protein Quality Ratio
-(`PQR = DIAAS_output / DIAAS_input`).
+(`PQR = DIAAS_output / DIAAS_input`), and `LUR` (Land Use Ratio; van
+Zanten et al., 2016; Hennessy et al., 2021) compares the potential
+human-digestible protein (`potential_crop_HDP_kg`) of a 50/50 global +
+protein food-crop rotation on the enterprise's arable and convertible
+grassland footprint (GAEZ v5 suitable crops + 5-year FAOSTAT yields;
+zero opportunity cost for unconvertible grassland) against the animal
+HDP produced.
 
 ## Usage
 
@@ -121,8 +127,8 @@ A named list containing two dataframes:
 
   Absolute environmental inventory of emissions (Gg CH4, Gg N2O, Gg
   CO2eq), feed (kg/year, including `feed_CP_total_kg`,
-  `feed_CP_human_edible_kg`, and `feed_HDP_kg`), land (m2) and water
-  (m3).
+  `feed_CP_human_edible_kg`, and `feed_HDP_kg`), land (m2, plus
+  `potential_crop_HDP_kg` for LUR) and water (m3).
 
 - intensities:
 
@@ -131,7 +137,9 @@ A named list containing two dataframes:
   (`Protein_FCR_total` across all feed CP; `Protein_FCR_human_edible`
   weighted by `human_edible` in `mapping.csv`; `EPCR_DIAAS` adjusting
   both feed and animal protein by DIAAS under FAO 2013 0.5-3 yr pattern;
-  and `PQR = DIAAS_output / DIAAS_input`).
+  `PQR = DIAAS_output / DIAAS_input`; and `LUR`, the Land Use Ratio
+  comparing potential crop HDP on arable/convertible land against animal
+  HDP).
 
 ## Examples
 

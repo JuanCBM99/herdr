@@ -70,7 +70,7 @@ and reproductive traits.
 | `farm_id`, `animal_tag`, `region`, `subregion` | character | — | **Yes** | Demographic keys matching `livestock_census.csv`. |
 | `animal_type` | character | — | **Yes** | Broad species (strict): `cattle`, `sheep`, or `goat`. |
 | `animal_subtype` | character | — | **Yes** | Production target (strict): `dairy` or `meat`. |
-| `production_role` | character | — | **Yes** | Functional lifecycle role (strict): `mature`, `replacement`, or `slaughter`. |
+| `production_role` | character | — | **Yes** | Functional lifecycle role (strict): `mature`, `replacement`, `growing`, or `slaughter`. |
 | `diet_tag` | character | — | **Yes** | Ration identifier matching `diet_profiles.csv`. |
 | `cfi` | character | — | **Yes** | Maintenance coefficient descriptor matching `ipcc_coefficients.csv`. |
 | `ca` | character | — | **Yes** | Feeding activity coefficient descriptor matching `ipcc_coefficients.csv`. |
@@ -98,7 +98,7 @@ nutritional standards.
 | `farm_id`, `animal_tag`, `region`, `subregion` | character | — | **Yes** | Demographic keys matching `livestock_census.csv`. |
 | `animal_type` | character | — | **Yes** | Broad species (strict): `swine` or `poultry`. |
 | `animal_subtype` | character | — | **Yes** | Subtype (strict): `meat` for `swine`; `meat` or `layer` for `poultry`. |
-| `production_role` | character | — | **Yes** | Functional lifecycle role (strict): `mature`, `replacement`, or `slaughter`. |
+| `production_role` | character | — | **Yes** | Functional lifecycle role (strict): `mature`, `replacement`, `growing`, or `slaughter`. |
 | `diet_tag` | character | — | **Yes** | Ration identifier matching `diet_profiles.csv`. |
 | `cfi_maintenance` | numeric | kcal/kg^alpha | **Yes** | Daily metabolizable energy maintenance requirement (e.g. `104.5`–`206` for swine, `113`–`131` for poultry). |
 | `frac_fat_pct` | numeric | fraction | Monogastric | Fraction of live weight gain deposited as fat tissue (e.g. `0.266`). |
@@ -230,9 +230,11 @@ cohort:
 - **Nutritional Protein Intensities (per kg edible protein):**
   `GHG_intensity_protein`, `GHG_cradle_to_farm_protein`,
   `Land_intensity_protein`, `Water_intensity_protein`.
-- **Protein Feed Efficiency & Quality (Wilkinson 2011; Ertl et
-  al. 2016a, 2016b; FAO 2013):** `Protein_FCR_total`,
-  `Protein_FCR_human_edible`, `EPCR_DIAAS`, `PQR`.
+- **Protein Feed Efficiency, Quality & Land Competition (Wilkinson 2011;
+  Ertl et al. 2016a, 2016b; FAO 2013; van Zanten et al. 2016; Hennessy
+  et al. 2021):** `Protein_FCR_total`, `Protein_FCR_human_edible`,
+  `EPCR_DIAAS`, `PQR`, `LUR` (paired with `potential_crop_HDP_kg` in
+  Table 1 `totals`).
 
 ------------------------------------------------------------------------
 
@@ -315,12 +317,14 @@ dry matter for `forage` items): \* `Simapro LCI name`, `Feedstuff`,
 feedstuff category. \* `Climate change - EF 3.1 (kg CO2 eq)`: Total
 cradle-to-feed-mill greenhouse gas emissions per kg of feed. \*
 `Climate change - Fossil (kg CO2 eq/kg)`: Fossil greenhouse gas
-emissions per kg of feed. \*
-`Climate change - Land use and LU change (kg CO2 eq/kg)`: Direct
-land-use change / deforestation greenhouse gas emissions per kg of feed.
-\* `Water use (m3 depriv.)`: Freshwater deprivation characterized with
-the international **AWARE** model
-($`m^3\text{ depriv.} = m^3\text{ world-eq} / \text{kg}`$).
+emissions per kg of feed.
+
+- `Climate change - Land use and LU change (kg CO2 eq/kg)`: Direct
+  land-use change / deforestation greenhouse gas emissions per kg of
+  feed.
+- `Water use (m3 depriv.)`: Freshwater deprivation characterized with
+  the international **AWARE** model
+  ($`m^3\text{ depriv.} = m^3\text{ world-eq} / \text{kg}`$).
 
 > *Note:* For ingredients absent from standard ECOALIM v9 animal feed
 > tables, `ecoalim.parquet` includes selected processes from the general
@@ -332,26 +336,48 @@ the international **AWARE** model
 > ($`\text{HI} \times \text{Grain}_{\text{DM}} + (1 - \text{HI}) \times \text{Straw}_{\text{DM}}`$;
 > Fan et al., 2017).
 
-#### 4. `forages.parquet` — Curated National Forage Database
+#### 4. `gaez_suitability.parquet` — GAEZ v5 Crop Suitability Table (for LUR)
+
+Bundled reference table (`inst/extdata/gaez_suitability.parquet`)
+derived from **FAO/IIASA GAEZ v5** (`RES05-SUX` high-input irrigated
+`2001–2020` weighted by `RES06-HAR` current cropland) listing suitable
+arable human food crops per country: pixel suitability uses the van
+Zanten et al. (2016) threshold $`\text{SI} > 55`$ (*Good / High / Very
+high*), and `herdr` aggregates to country scale by retaining crops where
+$`\ge 20\%`$ of current cropland exceeds $`\text{SI} > 55`$ (filtering
+out marginal niche crops): \* `Area`: FAOSTAT country name. \*
+`fao_item`: Matching FAOSTAT crop item name (`fao_crops.parquet`). \*
+`crop_group`: Hennessy et al. (2021) rotation group — `global` (cereals
+and tubers) or `protein` (legumes and oilseeds). \* `pct_cropland_gt55`:
+Percentage of the country’s current cropland area achieving a GAEZ v5
+suitability index above `55` (*Good / High / Very high*).
+
+> *Source:* FAO (Food and Agriculture Organization of the United
+> Nations) & IIASA (International Institute for Applied Systems
+> Analysis). 2025. *Global Agro-Ecological Zoning version 5*. \[Accessed
+> on 26 November 2026\]. <https://data.apps.fao.org/gaez/>. Licence: CC
+> BY 4.0.
+
+#### 5. `forages.parquet` — Curated National Forage Database
 
 Official national forage productivities from the Spanish Ministry of
 Agriculture (**MAPA 2024**, Anuario de Estadística Agraria) and BC3
 research (reported on a 100% dry matter basis, kg DM/ha).
 
-#### 5. `fao_crops.parquet` — Statutory Crop Yields (Auto-Downloaded)
+#### 6. `fao_crops.parquet` — Statutory Crop Yields (Auto-Downloaded)
 
 Auto-downloaded crop productivity database (~24 MB) queried from FAOSTAT
 Production statistics across countries and reporting years (kg fresh
 weight/ha, automatically converted to dry matter via `DM_pct`).
 
-#### 6. `fao_trade_matrix.parquet` — Dynamic Trade Background (Auto-Downloaded)
+#### 7. `fao_trade_matrix.parquet` — Dynamic Trade Background (Auto-Downloaded)
 
 Auto-downloaded international bilateral trade matrix (~187 MB) recording
 export and import flows. Powers the recursive traceback algorithm to
 allocate feed consumption back to primary producing nations under a 70%
 self-sufficiency threshold.
 
-#### 7. `ipcc_coefficients.csv` — IPCC Biological & Tier 2 Constants
+#### 8. `ipcc_coefficients.csv` — IPCC Biological & Tier 2 Constants
 
 Statutory biological constants from IPCC (2019 Refinement / 2006
 Guidelines) Chapter 10 (Livestock): \* `description`: Canonical
@@ -362,7 +388,7 @@ descriptor matched against user inputs in `ruminant_definitions.csv` and
 (`cattle`, `sheep`, `goat`, `swine`, `poultry`). \* `units`: Measurement
 units (`Dimensionless`, `MJ/day/kg`, `m3 CH4/kg VS`).
 
-#### 8. `ipcc_mm.csv` — IPCC Manure Management Reference Matrix
+#### 9. `ipcc_mm.csv` — IPCC Manure Management Reference Matrix
 
 Complete statutory master matrix defining valid combinations of manure
 management systems, climate zones, and emission parameters: \*

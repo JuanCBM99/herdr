@@ -110,8 +110,10 @@ farrowing rates, litter sizes, sow replacement rates, and fattening durations.</
 
 <ul><li><p><strong>Mature Parents</strong>: <code>breeder_sows</code>, <code>boars</code>.</p></li>
 <li><p><strong>Annual Piglets</strong>: <code>breeder_sows * farrowing_rate * litter_size</code>.</p></li>
-<li><p><strong>Replacement Sows</strong>: <code>breeder_sows * replacement_rate</code> retained annually.</p></li>
-<li><p><strong>Fattening Pigs</strong>: Slaughter pigs (<code>Annual Piglets - Replacements</code>)
+<li><p><strong>Replacement Sows</strong>: <code>breeder_sows * replacement_rate</code> retained annually,
+        scaled to Average Annual Population (AAP, IPCC Eq. 10.1) based on rearing duration
+        (<code>productive_period_days / 365</code>, defaulting to 365 days when omitted).</p></li>
+<li><p><strong>Fattening Pigs</strong>: Slaughter pigs (<code>Annual Piglets - Annual Replacements</code>)
         scaled to Average Annual Population (AAP, IPCC Eq. 10.1) based on fattening days
         (<code>days / 365</code>).</p></li>
 </ul></div>

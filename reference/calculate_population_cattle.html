@@ -109,11 +109,17 @@ biological reproduction rates, replacement dynamics, and feeding period duration
 
 
 <ul><li><p><strong>Mature Parents</strong>: <code>mature_dairy_cattle</code>, <code>mature_beef_cattle</code>, <code>mature_beef_bull</code>.</p></li>
-<li><p><strong>Replacements</strong>: Female and male calves needed annually to maintain mature stock.</p></li>
+<li><p><strong>Replacements</strong>: Female and male calves and yearlings retained annually to maintain
+        mature stock, scaled to Average Annual Population (AAP, IPCC Eq. 10.1) using each
+        replacement cohort's <code>productive_period_days</code> (<code>days / 365</code>, defaulting to
+        365 days when omitted).</p></li>
 <li><p><strong>Births</strong>: Calculated assuming an equal 50:50 sex ratio (calves divided by 2).</p></li>
-<li><p><strong>Slaughter / Feedlot Calves</strong>: Non-replacement offspring scaled to Average Annual
-        Population (AAP, IPCC Eq. 10.1) based on feeding duration (<code>days / 365</code>).</p></li>
-<li><p><strong>Yearlings</strong>: Retained replacement calves mapped 1:1 into yearling cohorts.</p></li>
+<li><p><strong>Slaughter / Feedlot Calves</strong>: Non-replacement offspring (<code>Births - Annual Replacements</code>)
+        scaled to Average Annual Population (AAP, IPCC Eq. 10.1) based on feeding duration
+        (<code>days / 365</code>). For beef cattle, surplus calves pass sequentially through two phases —
+        suckling/growing (<code>beef_calves_male</code>, <code>beef_calves_female</code>) and fattening/finishing
+        (<code>beef_fattening_male</code>, <code>beef_fattening_female</code>) — each requiring an explicit
+        <code>productive_period_days</code> entry in <code>livestock_weights.csv</code>.</p></li>
 </ul></div>
 
     <div class="section level2">

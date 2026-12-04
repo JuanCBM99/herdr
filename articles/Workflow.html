@@ -390,8 +390,10 @@ every cohort.</li>
 <code>output/product_intensities.csv</code>): <strong>Table 2 —
 Enterprise-Integrated Commercial &amp; Nutritional Intensities</strong>
 across milk, meat, eggs, wool, edible protein, human-edible Protein FCRs
-(Wilkinson, 2011), and DIAAS-adjusted <code>EPCR_DIAAS</code> /
-<code>PQR</code> (Ertl et al., 2016a, 2016b).</li>
+(Wilkinson, 2011), DIAAS-adjusted <code>EPCR_DIAAS</code> /
+<code>PQR</code> (Ertl et al., 2016a, 2016b), and Land Use Ratio
+<code>LUR</code> (van Zanten et al., 2016; Hennessy et al., 2021; GAEZ
+v5).</li>
 </ul>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://juancbm99.github.io/herdr">herdr</a></span><span class="op">)</span></span>
@@ -444,9 +446,9 @@ per-head footprint of each individual cohort (<code>mature</code>,
 <code>CO2eq_cradle_to_farm_Gg</code>, <code>Land_cropland_m2</code>,
 <code>Land_grassland_convertible_m2</code>,
 <code>Land_grassland_unconvertible_m2</code>, <code>Land_m2</code>,
-<code>Water_feed_m3</code>, <code>CO2eq_Total_head</code>,
-<code>CO2eq_cradle_to_farm_head</code>, <code>Land_head</code>,
-<code>Water_head</code>
+<code>potential_crop_HDP_kg</code>, <code>Water_feed_m3</code>,
+<code>CO2eq_Total_head</code>, <code>CO2eq_cradle_to_farm_head</code>,
+<code>Land_head</code>, <code>Water_head</code>
 </td>
 </tr>
 <tr class="even">
@@ -468,7 +470,7 @@ commercial outputs (<code>milk</code>, <code>meat</code>,
 <code>GHG_cradle_to_farm_*</code>, <code>Land_intensity_*</code>,
 <code>Water_intensity_*</code>, <code>Protein_FCR_total</code>,
 <code>Protein_FCR_human_edible</code>, <code>EPCR_DIAAS</code>,
-<code>PQR</code>
+<code>PQR</code>, <code>LUR</code>
 </td>
 </tr>
 </tbody>

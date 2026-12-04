@@ -135,9 +135,15 @@ management concepts**:
   In beef cattle (`mature_beef_cattle`, `mature_beef_bull`), sheep, and
   goats, adult breeding males live on the farm alongside breeding
   females, so **the farm retains both female and male replacement
-  offspring** (`replacement_rate`). In commercial dairy cattle
-  (`mature_dairy_cattle`), reproduction relies on artificial
-  insemination, so only **female replacements**
+  offspring** (`replacement_rate`). Non-replacement beef calves flow
+  sequentially through two cohorts: suckling/growing calves
+  (`beef_calves_male`, `beef_calves_female`,
+  `production_role = "growing"`) and fattening/finishing cattle
+  (`beef_fattening_male`, `beef_fattening_female`,
+  `production_role = "slaughter"`), each scaled to AAP using its
+  explicit `productive_period_days` in `livestock_weights.csv`. In
+  commercial dairy cattle (`mature_dairy_cattle`), reproduction relies
+  on artificial insemination, so only **female replacements**
   (`dairy_calves_female_replacement` and
   `dairy_yearlings_female_replacement`) are retained and surplus
   male/female calves go to feedlot slaughter.
@@ -163,20 +169,26 @@ management concepts**:
 #### Concept C: Rearing Duration (One Year vs. Two Years)
 
 - **Cattle:**  
-  A replacement heifer takes over two years to reach adult breeding
-  weight and deliver her first calf. Because of this extended growth
-  period, the demographic model establishes **two consecutive age
+  A replacement heifer typically takes two or more years to reach adult
+  breeding weight and deliver her first calf. Because of this extended
+  growth period, the demographic model establishes **two consecutive age
   tiers**:
-  1.  Replacement calves (\< 1 year of age):
+  1.  Replacement calves (first rearing phase, typically 0–12 months):
       `dairy_calves_female_replacement`, `beef_calves_*_replacement`.
-  2.  Replacement yearlings (1 to 2 years of age):
-      `dairy_yearlings_female_replacement`,
-      `beef_yearlings_*_replacement` (mapped 1:1 from replacement
-      calves).
+  2.  Replacement yearlings (post-year-1 rearing phase until first
+      calving or breeding entry): `dairy_yearlings_female_replacement`,
+      `beef_yearlings_*_replacement`. Both tiers are scaled to Average
+      Annual Population (AAP) using their respective
+      `productive_period_days / 365` in `livestock_weights.csv`
+      (defaulting to `365` days = 1:1 when omitted), allowing any age at
+      first calving (e.g., 24, 27, 29, or 33 months) to be represented
+      without extra categories.
 - **Sheep, Goats, Swine, and Poultry:**  
-  Young females reach reproductive maturity within their first year of
-  life. They transition directly from growing replacements into
-  productive adults without intermediate yearling tiers.
+  Young females typically transition directly from a single replacement
+  rearing cohort into productive adults without intermediate yearling
+  tiers; their standing population is likewise scaled to IPCC AAP via
+  `productive_period_days / 365` (defaulting to `365` days when omitted
+  in mammals, or species-specific rearing days in poultry).
 
 ------------------------------------------------------------------------
 
@@ -212,18 +224,25 @@ two distinct biological purposes depending on the animal cohort:
 
 3.  **For All Other Cohorts (Growing, Fattening, and Replacement Stock):
     Life Cycle / Days on Feed**  
-    For meat animals and rearing stock, `productive_period_days`
+    For meat animals and rearing stock across **all species** (cattle,
+    sheep, goats, swine, and poultry), `productive_period_days`
     represents their **entire life-stage duration** (days on feed from
-    birth/weaning to slaughter or replacement transition; e.g., `42`
+    birth/weaning to slaughter or entry into the next phase; e.g., `42`
     days for broilers, `110` days for fattening pigs, `70` days for
-    feedlot lambs).
+    feedlot lambs, `75` days for replacement gilts, `365` days for
+    24-month dairy heifers, or `639` days for 33-month extensive beef
+    heifers).
 
-    - Meat animals do not stay in the barn for 365 days. The package
-      applies the **IPCC Average Annual Population (AAP)** principle:  
+    - Every growing, fattening, and replacement cohort uses the exact
+      same **IPCC Average Annual Population (AAP, Vol. 4, Ch. 10, Eq.
+      10.1)** principle:  
       ``` math
-      \text{Standing Places (AAP)} = \text{Annual Slaughter Animals} \times \left(\frac{\text{productive\_period\_days}}{365}\right)
+      \text{Standing Places (AAP)} = \text{Annual Cohort Throughput} \times \left(\frac{\text{productive\_period\_days}}{365}\right)
       ```
         
+      *(While annual births minus annual replacement flows determine the
+      surplus entering slaughter, ensuring replacement duration never
+      distorts the slaughter headcount.)*
     - It also determines the Average Daily Gain (ADG) used for energy
       and nitrogen retention calculations:  
       ``` math

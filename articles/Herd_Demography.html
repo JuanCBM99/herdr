@@ -269,7 +269,14 @@ In beef cattle (<code>mature_beef_cattle</code>,
 <code>mature_beef_bull</code>), sheep, and goats, adult breeding males
 live on the farm alongside breeding females, so <strong>the farm retains
 both female and male replacement offspring</strong>
-(<code>replacement_rate</code>). In commercial dairy cattle
+(<code>replacement_rate</code>). Non-replacement beef calves flow
+sequentially through two cohorts: suckling/growing calves
+(<code>beef_calves_male</code>, <code>beef_calves_female</code>,
+<code>production_role = "growing"</code>) and fattening/finishing cattle
+(<code>beef_fattening_male</code>, <code>beef_fattening_female</code>,
+<code>production_role = "slaughter"</code>), each scaled to AAP using
+its explicit <code>productive_period_days</code> in
+<code>livestock_weights.csv</code>. In commercial dairy cattle
 (<code>mature_dairy_cattle</code>), reproduction relies on artificial
 insemination, so only <strong>female replacements</strong>
 (<code>dairy_calves_female_replacement</code> and
@@ -305,25 +312,32 @@ molting scenarios.</li>
 <ul>
 <li>
 <strong>Cattle:</strong><br>
-A replacement heifer takes over two years to reach adult breeding weight
-and deliver her first calf. Because of this extended growth period, the
-demographic model establishes <strong>two consecutive age
-tiers</strong>:
+A replacement heifer typically takes two or more years to reach adult
+breeding weight and deliver her first calf. Because of this extended
+growth period, the demographic model establishes <strong>two consecutive
+age tiers</strong>:
 <ol style="list-style-type: decimal">
-<li>Replacement calves (&lt; 1 year of age):
+<li>Replacement calves (first rearing phase, typically 0–12 months):
 <code>dairy_calves_female_replacement</code>,
 <code>beef_calves_*_replacement</code>.</li>
-<li>Replacement yearlings (1 to 2 years of age):
-<code>dairy_yearlings_female_replacement</code>,
-<code>beef_yearlings_*_replacement</code> (mapped 1:1 from replacement
-calves).</li>
+<li>Replacement yearlings (post-year-1 rearing phase until first calving
+or breeding entry): <code>dairy_yearlings_female_replacement</code>,
+<code>beef_yearlings_*_replacement</code>. Both tiers are scaled to
+Average Annual Population (AAP) using their respective
+<code>productive_period_days / 365</code> in
+<code>livestock_weights.csv</code> (defaulting to <code>365</code> days
+= 1:1 when omitted), allowing any age at first calving (e.g., 24, 27,
+29, or 33 months) to be represented without extra categories.</li>
 </ol>
 </li>
 <li>
 <strong>Sheep, Goats, Swine, and Poultry:</strong><br>
-Young females reach reproductive maturity within their first year of
-life. They transition directly from growing replacements into productive
-adults without intermediate yearling tiers.</li>
+Young females typically transition directly from a single replacement
+rearing cohort into productive adults without intermediate yearling
+tiers; their standing population is likewise scaled to IPCC AAP via
+<code>productive_period_days / 365</code> (defaulting to
+<code>365</code> days when omitted in mammals, or species-specific
+rearing days in poultry).</li>
 </ul>
 <hr>
 </div>
@@ -372,15 +386,21 @@ turnover is
 <li>
 <p><strong>For All Other Cohorts (Growing, Fattening, and
 Replacement Stock): Life Cycle / Days on Feed</strong><br>
-For meat animals and rearing stock, <code>productive_period_days</code>
-represents their <strong>entire life-stage duration</strong> (days on
-feed from birth/weaning to slaughter or replacement transition; e.g.,
-<code>42</code> days for broilers, <code>110</code> days for fattening
-pigs, <code>70</code> days for feedlot lambs).</p>
+For meat animals and rearing stock across <strong>all species</strong>
+(cattle, sheep, goats, swine, and poultry),
+<code>productive_period_days</code> represents their <strong>entire
+life-stage duration</strong> (days on feed from birth/weaning to
+slaughter or entry into the next phase; e.g., <code>42</code> days for
+broilers, <code>110</code> days for fattening pigs, <code>70</code> days
+for feedlot lambs, <code>75</code> days for replacement gilts,
+<code>365</code> days for 24-month dairy heifers, or <code>639</code>
+days for 33-month extensive beef heifers).</p>
 <ul>
-<li>Meat animals do not stay in the barn for 365 days. The package
-applies the <strong>IPCC Average Annual Population (AAP)</strong>
-principle:<br><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Standing Places (AAP)</mtext><mo>=</mo><mtext mathvariant="normal">Annual Slaughter Animals</mtext><mo>×</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mtext mathvariant="normal">productive_period_days</mtext><mn>365</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\text{Standing Places (AAP)} = \text{Annual Slaughter Animals} \times \left(\frac{\text{productive\_period\_days}}{365}\right)</annotation></semantics></math><br>
+<li>Every growing, fattening, and replacement cohort uses the exact same
+<strong>IPCC Average Annual Population (AAP, Vol. 4, Ch. 10, Eq.
+10.1)</strong> principle:<br><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Standing Places (AAP)</mtext><mo>=</mo><mtext mathvariant="normal">Annual Cohort Throughput</mtext><mo>×</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mtext mathvariant="normal">productive_period_days</mtext><mn>365</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\text{Standing Places (AAP)} = \text{Annual Cohort Throughput} \times \left(\frac{\text{productive\_period\_days}}{365}\right)</annotation></semantics></math><br><em>(While annual births minus annual replacement flows determine the
+surplus entering slaughter, ensuring replacement duration never distorts
+the slaughter headcount.)</em>
 </li>
 <li>It also determines the Average Daily Gain (ADG) used for energy and
 nitrogen retention calculations:<br><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">ADG</mtext><mo>=</mo><mfrac><mrow><mi>B</mi><msub><mi>W</mi><mrow><mi>f</mi><mi>i</mi><mi>n</mi><mi>a</mi><mi>l</mi></mrow></msub><mo>−</mo><mi>B</mi><msub><mi>W</mi><mrow><mi>i</mi><mi>n</mi><mi>i</mi><mi>t</mi><mi>i</mi><mi>a</mi><mi>l</mi></mrow></msub></mrow><mtext mathvariant="normal">productive_period_days</mtext></mfrac></mrow><annotation encoding="application/x-tex">\text{ADG} = \frac{BW_{final} - BW_{initial}}{\text{productive\_period\_days}}</annotation></semantics></math>

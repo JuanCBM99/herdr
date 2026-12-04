@@ -1624,6 +1624,15 @@ human-edible plant feeds to animal food (<code>&gt; 1.0</code> = net
 quality upgrade).</td>
 <td align="left">Ertl et al. (2016a, 2016b)</td>
 </tr>
+<tr class="odd">
+<td align="left"><strong><code>LUR</code></strong></td>
+<td align="left"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle displaystyle="true"><mfrac><mrow><mo>∑</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mtext mathvariant="normal">ha</mtext><mrow><mtext mathvariant="normal">arable/conv</mtext><mo>,</mo><mi>j</mi></mrow></msub><mo>×</mo><msub><mtext mathvariant="normal">HDP</mtext><mrow><mtext mathvariant="normal">ref</mtext><mo>,</mo><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>×</mo><mi>A</mi><msub><mi>F</mi><mtext mathvariant="normal">protein</mtext></msub></mrow><msub><mtext mathvariant="normal">Animal</mtext><mtext mathvariant="normal">HDP</mtext></msub></mfrac></mstyle><annotation encoding="application/x-tex">\dfrac{\sum \left(\text{ha}_{\text{arable/conv}, j} \times \text{HDP}_{\text{ref}, j}\right) \times AF_{\text{protein}}}{\text{Animal}_{\text{HDP}}}</annotation></semantics></math></td>
+<td align="left">Land Use Ratio: potential human-digestible protein from
+suitable food crops on arable/convertible feed land per kg animal HDP
+(<code>&lt; 1.0</code> = land-efficient protein producer).</td>
+<td align="left">van Zanten et al. (2016); Hennessy et al. (2021); GAEZ
+v5</td>
+</tr>
 </tbody>
 </table>
 <div class="section level4">
@@ -1679,6 +1688,48 @@ gate without modeling cereal–legume amino-acid complementarity in mixed
 human diets, it is always reported alongside unadjusted
 <code>Protein_FCR_human_edible</code> and
 <code>Protein_FCR_total</code>.</li>
+<li>
+<strong>Land Use Ratio (<code>LUR</code>, van Zanten et al., 2016;
+Hennessy et al., 2021):</strong> Only feed land classified as
+<code>cropland</code> or <code>grassland_convertible</code> enters the
+numerator (<code>grassland_unconvertible</code> and <code>none</code>
+have zero arable opportunity cost, so a 100% unconvertible-pasture
+system yields <code>LUR = 0</code>). For each origin country
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>,
+<code>herdr</code> identifies biophysically suitable human food crops
+from the bundled <strong>GAEZ v5</strong> suitability table
+(<code>inst/extdata/gaez_suitability.parquet</code>, derived by
+overlaying <code>RES05-SUX</code> high-input irrigated
+<code>2001–2020</code> suitability with <code>RES06-HAR</code> current
+cropland area). Following van Zanten et al. (2016), pixel-level
+suitability is defined as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">SI</mtext><mo>&gt;</mo><mn>55</mn></mrow><annotation encoding="application/x-tex">\text{SI} &gt; 55</annotation></semantics></math>
+(<em>Good / High / Very high</em>); to aggregate pixel rasters
+reproducibly to country scale, <code>herdr</code> retains crops for
+which at least
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">20\%</annotation></semantics></math>
+of a country’s current cropland exceeds
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">SI</mtext><mo>&gt;</mo><mn>55</mn></mrow><annotation encoding="application/x-tex">\text{SI} &gt; 55</annotation></semantics></math>
+(<code>pct_cropland_gt55 &gt;= 20</code>), filtering out localized niche
+crops while preserving realistic arable crops in heterogeneous or
+Mediterranean countries. Combining suitable crops with 5-year mean
+FAOSTAT yields (<code>fao_crops.parquet</code>, window
+<code>(year - 4):year</code>) and crop DM/CP/DIAAS values,
+<code>herdr</code> computes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mtext mathvariant="normal">HDP</mtext><mrow><mtext mathvariant="normal">ref</mtext><mo>,</mo><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">\text{HDP}_{\text{ref}, j}</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="normal">kg HDP/ha</mtext><annotation encoding="application/x-tex">\text{kg HDP/ha}</annotation></semantics></math>)
+following <strong>Hennessy et al. (2021, p. 466)</strong> as the 50/50
+average of the highest-HDP suitable global crop (cereals/tubers) and the
+highest-HDP suitable protein crop (legumes/oilseeds). For processed
+ingredients traced by <code><a href="../reference/calculate_land_use.html">calculate_land_use()</a></code> as
+<code>"Global Mix (Top 3 Producers)"</code>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mtext mathvariant="normal">HDP</mtext><mtext mathvariant="normal">ref</mtext></msub><annotation encoding="application/x-tex">\text{HDP}_{\text{ref}}</annotation></semantics></math>
+mirrors the production-weighted average of those same top-3 producing
+countries. Because suitability and yields are evaluated at country scale
+(consistent with FAOSTAT and the imported-feed scope of van Zanten et
+al., 2016 and Hennessy et al., 2021), <code>LUR</code> represents
+national arable opportunity cost rather than plot-level rainfed
+vs. irrigated heterogeneity.</li>
 </ul>
 <hr>
 </div>
@@ -1702,6 +1753,11 @@ of different land categories</em>. <strong>Die Bodenkultur</strong>,
 <li>FAO (2013). <em>Dietary protein quality evaluation in human
 nutrition: Report of an FAO Expert Consultation</em>. FAO Food and
 Nutrition Paper 92, Rome.</li>
+<li>FAO (Food and Agriculture Organization of the United Nations) &amp;
+IIASA (International Institute for Applied Systems Analysis). 2025.
+<em>Global Agro-Ecological Zoning version 5</em>. [Accessed on 26
+November 2026]. <a href="https://data.apps.fao.org/gaez/" class="external-link uri">https://data.apps.fao.org/gaez/</a>. Licence: CC BY
+4.0.</li>
 <li>FAO (2018). <em>Global Livestock Environmental Assessment Model
 (GLEAM) v3.0: Model description</em>. Food and Agriculture Organization
 of the United Nations, Rome.</li>
@@ -1709,6 +1765,10 @@ of the United Nations, Rome.</li>
 alimentos para la fabricación de piensos compuestos</em> (4ª ed.).
 Fundación Española para el Desarrollo de la Nutrición Animal,
 Madrid.</li>
+<li>Hennessy, D. P., Shalloo, L., van Zanten, H. H. E., Schop, M., &amp;
+de Boer, I. J. M. (2021). <em>The net contribution of livestock to the
+supply of human edible protein: the case of Ireland</em>. <strong>The
+Journal of Agricultural Science</strong>, 159(7–8), 463–471.</li>
 <li>Herreman, L., Nommensen, P., Pennings, B., &amp; Laus, M. C. (2020).
 <em>Comprehensive overview of the quality of plant- and animal-sourced
 proteins based on the digestible indispensable amino acid score</em>.
@@ -1730,6 +1790,11 @@ J. (2015). <em>Protein digestibility-corrected amino acid scores and
 digestible indispensable amino acid scores differentially describe
 protein quality in growing male rats</em>. <strong>The Journal of
 Nutrition</strong>, 145(2), 372–379.</li>
+<li>van Zanten, H. H. E., Mollenhorst, H., Klootwijk, C. W., van
+Middelaar, C. E., &amp; de Boer, I. J. M. (2016). <em>Global food
+supply: land use efficiency of livestock systems</em>. <strong>The
+International Journal of Life Cycle Assessment</strong>, 21(5),
+747–758.</li>
 <li>Wilkinson, J. M. (2011). <em>Re-defining efficiency of feed use by
 livestock</em>. <strong>Animal</strong>, 5(7), 1014–1022.</li>
 </ul>

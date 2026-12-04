@@ -129,10 +129,14 @@ without sheep, otherwise <code>"sheep"</code>).</p></dd>
 <li><p><strong>Parturition Frequency</strong>: Number of lambings/kiddings per breeding female per year
         (<code>365 / productive_period_days</code>), supporting accelerated reproductive systems
         (e.g., 240 days = 1.52 parturitions/year).</p></li>
-<li><p><strong>Replacements</strong>: Female and male offspring retained annually to sustain the breeding herd.</p></li>
+<li><p><strong>Replacements</strong>: Female and male offspring retained annually to sustain the
+        breeding herd, scaled to Average Annual Population (AAP, IPCC Eq. 10.1) using each
+        replacement cohort's <code>productive_period_days</code> (<code>days / 365</code>, defaulting to
+        365 days when omitted).</p></li>
 <li><p><strong>Births</strong>: Total offspring born per year (<code>females * frequency * prolificacy</code>).</p></li>
-<li><p><strong>Slaughter Offspring</strong>: Remaining offspring (<code>Births - Replacements</code>) scaled to
-        Average Annual Population (AAP, IPCC Eq. 10.1) based on feeding duration (<code>days / 365</code>).</p></li>
+<li><p><strong>Slaughter Offspring</strong>: Remaining offspring (<code>Births - Annual Replacements</code>)
+        scaled to Average Annual Population (AAP, IPCC Eq. 10.1) based on feeding duration
+        (<code>days / 365</code>).</p></li>
 </ul></div>
 
     <div class="section level2">
