@@ -297,16 +297,16 @@ alfalfa_hay_first,Alfalfa for forage and silage,"Alfalfa, conventional, for anim
 alfalfa_hay_second,Alfalfa for forage and silage,"Alfalfa, conventional, for animal feeding, at farm gate {FR} U","Alfalfa, conventional, for animal feeding, at farm gate {FR} U",1,1000,0,NA,NA
 alfalfa_hay_third,Alfalfa for forage and silage,"Alfalfa, conventional, for animal feeding, at farm gate {FR} U","Alfalfa, conventional, for animal feeding, at farm gate {FR} U",1,1000,0,NA,NA
 alfalfa_hay_fourth,Alfalfa for forage and silage,"Alfalfa, conventional, for animal feeding, at farm gate {FR} U","Alfalfa, conventional, for animal feeding, at farm gate {FR} U",1,1000,0,NA,NA
-ryegrass_hay_excellent,"Rye grass, for forage",NA,NA,1,1000,0,NA,NA
-ryegrass_hay_first,"Rye grass, for forage",NA,NA,1,1000,0,NA,NA
-ryegrass_hay_second,"Rye grass, for forage",NA,NA,1,1000,0,NA,NA
-ryegrass_hay_third,"Rye grass, for forage",NA,NA,1,1000,0,NA,NA
-ryegrass_hay_fourth,"Rye grass, for forage",NA,NA,1,1000,0,NA,NA
-ryegrass_hay_fifth,"Rye grass, for forage",NA,NA,1,1000,0,NA,NA
-vetch_hay_excellent,"Other legumes, for forage","Alfalfa, conventional, for animal feeding, at farm gate {FR} U","Alfalfa, conventional, for animal feeding, at farm gate {FR} U",1,1000,0,NA,NA
-vetch_hay_first,"Other legumes, for forage","Alfalfa, conventional, for animal feeding, at farm gate {FR} U","Alfalfa, conventional, for animal feeding, at farm gate {FR} U",1,1000,0,NA,NA
-vetch_hay_second,"Other legumes, for forage","Alfalfa, conventional, for animal feeding, at farm gate {FR} U","Alfalfa, conventional, for animal feeding, at farm gate {FR} U",1,1000,0,NA,NA
-vetch_hay_third,"Other legumes, for forage","Alfalfa, conventional, for animal feeding, at farm gate {FR} U","Alfalfa, conventional, for animal feeding, at farm gate {FR} U",1,1000,0,NA,NA
+ryegrass_hay_excellent,"Rye grass, for forage","Ryegrass, hay","Ryegrass, hay",1,1000,0,NA,NA
+ryegrass_hay_first,"Rye grass, for forage","Ryegrass, hay","Ryegrass, hay",1,1000,0,NA,NA
+ryegrass_hay_second,"Rye grass, for forage","Ryegrass, hay","Ryegrass, hay",1,1000,0,NA,NA
+ryegrass_hay_third,"Rye grass, for forage","Ryegrass, hay","Ryegrass, hay",1,1000,0,NA,NA
+ryegrass_hay_fourth,"Rye grass, for forage","Ryegrass, hay","Ryegrass, hay",1,1000,0,NA,NA
+ryegrass_hay_fifth,"Rye grass, for forage","Ryegrass, hay","Ryegrass, hay",1,1000,0,NA,NA
+vetch_hay_excellent,"Vetch, for forage","Alfalfa, conventional, for animal feeding, at farm gate {FR} U","Alfalfa, conventional, for animal feeding, at farm gate {FR} U",1,1000,0,NA,NA
+vetch_hay_first,"Vetch, for forage","Alfalfa, conventional, for animal feeding, at farm gate {FR} U","Alfalfa, conventional, for animal feeding, at farm gate {FR} U",1,1000,0,NA,NA
+vetch_hay_second,"Vetch, for forage","Alfalfa, conventional, for animal feeding, at farm gate {FR} U","Alfalfa, conventional, for animal feeding, at farm gate {FR} U",1,1000,0,NA,NA
+vetch_hay_third,"Vetch, for forage","Alfalfa, conventional, for animal feeding, at farm gate {FR} U","Alfalfa, conventional, for animal feeding, at farm gate {FR} U",1,1000,0,NA,NA
 corn_silage_lt20,Maize for forage and silage,"Silage maize, conventional, national average, animal feed, at farm gate, production {FR} U","Silage maize, conventional, national average, animal feed, at farm gate, production {FR} U",1,1000,0,42.4,"Ertl et al. (2016b) - Table 4: Maize, silage (doi:10.1515/boku-2016-0009)"
 corn_silage_20_25,Maize for forage and silage,"Silage maize, conventional, national average, animal feed, at farm gate, production {FR} U","Silage maize, conventional, national average, animal feed, at farm gate, production {FR} U",1,1000,0,42.4,"Ertl et al. (2016b) - Table 4: Maize, silage (doi:10.1515/boku-2016-0009)"
 corn_silage_25_30,Maize for forage and silage,"Silage maize, conventional, national average, animal feed, at farm gate, production {FR} U","Silage maize, conventional, national average, animal feed, at farm gate, production {FR} U",1,1000,0,42.4,"Ertl et al. (2016b) - Table 4: Maize, silage (doi:10.1515/boku-2016-0009)"
@@ -317,47 +317,47 @@ sorghum_silage_20_25,"Sorghum, for forage","Silage sorghum, national average, an
 sorghum_silage_25_30,"Sorghum, for forage","Silage sorghum, national average, animal feed, at farm gate {FR} U","Silage sorghum, national average, animal feed, at farm gate {FR} U",1,1000,0,NA,NA
 sorghum_silage_30_35,"Sorghum, for forage","Silage sorghum, national average, animal feed, at farm gate {FR} U","Silage sorghum, national average, animal feed, at farm gate {FR} U",1,1000,0,NA,NA
 sorghum_silage_gt35,"Sorghum, for forage","Silage sorghum, national average, animal feed, at farm gate {FR} U","Silage sorghum, national average, animal feed, at farm gate {FR} U",1,1000,0,NA,NA
-oat_silage_20_25,"Other grasses, for forage",Oat silage (whole-crop),Oat silage (whole-crop),1,1000,0,NA,NA
-oat_silage_25_30,"Other grasses, for forage",Oat silage (whole-crop),Oat silage (whole-crop),1,1000,0,NA,NA
-oat_silage_30_35,"Other grasses, for forage",Oat silage (whole-crop),Oat silage (whole-crop),1,1000,0,NA,NA
-oat_silage_gt35,"Other grasses, for forage",Oat silage (whole-crop),Oat silage (whole-crop),1,1000,0,NA,NA
-barley_silage_lt20,"Other grasses, for forage",Barley silage (whole-crop),Barley silage (whole-crop),1,1000,0,NA,NA
-barley_silage_20_25,"Other grasses, for forage",Barley silage (whole-crop),Barley silage (whole-crop),1,1000,0,NA,NA
-barley_silage_25_30,"Other grasses, for forage",Barley silage (whole-crop),Barley silage (whole-crop),1,1000,0,NA,NA
-barley_silage_30_35,"Other grasses, for forage",Barley silage (whole-crop),Barley silage (whole-crop),1,1000,0,NA,NA
-barley_silage_gt35,"Other grasses, for forage",Barley silage (whole-crop),Barley silage (whole-crop),1,1000,0,NA,NA
-wheat_silage_lt20,"Other grasses, for forage",Wheat silage (whole-crop),Wheat silage (whole-crop),1,1000,0,NA,NA
-wheat_silage_20_25,"Other grasses, for forage",Wheat silage (whole-crop),Wheat silage (whole-crop),1,1000,0,NA,NA
-wheat_silage_25_30,"Other grasses, for forage",Wheat silage (whole-crop),Wheat silage (whole-crop),1,1000,0,NA,NA
-wheat_silage_30_35,"Other grasses, for forage",Wheat silage (whole-crop),Wheat silage (whole-crop),1,1000,0,NA,NA
-wheat_silage_gt35,"Other grasses, for forage",Wheat silage (whole-crop),Wheat silage (whole-crop),1,1000,0,NA,NA
-triticale_silage_lt20,"Other grasses, for forage",Triticale silage (whole-crop),Triticale silage (whole-crop),1,1000,0,NA,NA
-triticale_silage_20_25,"Other grasses, for forage",Triticale silage (whole-crop),Triticale silage (whole-crop),1,1000,0,NA,NA
-triticale_silage_25_30,"Other grasses, for forage",Triticale silage (whole-crop),Triticale silage (whole-crop),1,1000,0,NA,NA
-triticale_silage_30_35,"Other grasses, for forage",Triticale silage (whole-crop),Triticale silage (whole-crop),1,1000,0,NA,NA
-triticale_silage_gt35,"Other grasses, for forage",Triticale silage (whole-crop),Triticale silage (whole-crop),1,1000,0,NA,NA
-ryegrass_fresh_excellent,"Rye grass, for forage",NA,NA,1,1000,0,NA,NA
-ryegrass_fresh_first,"Rye grass, for forage",NA,NA,1,1000,0,NA,NA
-ryegrass_fresh_second,"Rye grass, for forage",NA,NA,1,1000,0,NA,NA
-ryegrass_fresh_third,"Rye grass, for forage",NA,NA,1,1000,0,NA,NA
-ryegrass_fresh_fourth,"Rye grass, for forage",NA,NA,1,1000,0,NA,NA
-ryegrass_silage_excellent,"Rye grass, for forage",NA,NA,1,1000,0,NA,NA
-ryegrass_silage_first,"Rye grass, for forage",NA,NA,1,1000,0,NA,NA
-ryegrass_silage_second,"Rye grass, for forage",NA,NA,1,1000,0,NA,NA
-ryegrass_silage_third,"Rye grass, for forage",NA,NA,1,1000,0,NA,NA
-ryegrass_silage_fourth,"Rye grass, for forage",NA,NA,1,1000,0,NA,NA
-grass_silage_excellent,"Other grasses, for forage",NA,NA,1,1000,0,NA,NA
-grass_silage_first,"Other grasses, for forage",NA,NA,1,1000,0,NA,NA
-grass_silage_second,"Other grasses, for forage",NA,NA,1,1000,0,NA,NA
-grass_silage_third,"Other grasses, for forage",NA,NA,1,1000,0,NA,NA
-grass_silage_fourth,"Other grasses, for forage",NA,NA,1,1000,0,NA,NA
-grass_silage_fifth,"Other grasses, for forage",NA,NA,1,1000,0,NA,NA
+oat_silage_20_25,"Winter cereals, for forage",Oat silage (whole-crop),Oat silage (whole-crop),1,1000,0,NA,NA
+oat_silage_25_30,"Winter cereals, for forage",Oat silage (whole-crop),Oat silage (whole-crop),1,1000,0,NA,NA
+oat_silage_30_35,"Winter cereals, for forage",Oat silage (whole-crop),Oat silage (whole-crop),1,1000,0,NA,NA
+oat_silage_gt35,"Winter cereals, for forage",Oat silage (whole-crop),Oat silage (whole-crop),1,1000,0,NA,NA
+barley_silage_lt20,"Winter cereals, for forage",Barley silage (whole-crop),Barley silage (whole-crop),1,1000,0,NA,NA
+barley_silage_20_25,"Winter cereals, for forage",Barley silage (whole-crop),Barley silage (whole-crop),1,1000,0,NA,NA
+barley_silage_25_30,"Winter cereals, for forage",Barley silage (whole-crop),Barley silage (whole-crop),1,1000,0,NA,NA
+barley_silage_30_35,"Winter cereals, for forage",Barley silage (whole-crop),Barley silage (whole-crop),1,1000,0,NA,NA
+barley_silage_gt35,"Winter cereals, for forage",Barley silage (whole-crop),Barley silage (whole-crop),1,1000,0,NA,NA
+wheat_silage_lt20,"Winter cereals, for forage",Wheat silage (whole-crop),Wheat silage (whole-crop),1,1000,0,NA,NA
+wheat_silage_20_25,"Winter cereals, for forage",Wheat silage (whole-crop),Wheat silage (whole-crop),1,1000,0,NA,NA
+wheat_silage_25_30,"Winter cereals, for forage",Wheat silage (whole-crop),Wheat silage (whole-crop),1,1000,0,NA,NA
+wheat_silage_30_35,"Winter cereals, for forage",Wheat silage (whole-crop),Wheat silage (whole-crop),1,1000,0,NA,NA
+wheat_silage_gt35,"Winter cereals, for forage",Wheat silage (whole-crop),Wheat silage (whole-crop),1,1000,0,NA,NA
+triticale_silage_lt20,"Winter cereals, for forage",Triticale silage (whole-crop),Triticale silage (whole-crop),1,1000,0,NA,NA
+triticale_silage_20_25,"Winter cereals, for forage",Triticale silage (whole-crop),Triticale silage (whole-crop),1,1000,0,NA,NA
+triticale_silage_25_30,"Winter cereals, for forage",Triticale silage (whole-crop),Triticale silage (whole-crop),1,1000,0,NA,NA
+triticale_silage_30_35,"Winter cereals, for forage",Triticale silage (whole-crop),Triticale silage (whole-crop),1,1000,0,NA,NA
+triticale_silage_gt35,"Winter cereals, for forage",Triticale silage (whole-crop),Triticale silage (whole-crop),1,1000,0,NA,NA
+ryegrass_fresh_excellent,"Rye grass, for forage","Ryegrass, fresh","Ryegrass, fresh",1,1000,0,NA,NA
+ryegrass_fresh_first,"Rye grass, for forage","Ryegrass, fresh","Ryegrass, fresh",1,1000,0,NA,NA
+ryegrass_fresh_second,"Rye grass, for forage","Ryegrass, fresh","Ryegrass, fresh",1,1000,0,NA,NA
+ryegrass_fresh_third,"Rye grass, for forage","Ryegrass, fresh","Ryegrass, fresh",1,1000,0,NA,NA
+ryegrass_fresh_fourth,"Rye grass, for forage","Ryegrass, fresh","Ryegrass, fresh",1,1000,0,NA,NA
+ryegrass_silage_excellent,"Rye grass, for forage","Ryegrass, silage","Ryegrass, silage",1,1000,0,NA,NA
+ryegrass_silage_first,"Rye grass, for forage","Ryegrass, silage","Ryegrass, silage",1,1000,0,NA,NA
+ryegrass_silage_second,"Rye grass, for forage","Ryegrass, silage","Ryegrass, silage",1,1000,0,NA,NA
+ryegrass_silage_third,"Rye grass, for forage","Ryegrass, silage","Ryegrass, silage",1,1000,0,NA,NA
+ryegrass_silage_fourth,"Rye grass, for forage","Ryegrass, silage","Ryegrass, silage",1,1000,0,NA,NA
+grass_silage_excellent,"Other grasses, for forage","Grass, silage","Grass, silage",1,1000,0,NA,NA
+grass_silage_first,"Other grasses, for forage","Grass, silage","Grass, silage",1,1000,0,NA,NA
+grass_silage_second,"Other grasses, for forage","Grass, silage","Grass, silage",1,1000,0,NA,NA
+grass_silage_third,"Other grasses, for forage","Grass, silage","Grass, silage",1,1000,0,NA,NA
+grass_silage_fourth,"Other grasses, for forage","Grass, silage","Grass, silage",1,1000,0,NA,NA
+grass_silage_fifth,"Other grasses, for forage","Grass, silage","Grass, silage",1,1000,0,NA,NA
 rapeseed_silage,"Other forage crops, n.e.c.",Rapeseed silage (whole-crop),Rapeseed silage (whole-crop),1,1000,0,NA,NA
 sunflower_silage_lt20,"Other forage crops, n.e.c.",Sunflower silage (whole-crop),Sunflower silage (whole-crop),1,1000,0,NA,NA
 sunflower_silage_20_25,"Other forage crops, n.e.c.",Sunflower silage (whole-crop),Sunflower silage (whole-crop),1,1000,0,NA,NA
 sunflower_silage_gt25,"Other forage crops, n.e.c.",Sunflower silage (whole-crop),Sunflower silage (whole-crop),1,1000,0,NA,NA
 mycotoxin_adsorbent,NA,"Clay from Switzerland, at feed plant {FR} U","Clay from Switzerland, at feed plant {FR} U",1,1000,0,NA,NA
-cereals_silage_wheat_barley_oat_triticale,"Other grasses, for forage",Cereals silage mix (whole-crop),Cereals silage mix (whole-crop),1,1000,0,NA,NA
+cereals_silage_wheat_barley_oat_triticale,"Winter cereals, for forage",Cereals silage mix (whole-crop),Cereals silage mix (whole-crop),1,1000,0,NA,NA
 alfalfa_silage,Alfalfa for forage and silage,"Alfalfa, conventional, for animal feeding, at farm gate {FR} U","Alfalfa, conventional, for animal feeding, at farm gate {FR} U",1,1000,0,NA,NA
 cow_breast_milk,NA,NA,NA,0,1000,0,115.9,"Ertl et al. (2016b) - Table 4: Whole cow milk for feeding, fluid (doi:10.1515/boku-2016-0009)"
 sheep_breast_milk,NA,NA,NA,0,1000,0,109.1,Ertl et al. (2016b) - Table 5: Sheep milk (doi:10.1515/boku-2016-0009)

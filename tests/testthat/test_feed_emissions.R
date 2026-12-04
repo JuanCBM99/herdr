@@ -107,3 +107,24 @@ test_that("calculate_feed_emissions preserves multiple farms sharing region, sub
   expect_equal(nrow(res), 2)
   expect_true(all(res$feed_CO2e_total_kg_year > 0))
 })
+
+test_that("ryegrass and grass silage ingredients resolve to valid ECOALIM forage entries", {
+  ecoalim_df <- arrow::read_parquet(herdr_get_ecoalim_path())
+  map_df <- readr::read_csv(test_path("test_data/user_data/mapping.csv"), show_col_types = FALSE)
+
+  target_forages <- map_df %>%
+    dplyr::filter(grepl("^ryegrass_|^grass_silage_", ingredient))
+
+  expect_equal(nrow(target_forages), 22)
+  expect_false(any(is.na(target_forages$agribalyse_name)))
+
+  joined <- target_forages %>%
+    dplyr::left_join(ecoalim_df, by = c("agribalyse_name" = "Simapro LCI name"))
+
+  expect_false(any(is.na(joined$`Climate change - EF 3.1 (kg CO2 eq)`)))
+  expect_true(all(joined$`Climate change - EF 3.1 (kg CO2 eq)` > 0))
+  expect_setequal(
+    unique(joined$agribalyse_name),
+    c("Ryegrass, fresh", "Ryegrass, hay", "Ryegrass, silage", "Grass, silage")
+  )
+})
