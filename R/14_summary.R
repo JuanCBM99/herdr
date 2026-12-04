@@ -11,10 +11,14 @@
 #' \code{Protein_FCR_human_edible} weights feed crude protein by the explicit \code{human_edible} column in
 #' \code{mapping.csv} (default binary \code{0/1} classification anchored on arable non-forage concentrates
 #' with \code{economic_allocation > 0.33}, excluding inedible/waste items and including commercial food-grade
-#' dairy feeds), and \code{EPCR_DIAAS} adjusts both human-edible feed protein (\code{diaas_pct} in
+#' dairy feeds), \code{EPCR_DIAAS} adjusts both human-edible feed protein (\code{diaas_pct} in
 #' \code{mapping.csv}) and animal product protein (Ertl et al., 2016b, Table 5) by their Digestible
 #' Indispensable Amino Acid Score (FAO 2013 0.5-3 yr child pattern, untruncated), alongside the
-#' Protein Quality Ratio (\code{PQR = DIAAS_output / DIAAS_input}).
+#' Protein Quality Ratio (\code{PQR = DIAAS_output / DIAAS_input}), and \code{LUR} (Land Use Ratio;
+#' van Zanten et al., 2016; Hennessy et al., 2021) compares the potential human-digestible protein
+#' (\code{potential_crop_HDP_kg}) of a 50/50 global + protein food-crop rotation on the enterprise's
+#' arable and convertible grassland footprint (GAEZ v5 suitable crops + 5-year FAOSTAT yields;
+#' zero opportunity cost for unconvertible grassland) against the animal HDP produced.
 #'
 #' @param automatic_cycle Logical. TRUE for built-in demographic models, FALSE for manual livestock_census.csv.
 #' @param farm_id Character vector to filter by farm_id. Default is NULL.
@@ -30,8 +34,8 @@
 #' @param ar Optional shorthand alias for `gwp_report` (e.g., `ar = "AR6"`).
 #' @param data_dir Path to the directory containing input CSV/data files. Defaults to `"user_data"`.
 #' @return A named list containing two dataframes:
-#'   \item{totals}{Absolute environmental inventory of emissions (Gg CH4, Gg N2O, Gg CO2eq), feed (kg/year, including \code{feed_CP_total_kg}, \code{feed_CP_human_edible_kg}, and \code{feed_HDP_kg}), land (m2) and water (m3).}
-#'   \item{intensities}{Farm-level product (per kg FPCM milk, carcass meat, eggs, wool or edible protein) and enterprise-level nutritional intensities (\code{Protein_FCR_total} across all feed CP; \code{Protein_FCR_human_edible} weighted by \code{human_edible} in \code{mapping.csv}; \code{EPCR_DIAAS} adjusting both feed and animal protein by DIAAS under FAO 2013 0.5-3 yr pattern; and \code{PQR = DIAAS_output / DIAAS_input}).}
+#'   \item{totals}{Absolute environmental inventory of emissions (Gg CH4, Gg N2O, Gg CO2eq), feed (kg/year, including \code{feed_CP_total_kg}, \code{feed_CP_human_edible_kg}, and \code{feed_HDP_kg}), land (m2, plus \code{potential_crop_HDP_kg} for LUR) and water (m3).}
+#'   \item{intensities}{Farm-level product (per kg FPCM milk, carcass meat, eggs, wool or edible protein) and enterprise-level nutritional intensities (\code{Protein_FCR_total} across all feed CP; \code{Protein_FCR_human_edible} weighted by \code{human_edible} in \code{mapping.csv}; \code{EPCR_DIAAS} adjusting both feed and animal protein by DIAAS under FAO 2013 0.5-3 yr pattern; \code{PQR = DIAAS_output / DIAAS_input}; and \code{LUR}, the Land Use Ratio comparing potential crop HDP on arable/convertible land against animal HDP).}
 #' @examples
 #' \dontrun{
 #' res <- generate_impact_assessment(
@@ -76,11 +80,11 @@ generate_impact_assessment <- function(automatic_cycle = FALSE,
   )
 
   # 3. Apply user filters
-  if (!is.null(farm_id))   cohort_data <- dplyr::filter(cohort_data, farm_id %in% .env$farm_id)
-  if (!is.null(region))    cohort_data <- dplyr::filter(cohort_data, region %in% .env$region)
+  if (!is.null(farm_id)) cohort_data <- dplyr::filter(cohort_data, farm_id %in% .env$farm_id)
+  if (!is.null(region)) cohort_data <- dplyr::filter(cohort_data, region %in% .env$region)
   if (!is.null(subregion)) cohort_data <- dplyr::filter(cohort_data, subregion %in% .env$subregion)
-  if (!is.null(animal))    cohort_data <- dplyr::filter(cohort_data, animal_type %in% .env$animal)
-  if (!is.null(type))      cohort_data <- dplyr::filter(cohort_data, animal_subtype %in% .env$type)
+  if (!is.null(animal)) cohort_data <- dplyr::filter(cohort_data, animal_type %in% .env$animal)
+  if (!is.null(type)) cohort_data <- dplyr::filter(cohort_data, animal_subtype %in% .env$type)
 
   # 4. Build Table 1 (Absolute Totals) & Table 2 (Product Intensities + Protein FCR)
   totals_df <- build_totals_table(cohort_data, group_by_identification = group_by_identification)
@@ -170,12 +174,21 @@ assemble_cohort_inventory <- function(automatic_cycle, farm_country, year, data_
     dplyr::group_by(dplyr::across(dplyr::all_of(join_keys))) %>%
     dplyr::summarise(N2O_lea_Gg = sum(N2O_leach_kgyear, na.rm = TRUE) / 1e6, .groups = "drop")
 
-  # --- C. Upstream Feed Footprints (Land & Feed GHG/Water) ---
-  land_u <- calculate_land_use(
+  # --- C. Upstream Feed Footprints (Land, LUR Potential Crop HDP & Feed GHG/Water) ---
+  land_u_raw <- calculate_land_use(
     automatic_cycle = automatic_cycle, saveoutput = FALSE,
     farm_country = farm_country, year = year, data_dir = data_dir,
     DMI_df = dmi_data, population_df = pop_data
-  ) %>%
+  )
+
+  land_u_lur <- calculate_lur_potential(
+    land_df = land_u_raw,
+    data_dir = data_dir,
+    farm_country = farm_country,
+    year = year
+  )
+
+  land_u <- land_u_lur %>%
     dplyr::group_by(dplyr::across(dplyr::all_of(join_keys))) %>%
     dplyr::summarise(
       Land_m2 = sum(total_land_use_m2, na.rm = TRUE),
@@ -183,6 +196,7 @@ assemble_cohort_inventory <- function(automatic_cycle, farm_country, year, data_
       Land_grassland_convertible_m2 = sum(total_land_use_m2[!is.na(land_type) & land_type == "grassland_convertible"], na.rm = TRUE),
       Land_grassland_unconvertible_m2 = sum(total_land_use_m2[!is.na(land_type) & land_type == "grassland_unconvertible"], na.rm = TRUE),
       Land_other_m2 = pmax(0, Land_m2 - Land_cropland_m2 - Land_grassland_convertible_m2 - Land_grassland_unconvertible_m2),
+      potential_crop_HDP_kg = if (any(is.na(potential_crop_HDP_kg))) NA_real_ else sum(potential_crop_HDP_kg, na.rm = TRUE),
       .groups = "drop"
     )
 
@@ -252,8 +266,13 @@ assemble_cohort_inventory <- function(automatic_cycle, farm_country, year, data_
   cohort_df <- list(CH4_ent, CH4_man, N2O_dir, N2O_vol, N2O_lea, land_u, feed_emiss, prod_data) %>%
     purrr::reduce(dplyr::full_join, by = join_keys) %>%
     dplyr::mutate(
-      dplyr::across(dplyr::where(is.numeric) & !dplyr::any_of("feed_HDP_kg"), ~ tidyr::replace_na(., 0)),
+      dplyr::across(dplyr::where(is.numeric) & !dplyr::any_of(c("feed_HDP_kg", "potential_crop_HDP_kg")), ~ tidyr::replace_na(., 0)),
       feed_HDP_kg = dplyr::if_else(feed_CP_human_edible_kg == 0 & is.na(feed_HDP_kg), 0, feed_HDP_kg),
+      potential_crop_HDP_kg = dplyr::if_else(
+        (Land_cropland_m2 + Land_grassland_convertible_m2) == 0 & is.na(potential_crop_HDP_kg),
+        0,
+        potential_crop_HDP_kg
+      ),
       animal_subtype = trimws(as.character(animal_subtype))
     )
 
@@ -316,6 +335,7 @@ build_totals_table <- function(cohort_df, group_by_identification = TRUE) {
     "CO2eq_feed_fossil_Gg", "CO2eq_feed_luc_Gg", "CO2eq_feed_Gg",
     "CO2eq_Total_Gg", "CO2eq_cradle_to_farm_Gg",
     "Land_cropland_m2", "Land_grassland_convertible_m2", "Land_grassland_unconvertible_m2", "Land_other_m2", "Land_m2",
+    "potential_crop_HDP_kg",
     "Water_feed_m3"
   )
 
@@ -335,16 +355,22 @@ build_totals_table <- function(cohort_df, group_by_identification = TRUE) {
     dplyr::group_by(farm_id, region, subregion, animal_type, animal_subtype) %>%
     dplyr::summarise(
       .orig_row_id = min(.orig_row_id, na.rm = TRUE),
-      # Compute feed_HDP_kg BEFORE across() overwrites feed_CP_human_edible_kg with its scalar sum
+      # Compute feed_HDP_kg and potential_crop_HDP_kg BEFORE across() overwrites inputs with scalar sums
       feed_HDP_kg = if (any(feed_CP_human_edible_kg > 0 & is.na(feed_HDP_kg))) NA_real_ else sum(feed_HDP_kg, na.rm = TRUE),
-      dplyr::across(dplyr::all_of(setdiff(additive_cols, "feed_HDP_kg")), ~ sum(.x, na.rm = TRUE)),
+      potential_crop_HDP_kg = if (any((Land_cropland_m2 + Land_grassland_convertible_m2) > 0 & is.na(potential_crop_HDP_kg))) {
+        NA_real_
+      } else {
+        sum(potential_crop_HDP_kg, na.rm = TRUE)
+      },
+      dplyr::across(dplyr::all_of(setdiff(additive_cols, c("feed_HDP_kg", "potential_crop_HDP_kg"))), ~ sum(.x, na.rm = TRUE)),
       .groups = "drop"
     ) %>%
     dplyr::arrange(.orig_row_id) %>%
     dplyr::select(-.orig_row_id) %>%
     add_per_head_metrics() %>%
     dplyr::relocate(DMI_kgday, .after = population) %>%
-    dplyr::relocate(feed_HDP_kg, .after = feed_CP_human_edible_kg)
+    dplyr::relocate(feed_HDP_kg, .after = feed_CP_human_edible_kg) %>%
+    dplyr::relocate(potential_crop_HDP_kg, .after = Land_m2)
 }
 
 # ==============================================================================
@@ -397,7 +423,7 @@ build_intensities_table <- function(cohort_df) {
       GHG_intensity_protein = numeric(), GHG_cradle_to_farm_protein = numeric(),
       Land_intensity_protein = numeric(), Water_intensity_protein = numeric(),
       Protein_FCR_total = numeric(), Protein_FCR_human_edible = numeric(),
-      EPCR_DIAAS = numeric(), PQR = numeric()
+      EPCR_DIAAS = numeric(), PQR = numeric(), LUR = numeric()
     ))
   }
 
@@ -434,14 +460,19 @@ build_enterprise_intensities <- function(df_enterprise, animal_type) {
 
   # 1. Whole-enterprise input pool (integrates mature + replacement + slaughter)
   hdp_feed_missing <- any(df_enterprise$feed_CP_human_edible_kg > 0 & is.na(df_enterprise$feed_HDP_kg))
+  pot_hdp_missing <- any(
+    (df_enterprise$Land_cropland_m2 + df_enterprise$Land_grassland_convertible_m2) > 0 &
+      is.na(df_enterprise$potential_crop_HDP_kg)
+  )
   pool_farm <- list(
-    s1       = sum(df_enterprise$CO2eq_Total_Gg, na.rm = TRUE) * 1e6,
-    c2f      = sum(df_enterprise$CO2eq_cradle_to_farm_Gg, na.rm = TRUE) * 1e6,
-    land     = sum(df_enterprise$Land_m2, na.rm = TRUE),
-    water    = sum(df_enterprise$Water_feed_m3, na.rm = TRUE),
-    cp_tot   = sum(df_enterprise$feed_CP_total_kg, na.rm = TRUE),
-    cp_he    = sum(df_enterprise$feed_CP_human_edible_kg, na.rm = TRUE),
-    hdp_feed = if (hdp_feed_missing) NA_real_ else sum(df_enterprise$feed_HDP_kg, na.rm = TRUE)
+    s1           = sum(df_enterprise$CO2eq_Total_Gg, na.rm = TRUE) * 1e6,
+    c2f          = sum(df_enterprise$CO2eq_cradle_to_farm_Gg, na.rm = TRUE) * 1e6,
+    land         = sum(df_enterprise$Land_m2, na.rm = TRUE),
+    water        = sum(df_enterprise$Water_feed_m3, na.rm = TRUE),
+    cp_tot       = sum(df_enterprise$feed_CP_total_kg, na.rm = TRUE),
+    cp_he        = sum(df_enterprise$feed_CP_human_edible_kg, na.rm = TRUE),
+    hdp_feed     = if (hdp_feed_missing) NA_real_ else sum(df_enterprise$feed_HDP_kg, na.rm = TRUE),
+    pot_crop_hdp = if (pot_hdp_missing) NA_real_ else sum(df_enterprise$potential_crop_HDP_kg, na.rm = TRUE)
   )
 
   # 2. Whole-enterprise product outputs
@@ -461,12 +492,12 @@ build_enterprise_intensities <- function(df_enterprise, animal_type) {
   # 3. Biophysical allocation factors & enterprise intensities (computed ONCE per product)
   af <- calc_biophysical_af(animal_type, enterprise)
 
-  int_milk  <- calc_intensities(pool_farm, af$af_milk,    enterprise$milk_fpcm)
-  int_cull  <- calc_intensities(pool_farm, af$af_cull,    enterprise$cull_cw)
-  int_young <- calc_intensities(pool_farm, af$af_young,   enterprise$young_cw)
-  int_egg   <- calc_intensities(pool_farm, af$af_egg,     enterprise$egg_kg)
-  int_wool  <- calc_intensities(pool_farm, af$af_wool,    enterprise$wool_kg)
-  int_prot  <- calc_intensities(pool_farm, af$af_protein, enterprise$protein_kg)
+  int_milk <- calc_intensities(pool_farm, af$af_milk, enterprise$milk_fpcm)
+  int_cull <- calc_intensities(pool_farm, af$af_cull, enterprise$cull_cw)
+  int_young <- calc_intensities(pool_farm, af$af_young, enterprise$young_cw)
+  int_egg <- calc_intensities(pool_farm, af$af_egg, enterprise$egg_kg)
+  int_wool <- calc_intensities(pool_farm, af$af_wool, enterprise$wool_kg)
+  int_prot <- calc_intensities(pool_farm, af$af_protein, enterprise$protein_kg)
 
   # DIAAS-adjusted Edible Protein Conversion Ratio (EPCR_DIAAS) and Protein Quality Ratio (PQR)
   # Ertl et al. (2016a, 2016b): EPCR_DIAAS = (HDP_feed * af_protein) / HDP_animal; PQR = DIAAS_out / DIAAS_in
@@ -486,19 +517,30 @@ build_enterprise_intensities <- function(df_enterprise, animal_type) {
       !is.na(enterprise$protein_kg) && enterprise$protein_kg > 0
   ) {
     diaas_out <- enterprise$hdp_animal / enterprise$protein_kg
-    diaas_in  <- pool_farm$hdp_feed / pool_farm$cp_he
+    diaas_in <- pool_farm$hdp_feed / pool_farm$cp_he
     round(diaas_out / diaas_in, 2)
+  } else {
+    NA_real_
+  }
+
+  # Land Use Ratio (LUR; van Zanten et al., 2016):
+  # LUR = (potential_crop_HDP_kg * af_protein) / HDP_animal
+  lur_val <- if (
+    !is.na(pool_farm$pot_crop_hdp) && !is.na(enterprise$hdp_animal) &&
+      enterprise$hdp_animal > 0 && !is.na(af$af_protein) && af$af_protein > 0
+  ) {
+    round((pool_farm$pot_crop_hdp * af$af_protein) / enterprise$hdp_animal, 2)
   } else {
     NA_real_
   }
 
   # 4. Cohort commercial outputs (zero for non-producing roles such as replacement)
   milk_fpcm <- dplyr::if_else(active_mature, df_enterprise$milk_FPCM_kg, 0)
-  meat_cw   <- dplyr::if_else(active_prod,   df_enterprise$meat_carcass_weight_kg, 0)
-  egg_kg    <- dplyr::if_else(active_mature, df_enterprise$egg_fresh_kg, 0)
-  wool_kg   <- dplyr::if_else(active_prod,   df_enterprise$wool_kg, 0)
-  prot_kg   <- dplyr::if_else(active_prod,   df_enterprise$total_protein_kg, 0)
-  hdp_kg    <- dplyr::if_else(active_prod,   df_enterprise$total_HDP_kg, 0)
+  meat_cw <- dplyr::if_else(active_prod, df_enterprise$meat_carcass_weight_kg, 0)
+  egg_kg <- dplyr::if_else(active_mature, df_enterprise$egg_fresh_kg, 0)
+  wool_kg <- dplyr::if_else(active_prod, df_enterprise$wool_kg, 0)
+  prot_kg <- dplyr::if_else(active_prod, df_enterprise$total_protein_kg, 0)
+  hdp_kg <- dplyr::if_else(active_prod, df_enterprise$total_HDP_kg, 0)
 
   # Helpers to assign enterprise intensities to active cohort rows
   assign_val <- function(cond, val) {
@@ -506,9 +548,9 @@ build_enterprise_intensities <- function(df_enterprise, animal_type) {
   }
   assign_meat <- function(metric) {
     dplyr::case_when(
-      active_mature & meat_cw > 0    ~ as.numeric(int_cull[[metric]]),
+      active_mature & meat_cw > 0 ~ as.numeric(int_cull[[metric]]),
       active_slaughter & meat_cw > 0 ~ as.numeric(int_young[[metric]]),
-      TRUE                           ~ NA_real_
+      TRUE ~ NA_real_
     )
   }
 
@@ -558,7 +600,7 @@ build_enterprise_intensities <- function(df_enterprise, animal_type) {
     Protein_FCR_human_edible    = assign_val(prot_kg > 0, int_prot[["fcr_he"]]),
     EPCR_DIAAS                  = assign_val(prot_kg > 0, epcr_diaas_val),
     PQR                         = assign_val(prot_kg > 0, pqr_val),
-
+    LUR                         = assign_val(prot_kg > 0, lur_val),
     .orig_row_id                = df_enterprise$.orig_row_id
   )
 }
@@ -577,8 +619,8 @@ calc_biophysical_af <- function(cur_type, enterprise) {
   coef <- herdr_energy_coef
   e_milk_coef <- dplyr::case_when(
     cur_type == "sheep" ~ coef$milk_sheep,
-    cur_type == "goat"  ~ coef$milk_goat,
-    TRUE                ~ coef$milk_other
+    cur_type == "goat" ~ coef$milk_goat,
+    TRUE ~ coef$milk_other
   )
   # Small ruminants report fresh milk; all others report FPCM
   milk_qty <- if (cur_type %in% c("sheep", "goat")) enterprise$milk_fresh else enterprise$milk_fpcm
@@ -586,11 +628,11 @@ calc_biophysical_af <- function(cur_type, enterprise) {
   non_neg <- function(x) max(0, tidyr::replace_na(as.numeric(x), 0))
 
   # Net biophysical energy produced by each output (MJ)
-  e_milk  <- e_milk_coef * non_neg(milk_qty)
-  e_cull  <- coef$meat_cull * non_neg(enterprise$cull_lw)
+  e_milk <- e_milk_coef * non_neg(milk_qty)
+  e_cull <- coef$meat_cull * non_neg(enterprise$cull_lw)
   e_young <- coef$meat_young * non_neg(enterprise$young_lw)
-  e_wool  <- coef$wool * non_neg(enterprise$wool_kg)
-  e_egg   <- coef$egg * non_neg(enterprise$egg_kg)
+  e_wool <- coef$wool * non_neg(enterprise$wool_kg)
+  e_egg <- coef$egg * non_neg(enterprise$egg_kg)
   e_total <- e_milk + e_cull + e_young + e_wool + e_egg
 
   if (e_total > 0) {
@@ -689,4 +731,193 @@ load_production_roles <- function(data_dir) {
   dplyr::bind_rows(roles_list) %>%
     dplyr::mutate(production_role = tolower(trimws(as.character(production_role)))) %>%
     dplyr::distinct()
+}
+
+#' Estimate potential human-digestible crop protein (HDP) on arable/convertible feed land for LUR.
+#'
+#' Computes the numerator of the Land Use Ratio (LUR; van Zanten et al., 2016; Hennessy et al., 2021)
+#' by pairing \code{inst/extdata/gaez_suitability.parquet} (FAO/IIASA GAEZ v5 RES05-SUX, 2001-2020,
+#' high-input irrigated; crops with >= 20% of current cropland exceeding SI > 55, grouped into
+#' \code{"global"} cereals/tubers and \code{"protein"} legumes/oilseeds) with 5-year mean FAOSTAT
+#' yields (\code{fao_crops.parquet}). For each origin country, the reference HDP yield
+#' (\code{ref_hdp_kg_ha}) is the 50/50 average of the highest-HDP suitable global crop and the
+#' highest-HDP suitable protein crop (Hennessy et al., 2021, p. 466). Unconvertible grasslands and
+#' non-land inputs (\code{land_type == "none"}) have zero arable opportunity cost.
+#'
+#' @param land_df Output tibble from \code{calculate_land_use()}.
+#' @param data_dir Path to the user data directory.
+#' @param farm_country Origin country assigned to locally grown / custom-yield ingredients.
+#' @param year Reference year (uses 5-year FAOSTAT window \code{(year - 4):year}).
+#' @return \code{land_df} with numeric column \code{potential_crop_HDP_kg} (kg HDP/year).
+#' @noRd
+calculate_lur_potential <- function(land_df, data_dir, farm_country, year) {
+  if (nrow(land_df) == 0) {
+    return(dplyr::mutate(land_df, potential_crop_HDP_kg = numeric(0)))
+  }
+
+  arable_types <- c("cropland", "grassland_convertible")
+  is_arable <- !is.na(land_df$land_type) & land_df$land_type %in% arable_types
+  if (!any(is_arable & tidyr::replace_na(land_df$total_land_use_m2, 0) > 0)) {
+    return(dplyr::mutate(land_df, potential_crop_HDP_kg = 0))
+  }
+
+  # 1. Locate bundled GAEZ v5 suitability table and FAOSTAT crops parquet
+  gaez_path <- file.path(data_dir, "gaez_suitability.parquet")
+  if (!file.exists(gaez_path)) {
+    gaez_path <- system.file("extdata", "gaez_suitability.parquet", package = "herdr")
+  }
+  fao_path <- herdr_get_fao_crops_path(data_dir, download_if_missing = FALSE)
+  if (!nzchar(gaez_path) || !file.exists(gaez_path) || is.null(fao_path) || !file.exists(fao_path)) {
+    return(dplyr::mutate(
+      land_df,
+      potential_crop_HDP_kg = dplyr::if_else(is_arable & tidyr::replace_na(total_land_use_m2, 0) > 0, NA_real_, 0)
+    ))
+  }
+
+  gaez_df <- arrow::read_parquet(gaez_path) %>%
+    dplyr::select(Area, fao_item, crop_group) %>%
+    dplyr::distinct()
+
+  # 2. Load 5-year mean FAOSTAT yields (kg fresh/ha) for GAEZ reference crops
+  fao_ds <- arrow::open_dataset(fao_path)
+  ds_names <- names(fao_ds)
+  avail_cols <- intersect(paste0("Y", seq(as.integer(year) - 4L, as.integer(year))), ds_names)
+  if (length(avail_cols) == 0) {
+    return(dplyr::mutate(
+      land_df,
+      potential_crop_HDP_kg = dplyr::if_else(is_arable & tidyr::replace_na(total_land_use_m2, 0) > 0, NA_real_, 0)
+    ))
+  }
+
+  fao_filtered <- dplyr::filter(
+    fao_ds,
+    Item %in% unique(gaez_df$fao_item),
+    Element == "Yield"
+  )
+  if ("Area Code" %in% ds_names) {
+    fao_filtered <- dplyr::filter(fao_filtered, `Area Code` < 5000)
+  }
+
+  fao_raw <- fao_filtered %>%
+    dplyr::select(Area, Item, dplyr::all_of(avail_cols)) %>%
+    dplyr::collect()
+
+  y_mat <- as.matrix(fao_raw[, avail_cols, drop = FALSE])
+  storage.mode(y_mat) <- "numeric"
+  fao_yields <- tibble::tibble(
+    Area = fao_raw$Area,
+    Item = fao_raw$Item,
+    Yield = rowMeans(y_mat, na.rm = TRUE)
+  ) %>%
+    dplyr::filter(is.finite(Yield), Yield > 0)
+
+  # 3. Reference DM (% fresh), CP (% DM), and DIAAS (%, FAO 2013 0.5-3 yr) of the 14 GAEZ food crops
+  # Sources: FEDNA (2019) & Ertl et al. (2016b) Table 4 (matching herdr feed/mapping tables),
+  # plus Cervantes-Pahm et al. (2014), Rutherfurd et al. (2015), Wolfe et al. (2018), Nosworthy et al. (2018).
+  crop_nutr <- tibble::tibble(
+    fao_item = c(
+      "Wheat", "Barley", "Maize (corn)", "Rice", "Oats", "Rye", "Sorghum", "Triticale", "Potatoes",
+      "Soya beans", "Peas, dry", "Beans, dry", "Rape or colza seed", "Sunflower seed"
+    ),
+    dm_pct = c(
+      89.1, 89.4, 86.2, 87.2, 89.5, 88.4, 87.0, 89.5, 21.0,
+      90.8, 88.7, 89.0, 92.0, 94.8
+    ),
+    cp_pct = c(
+      12.6, 11.7, 9.04, 8.6, 13.4, 11.0, 10.2, 12.0, 10.0,
+      40.8, 23.7, 24.0, 22.0, 17.6
+    ),
+    diaas_pct = c(
+      40.2, 47.2, 42.4, 56.7, 56.7, 47.6, 24.4, 49.8, 47.2,
+      99.6, 64.7, 58.8, 70.2, 47.8
+    )
+  )
+
+  # 4. Hennessy et al. (2021) 50/50 reference per country: mean of best global + best protein crop
+  country_ref <- gaez_df %>%
+    dplyr::inner_join(fao_yields, by = c("Area", "fao_item" = "Item")) %>%
+    dplyr::inner_join(crop_nutr, by = "fao_item") %>%
+    dplyr::mutate(
+      crop_hdp_kg_ha = Yield * (dm_pct / 100) * (cp_pct / 100) * (diaas_pct / 100)
+    ) %>%
+    dplyr::filter(is.finite(crop_hdp_kg_ha), crop_hdp_kg_ha > 0) %>%
+    dplyr::group_by(Area, crop_group) %>%
+    dplyr::summarise(group_max_hdp = max(crop_hdp_kg_ha), .groups = "drop") %>%
+    dplyr::group_by(Area) %>%
+    dplyr::summarise(ref_hdp_kg_ha = mean(group_max_hdp), .groups = "drop")
+
+  # 4b. For "Global Mix (Top 3 Producers)" parcels from calculate_land_use(), mirror its exact
+  # Top-3 producer weighting (e.g., Indonesia/Malaysia/Thailand for oil palm)
+  top3_ref <- tibble::tibble(ingredient = character(), top3_ref_hdp = numeric())
+  top3_mask <- is_arable & !is.na(land_df$country_of_origin) &
+    land_df$country_of_origin == "Global Mix (Top 3 Producers)"
+  mp_path <- file.path(data_dir, "mapping.csv")
+  if (any(top3_mask) && file.exists(mp_path)) {
+    top3_ing <- unique(land_df$ingredient[top3_mask])
+    mp_top3 <- readr::read_csv(mp_path, show_col_types = FALSE) %>%
+      dplyr::filter(ingredient %in% top3_ing, !is.na(yield_name)) %>%
+      dplyr::transmute(ingredient = as.character(ingredient), Item = as.character(yield_name)) %>%
+      dplyr::distinct(ingredient, .keep_all = TRUE)
+
+    if (nrow(mp_top3) > 0) {
+      prod_filtered <- dplyr::filter(
+        fao_ds,
+        Item %in% unique(mp_top3$Item),
+        Element == "Production"
+      )
+      if ("Area Code" %in% ds_names) {
+        prod_filtered <- dplyr::filter(prod_filtered, `Area Code` < 5000)
+      }
+      prod_raw <- prod_filtered %>%
+        dplyr::select(Area, Item, dplyr::all_of(avail_cols)) %>%
+        dplyr::collect()
+      if (nrow(prod_raw) > 0) {
+        p_mat <- as.matrix(prod_raw[, avail_cols, drop = FALSE])
+        storage.mode(p_mat) <- "numeric"
+        top3_item_ref <- tibble::tibble(
+          Area = prod_raw$Area,
+          Item = prod_raw$Item,
+          Production = rowMeans(p_mat, na.rm = TRUE)
+        ) %>%
+          dplyr::filter(is.finite(Production), Production > 0) %>%
+          dplyr::group_by(Item) %>%
+          dplyr::arrange(dplyr::desc(Production), .by_group = TRUE) %>%
+          dplyr::slice_head(n = 3) %>%
+          dplyr::inner_join(country_ref, by = "Area") %>%
+          dplyr::summarise(
+            top3_ref_hdp = stats::weighted.mean(ref_hdp_kg_ha, w = Production, na.rm = TRUE),
+            .groups = "drop"
+          )
+        top3_ref <- mp_top3 %>%
+          dplyr::inner_join(top3_item_ref, by = "Item") %>%
+          dplyr::select(ingredient, top3_ref_hdp)
+      }
+    }
+  }
+
+  # 5. Multiply each arable/convertible feed parcel (ha) by its origin country's reference HDP/ha
+  land_df %>%
+    dplyr::mutate(
+      lur_country = dplyr::if_else(
+        is.na(country_of_origin) | trimws(as.character(country_of_origin)) %in% c("", "Custom Data"),
+        as.character(farm_country),
+        as.character(country_of_origin)
+      ),
+      arable_ha = dplyr::if_else(
+        !is.na(land_type) & land_type %in% arable_types,
+        tidyr::replace_na(total_land_use_m2, 0) / 1e4,
+        0
+      )
+    ) %>%
+    dplyr::left_join(country_ref, by = c("lur_country" = "Area")) %>%
+    dplyr::left_join(top3_ref, by = "ingredient") %>%
+    dplyr::mutate(
+      ref_hdp_kg_ha = dplyr::if_else(
+        lur_country == "Global Mix (Top 3 Producers)",
+        top3_ref_hdp,
+        ref_hdp_kg_ha
+      ),
+      potential_crop_HDP_kg = dplyr::if_else(arable_ha > 0, arable_ha * ref_hdp_kg_ha, 0)
+    ) %>%
+    dplyr::select(-lur_country, -arable_ha, -ref_hdp_kg_ha, -top3_ref_hdp)
 }

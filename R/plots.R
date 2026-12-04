@@ -205,9 +205,9 @@ plot_herdr_results <- function(df, group_cols = c("farm_id", "animal_tag", "regi
             wmean_safe(x, cur_grp$egg_fresh_kg)
           } else if (grepl("_wool$", col_name, ignore.case = TRUE) && "wool_kg" %in% names(cur_grp)) {
             wmean_safe(x, cur_grp$wool_kg)
-          } else if (grepl("^epcr", col_name, ignore.case = TRUE) && "total_HDP_kg" %in% names(cur_grp)) {
+          } else if (grepl("^epcr|^lur$", col_name, ignore.case = TRUE) && "total_HDP_kg" %in% names(cur_grp)) {
             wmean_safe(x, cur_grp$total_HDP_kg)
-          } else if (grepl("_protein$|fcr|^epcr|^pqr$", col_name, ignore.case = TRUE) && "total_protein_kg" %in% names(cur_grp)) {
+          } else if (grepl("_protein$|fcr|^epcr|^pqr$|^lur$", col_name, ignore.case = TRUE) && "total_protein_kg" %in% names(cur_grp)) {
             wmean_safe(x, cur_grp$total_protein_kg)
           } else if (grepl("_product$", col_name, ignore.case = TRUE) && "product_weight_kg" %in% names(cur_grp)) {
             wmean_safe(x, cur_grp$product_weight_kg)
@@ -428,6 +428,9 @@ plot_herdr_results <- function(df, group_cols = c("farm_id", "animal_tag", "regi
       has_direct_epcr <- "EPCR_DIAAS" %in% names(df_agg) && any(!is.na(df_agg$EPCR_DIAAS))
       has_raw_hdp <- all(c("feed_HDP_kg", "total_HDP_kg") %in% names(df_agg)) && any(!is.na(df_agg$feed_HDP_kg))
       has_epcr <- has_direct_epcr || has_raw_hdp
+      has_direct_lur <- "LUR" %in% names(df_agg) && any(!is.na(df_agg$LUR))
+      has_raw_lur <- all(c("potential_crop_HDP_kg", "total_HDP_kg") %in% names(df_agg)) && any(!is.na(df_agg$potential_crop_HDP_kg))
+      has_lur <- has_direct_lur || has_raw_lur
 
       valid_prot <- (df_agg$total_protein_kg > 0) & !is_non_milking_dairy
 
@@ -442,32 +445,42 @@ plot_herdr_results <- function(df, group_cols = c("farm_id", "animal_tag", "regi
         df_agg$fcr_human_edible <- 0
       }
 
+      fcr_cols <- c("fcr_total", "fcr_human_edible")
+      fcr_labels <- c("Total Protein FCR (Biological)", "Human-Edible Protein FCR (Crude Protein)")
+      palette_fcr <- c(
+        "Total Protein FCR (Biological)"           = "#0284C7",
+        "Human-Edible Protein FCR (Crude Protein)" = "#D97706"
+      )
+
       if (has_epcr) {
         if (has_direct_epcr) {
           df_agg$epcr_diaas <- ifelse(valid_prot, df_agg$EPCR_DIAAS, NA_real_)
         } else {
           df_agg$epcr_diaas <- ifelse(valid_prot & df_agg$total_HDP_kg > 0, df_agg$feed_HDP_kg / df_agg$total_HDP_kg, NA_real_)
         }
-        fcr_cols <- c("fcr_total", "fcr_human_edible", "epcr_diaas")
-        fcr_labels <- c(
-          "Total Protein FCR (Biological)",
-          "Human-Edible Protein FCR (Crude Protein)",
-          "EPCR DIAAS (Protein-Quality Adjusted)"
-        )
-        palette_fcr <- c(
-          "Total Protein FCR (Biological)"           = "#0284C7",
-          "Human-Edible Protein FCR (Crude Protein)" = "#D97706",
-          "EPCR DIAAS (Protein-Quality Adjusted)"    = "#15803D"
-        )
+        fcr_cols <- c(fcr_cols, "epcr_diaas")
+        fcr_labels <- c(fcr_labels, "EPCR DIAAS (Protein-Quality Adjusted)")
+        palette_fcr <- c(palette_fcr, "EPCR DIAAS (Protein-Quality Adjusted)" = "#15803D")
+      }
+
+      if (has_lur) {
+        if (has_direct_lur) {
+          df_agg$lur <- ifelse(valid_prot, df_agg$LUR, NA_real_)
+        } else {
+          df_agg$lur <- ifelse(valid_prot & df_agg$total_HDP_kg > 0, df_agg$potential_crop_HDP_kg / df_agg$total_HDP_kg, NA_real_)
+        }
+        fcr_cols <- c(fcr_cols, "lur")
+        fcr_labels <- c(fcr_labels, "LUR (Land Use Ratio)")
+        palette_fcr <- c(palette_fcr, "LUR (Land Use Ratio)" = "#7C3AED")
+      }
+
+      if (has_epcr && has_lur) {
+        fcr_subtitle <- "Enterprise-level feed protein & land competition: total CP, human-edible CP, DIAAS-adjusted EPCR, and GAEZ v5 Land Use Ratio (LUR)\nDashed red line at 1.0 indicates threshold: < 1.0 = Net Food Producer, > 1.0 = Net Consumer"
+        fcr_xlab <- "Competition Ratio (kg feed/potential crop CP or HDP per kg animal protein or HDP)"
+      } else if (has_epcr) {
         fcr_subtitle <- "Enterprise-level feed protein per kg animal protein: total CP, human-edible CP (mapping.csv), and DIAAS-adjusted HDP (FAO 2013 0.5-3 yr)\nDashed red line at 1.0 indicates threshold: < 1.0 = Net Food Producer, > 1.0 = Net Consumer"
         fcr_xlab <- "Protein Conversion Ratio (kg feed CP or HDP / kg animal protein or HDP)"
       } else {
-        fcr_cols <- c("fcr_total", "fcr_human_edible")
-        fcr_labels <- c("Total Protein FCR (Biological)", "Human-Edible Protein FCR (Crude Protein)")
-        palette_fcr <- c(
-          "Total Protein FCR (Biological)"           = "#0284C7",
-          "Human-Edible Protein FCR (Crude Protein)" = "#D97706"
-        )
         fcr_subtitle <- "Enterprise-level kg Crude Protein Intake per kg Animal Edible Protein Output (mapping.csv human_edible; crude protein basis)\nDashed red line at 1.0 indicates threshold: < 1.0 = Net Food Producer, > 1.0 = Net Consumer"
         fcr_xlab <- "Protein Feed Conversion Ratio (kg CP feed / kg edible protein)"
       }

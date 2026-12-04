@@ -350,6 +350,22 @@ test_that("plot_herdr_results generates dynamic plots from calculated pipeline o
   epcr_val <- p_fcr_diaas$data$value[p_fcr_diaas$data$metric_raw == "epcr_diaas"]
   expect_equal(epcr_val, exp_epcr, tolerance = 1e-6)
 
+  # 19b. 4-bar Protein FCR plot with LUR weighted by total_HDP_kg across cohorts
+  multi_cohort_lur <- multi_cohort_diaas %>%
+    dplyr::mutate(LUR = c(1.30, 1.30, 0.90, 0.90))
+  p_fcr_lur <- plot_herdr_results(
+    multi_cohort_lur,
+    group_cols = c("farm_id", "animal_tag", "region"),
+    func_name = "generate_impact_assessment",
+    functional_unit = "fcr",
+    impact_category = "fcr"
+  )
+  expect_s3_class(p_fcr_lur, "ggplot")
+  expect_setequal(unique(p_fcr_lur$data$metric_raw), c("fcr_total", "fcr_human_edible", "epcr_diaas", "lur"))
+  exp_lur <- (1.30 * (31000 * 1.15) + 0.90 * (63000 * 1.15)) / ((31000 + 63000) * 1.15)
+  lur_val <- p_fcr_lur$data$value[p_fcr_lur$data$metric_raw == "lur"]
+  expect_equal(lur_val, exp_lur, tolerance = 1e-6)
+
   # 20. Primary-product selection in functional_unit = "product" respects animal_subtype
   #     (layers use eggs, not cull meat; multi-cohort dairy uses milk only, without mixing milk + meat)
   prod_sub_df <- tibble::tibble(

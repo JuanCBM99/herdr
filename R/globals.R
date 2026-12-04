@@ -45,14 +45,19 @@ if(getRversion() >= "2.15.1") {
     # --- Population and Herd Dynamics ---
     "population", "mature_beef_bull", "mature_beef_cattle", "mature_dairy_cattle",
     "dairy_births_half", "pop_dairy_calves_female_repl", "beef_births_half",
+    "annual_beef_male_repl", "annual_beef_female_repl", "annual_dairy_female_repl",
+    "beef_surplus_male", "beef_surplus_female",
     "pop_beef_calves_male_repl", "pop_beef_calves_female_repl",
+    "pop_beef_yearlings_male_repl", "pop_beef_yearlings_female_repl", "pop_dairy_yearlings_female_repl",
     "pop_feedlot_calves_male", "pop_feedlot_calves_female", "pop_beef_calves_male",
-    "pop_beef_calves_female", "feedlot_calves_male", "feedlot_calves_female",
-    "beef_calves_male", "beef_calves_female", "beef_calves_male_replacement",
+    "pop_beef_calves_female", "pop_beef_fattening_male", "pop_beef_fattening_female",
+    "feedlot_calves_male", "feedlot_calves_female",
+    "beef_calves_male", "beef_calves_female", "beef_fattening_male", "beef_fattening_female",
+    "beef_calves_male_replacement",
     "beef_calves_female_replacement", "dairy_calves_female_replacement",
     "beef_yearlings_male_replacement", "beef_yearlings_female_replacement",
     "dairy_yearlings_female_replacement",
-    "breeder_sows", "boars", "pop_replacement_sows", "pop_fattening_pigs",
+    "breeder_sows", "boars", "annual_replacement_sows", "pop_replacement_sows", "pop_fattening_pigs",
     "annual_piglets", "annual_slaughter",
     "breeder_meat_hens", "laying_hens", "free_range_laying_hens",
     "replacement_meat_pullets", "replacement_layer_pullets", "broilers",
@@ -115,6 +120,9 @@ if(getRversion() >= "2.15.1") {
     # --- Functional Units and Intensities ---
     "CO2eq_Total_head", "CO2eq_cradle_to_farm_head", "Land_head", "Water_head",
     "feed_intake_kg", "CP_human_edible_pct", "feed_CP_total_kg", "feed_CP_human_edible_kg", "feed_HDP_kg", "EPCR_DIAAS", "PQR",
+    "potential_crop_HDP_kg", "LUR", "fao_item", "crop_group",
+    "crop_hdp_kg_ha", "group_max_hdp", "ref_hdp_kg_ha", "top3_ref_hdp",
+    "arable_ha", "lur_country", "dm_pct", "cp_pct",
 
     # --- Enfoque A (IDF Bulletin 520 / 2022) Biophysical Allocation ---
     "GHG_intensity_milk", "Land_intensity_milk",

@@ -59,6 +59,7 @@ test_that("generate_impact_assessment creates two consistent final reports safel
     "CO2eq_feed_fossil_Gg", "CO2eq_feed_luc_Gg", "CO2eq_feed_Gg",
     "CO2eq_Total_Gg", "CO2eq_cradle_to_farm_Gg",
     "Land_cropland_m2", "Land_grassland_convertible_m2", "Land_grassland_unconvertible_m2", "Land_other_m2", "Land_m2",
+    "potential_crop_HDP_kg",
     "Water_feed_m3",
     "CO2eq_Total_head", "CO2eq_cradle_to_farm_head", "Land_head", "Water_head"
   )
@@ -76,7 +77,7 @@ test_that("generate_impact_assessment creates two consistent final reports safel
     "GHG_intensity_egg", "GHG_cradle_to_farm_egg", "Land_intensity_egg", "Water_intensity_egg",
     "GHG_intensity_wool", "GHG_cradle_to_farm_wool", "Land_intensity_wool", "Water_intensity_wool",
     "GHG_intensity_protein", "GHG_cradle_to_farm_protein", "Land_intensity_protein", "Water_intensity_protein",
-    "Protein_FCR_total", "Protein_FCR_human_edible", "EPCR_DIAAS", "PQR"
+    "Protein_FCR_total", "Protein_FCR_human_edible", "EPCR_DIAAS", "PQR", "LUR"
   )
   for (col in expected_cols_intensities) {
     expect_true(col %in% colnames(results$intensities), info = paste("Missing intensities col:", col))
@@ -273,9 +274,11 @@ test_that("Table 2 integrates breeding + replacement + slaughter in meat systems
     expect_equal(fatten_row$Protein_FCR_human_edible, sows_row$Protein_FCR_human_edible)
     expect_equal(fatten_row$EPCR_DIAAS, sows_row$EPCR_DIAAS)
     expect_equal(fatten_row$PQR, sows_row$PQR)
+    expect_equal(fatten_row$LUR, sows_row$LUR)
     exp_swine_fcr_tot <- round(sum(swine_tot$feed_CP_total_kg) / sum(swine_int$total_protein_kg), 2)
     exp_swine_fcr_he <- round(sum(swine_tot$feed_CP_human_edible_kg) / sum(swine_int$total_protein_kg), 2)
     exp_swine_epcr <- round(sum(swine_tot$feed_HDP_kg) / sum(swine_int$total_HDP_kg), 2)
+    exp_swine_lur <- round(sum(swine_tot$potential_crop_HDP_kg) / sum(swine_int$total_HDP_kg), 2)
     exp_swine_pqr <- round(
       (sum(swine_int$total_HDP_kg) / sum(swine_int$total_protein_kg)) /
         (sum(swine_tot$feed_HDP_kg) / sum(swine_tot$feed_CP_human_edible_kg)),
@@ -285,7 +288,9 @@ test_that("Table 2 integrates breeding + replacement + slaughter in meat systems
     expect_equal(fatten_row$Protein_FCR_human_edible, exp_swine_fcr_he)
     expect_equal(fatten_row$EPCR_DIAAS, exp_swine_epcr)
     expect_equal(fatten_row$PQR, exp_swine_pqr)
+    expect_equal(fatten_row$LUR, exp_swine_lur)
     expect_true(fatten_row$PQR > 1.0)
+    expect_true(fatten_row$LUR > 1.0)
     expect_true(fatten_row$EPCR_DIAAS < fatten_row$Protein_FCR_human_edible)
   })
 })
@@ -439,6 +444,7 @@ test_that("generate_impact_assessment handles leading-zero IDs, NA region, 0-row
     expect_equal(nrow(res_empty$totals), 0)
     expect_equal(nrow(res_empty$intensities), 0)
     expect_true("GHG_intensity_milk" %in% names(res_empty$intensities))
+    expect_true("LUR" %in% names(res_empty$intensities))
   })
 
   # 3. Monogastric-only folder (no ruminant_definitions.csv)
@@ -465,4 +471,66 @@ test_that("generate_impact_assessment handles leading-zero IDs, NA region, 0-row
     expect_gt(nrow(res_mono$intensities), 0)
     expect_true(all(res_mono$totals$animal_type %in% c("swine", "poultry")))
   })
+})
+
+test_that("LUR equals 0 for 100% unconvertible grassland diets and increases when arable cropland is used", {
+  temp_dir <- tempfile()
+  dir.create(temp_dir)
+  dir.create(file.path(temp_dir, "user_data"))
+  on.exit(unlink(temp_dir, recursive = TRUE), add = TRUE)
+
+  dairy_files <- list.files(system.file("Examples", "Level1_Spain_Dairy_Cattle_2015", package = "herdr"), full.names = TRUE)
+  if (length(dairy_files) == 0) {
+    dairy_files <- list.files("inst/Examples/Level1_Spain_Dairy_Cattle_2015", full.names = TRUE)
+  }
+  file.copy(dairy_files, file.path(temp_dir, "user_data"))
+
+  # Run baseline (arable cropland diet -> LUR > 0)
+  res_arable <- suppressWarnings(suppressMessages(
+    generate_impact_assessment(
+      automatic_cycle = FALSE, farm_country = "Spain", year = 2015,
+      data_dir = file.path(temp_dir, "user_data"), saveoutput = FALSE
+    )
+  ))
+  active_arable <- res_arable$intensities %>% filter(population > 0)
+  expect_true(all(!is.na(active_arable$LUR) & active_arable$LUR > 0))
+
+  # Reclassify all ingredients to grassland_unconvertible -> zero arable opportunity cost -> LUR == 0
+  fc_path <- file.path(temp_dir, "user_data", "feed_characteristics.csv")
+  fc <- read_csv(fc_path, show_col_types = FALSE) %>%
+    mutate(land_type = "grassland_unconvertible")
+  write_csv(fc, fc_path)
+
+  res_unconv <- suppressWarnings(suppressMessages(
+    generate_impact_assessment(
+      automatic_cycle = FALSE, farm_country = "Spain", year = 2015,
+      data_dir = file.path(temp_dir, "user_data"), saveoutput = FALSE
+    )
+  ))
+  active_unconv_tot <- res_unconv$totals %>% filter(population > 0)
+  active_unconv_int <- res_unconv$intensities %>% filter(population > 0)
+  expect_equal(sum(active_unconv_tot$potential_crop_HDP_kg), 0)
+  expect_equal(active_unconv_int$LUR, 0)
+
+  # Verify Hennessy et al. (2021) 50/50 reference directly via internal helper:
+  # same country + same arable area yields identical potential_crop_HDP_kg regardless of ingredient,
+  # "Global Mix (Top 3 Producers)" resolves via Top-3 producers of the parent crop,
+  # and an unknown country returns NA (no silent global fallback).
+  mock_land <- tibble::tibble(
+    ingredient = c("corn", "corn_silage_30_35", "palm_kernel_expeller", "barley_2_rows_11_3_cp", "mountain_pasture_fresh"),
+    country_of_origin = c("Spain", "Spain", "Global Mix (Top 3 Producers)", "UnknownCountry", "Spain"),
+    land_type = c("cropland", "cropland", "cropland", "cropland", "grassland_unconvertible"),
+    total_land_use_m2 = c(10000, 10000, 10000, 10000, 50000)
+  )
+  lur_mock <- herdr:::calculate_lur_potential(
+    mock_land,
+    data_dir = file.path(temp_dir, "user_data"),
+    farm_country = "Spain",
+    year = 2015
+  )
+  expect_gt(lur_mock$potential_crop_HDP_kg[1], 0)
+  expect_equal(lur_mock$potential_crop_HDP_kg[1], lur_mock$potential_crop_HDP_kg[2])
+  expect_gt(lur_mock$potential_crop_HDP_kg[3], 0)
+  expect_true(is.na(lur_mock$potential_crop_HDP_kg[4]))
+  expect_equal(lur_mock$potential_crop_HDP_kg[5], 0)
 })
