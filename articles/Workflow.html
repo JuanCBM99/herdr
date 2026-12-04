@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>General Workflow: Step-by-Step Scripting Guide • herdr</title>
+<title>R Workflow &amp; Worked Example • herdr</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -15,7 +15,7 @@
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="General Workflow: Step-by-Step Scripting Guide">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="R Workflow &amp; Worked Example">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -34,38 +34,21 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../index.html"><span class="fa fa-home"></span></a></li>
+<li class="nav-item"><a class="nav-link" href="../index.html" aria-label="Home"><span class="fa fa-home"></span></a></li>
 <li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-getting-started" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fas fa-book-open"></span> Getting Started</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-getting-started">
-<li><a class="dropdown-item" href="../articles/Introduction.html">Overview &amp; Features</a></li>
-    <li><a class="dropdown-item" href="../articles/Workflow.html">R Scripting Workflow</a></li>
-    <li><a class="dropdown-item" href="../articles/app.html">Interactive Shiny App</a></li>
-  </ul>
-</li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-to-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fas fa-map-signs"></span> How-To Guides</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-how-to-guides">
-<li><a class="dropdown-item" href="../articles/Herd_Demography.html">Herd Demography &amp; Life Cycles</a></li>
-    <li><a class="dropdown-item" href="../articles/Manure.html">Manure Management Pathways</a></li>
-    <li><a class="dropdown-item" href="../articles/land_use.html">Feed Land Competition &amp; Trade</a></li>
-    <li><a class="dropdown-item" href="../articles/Water_and_Feed_Footprint.html">Feed Water &amp; Carbon Footprint (AWARE)</a></li>
-    <li><a class="dropdown-item" href="../articles/Adding_Ingredient.html">Adding a Custom Feed Ingredient</a></li>
-  </ul>
-</li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-case-studies" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fas fa-tools"></span> Case Studies</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-case-studies">
-<li><a class="dropdown-item" href="../articles/Easy_Example.html">1. Dairy Cattle (Basic)</a></li>
-    <li><a class="dropdown-item" href="../articles/Moderate_Example.html">2. Regional Variations (Moderate)</a></li>
-    <li><a class="dropdown-item" href="../articles/Difficult_Example.html">3. Intensive Multi-Cohort AAP (Advanced)</a></li>
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fas fa-book-open"></span> Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/app.html">Web Application</a></li>
+    <li><a class="dropdown-item" href="../articles/Workflow.html">R Workflow &amp; Worked Example</a></li>
+    <li><a class="dropdown-item" href="../articles/Herd_Demography.html">Herd Demography &amp; Manure Pathways</a></li>
+    <li><a class="dropdown-item" href="../articles/Feed_and_Land_Use.html">Feed Footprint, Land Use &amp; Custom Ingredients</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-reference" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fas fa-database"></span> Reference</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-reference">
-<li><a class="dropdown-item" href="../articles/Technical_reference.html">Technical Data Dictionary</a></li>
-    <li><a class="dropdown-item" href="../articles/Theoretical_basis.html">Theoretical Basis (IPCC Tier 2 &amp; GLEAM)</a></li>
+<li><a class="dropdown-item" href="../articles/Technical_reference.html">Data Dictionary</a></li>
+    <li><a class="dropdown-item" href="../articles/Theoretical_basis.html">Methodology (Theoretical Basis)</a></li>
     <li><a class="dropdown-item" href="../reference/index.html">Function Reference (R API)</a></li>
   </ul>
 </li>
@@ -87,7 +70,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>General Workflow: Step-by-Step Scripting Guide</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>R Workflow &amp; Worked Example</h1>
             
       
 
@@ -96,119 +79,68 @@
 
     
     
+<p>This guide covers the standard R workflow for <code>herdr</code>:
+initializing a project, organizing input tables, running individual
+modules or a full impact assessment, and scaling to multi-region or
+automatic herd-cycle scenarios.</p>
 <div class="section level2">
-<h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
+<h2 id="project-setup">1. Project Setup<a class="anchor" aria-label="anchor" href="#project-setup"></a>
 </h2>
-<p>This guide walks you through building and executing a complete
-livestock environmental and nutritional assessment in R from scratch
-using <strong><code>herdr</code></strong>.</p>
-<p>Whether you are modeling a single dairy farm, an intensive swine or
-poultry operation, or a national inventory across regions, following
-this structured workflow ensures full consistency across IPCC Tier 2
-greenhouse gases, upstream feed LCA &amp; water deprivation (EF 3.1 /
-AWARE), agroecological land competition, and edible protein outputs.</p>
-<hr>
-</div>
-<div class="section level2">
-<h2 id="installation-environment-setup">1. Installation &amp; Environment Setup<a class="anchor" aria-label="anchor" href="#installation-environment-setup"></a>
-</h2>
-<div class="section level3">
-<h3 id="step-1-install-and-load-herdr">Step 1: Install and Load <code>herdr</code><a class="anchor" aria-label="anchor" href="#step-1-install-and-load-herdr"></a>
-</h3>
-<p>Install the package directly from GitHub:</p>
+<p>Create a working directory with editable CSV templates and bundled
+reference examples:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"remotes"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"JuanCBM99/herdr"</span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://juancbm99.github.io/herdr">herdr</a></span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="step-2-initialize-your-working-directory">Step 2: Initialize Your Working Directory<a class="anchor" aria-label="anchor" href="#step-2-initialize-your-working-directory"></a>
-</h3>
-<p>Run <code><a href="../reference/herdr_init.html">herdr_init()</a></code> in your R console or project root:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/herdr_init.html">herdr_init</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>This creates two standard folders in your working directory (an
-<code>output/</code> folder is created automatically when saving results
-with <code>saveoutput = TRUE</code>):</p>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://juancbm99.github.io/herdr">herdr</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/herdr_init.html">herdr_init</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="../reference/herdr_init.html">herdr_init()</a></code> creates two directories:</p>
 <ul>
 <li>
-<strong><code>user_data/</code></strong>: The active working
-directory containing 11 CSV files split cleanly into two groups:
-<ul>
-<li>
-<strong>7 Farm Scenario Files (edit these):</strong>
-<code>livestock_census.csv</code>, <code>livestock_weights.csv</code>,
+<code>user_data/</code>: active project files — 7 scenario CSVs you
+edit (<code>livestock_census.csv</code>,
+<code>livestock_weights.csv</code>,
 <code>ruminant_definitions.csv</code>,
 <code>monogastric_definitions.csv</code>,
-<code>diet_profiles.csv</code>, <code>diet_ingredients.csv</code>, and
-<code>manure_management.csv</code> <em>(single-species projects only
-need their own definitions file)</em>.</li>
+<code>diet_profiles.csv</code>, <code>diet_ingredients.csv</code>,
+<code>manure_management.csv</code>) and 4 reference libraries
+(<code>feed_characteristics.csv</code>, <code>mapping.csv</code>,
+<code>ipcc_coefficients.csv</code>, <code>ipcc_mm.csv</code>).</li>
 <li>
-<strong>4 Reference Libraries (leave untouched unless adding custom
-ingredients/factors):</strong> <code>feed_characteristics.csv</code>,
-<code>mapping.csv</code>, <code>ipcc_coefficients.csv</code>, and
-<code>ipcc_mm.csv</code>. Background databases
-(<code>forages.parquet</code>, <code>fao_crops.parquet</code>,
-<code>fao_trade_matrix.parquet</code>, <code>ecoalim.parquet</code>) are
-resolved automatically via bundled assets and central cache.</li>
-</ul>
-</li>
-<li>
-<strong><code>Examples/</code></strong>: Pre-configured baseline
-datasets (<code>Blank_IPCC_2019</code>,
+<code>Examples/</code>: five ready-to-run templates
+(<code>Blank_IPCC_2019</code>,
 <code>Level1_Spain_Dairy_Cattle_2015</code>,
 <code>Level2_Spain_Dairy_Cattle_2015</code>,
-<code>Monogastric_Example</code>, <code>Video_Example</code>) ready to
-use as templates.</li>
+<code>Monogastric_Example</code>, <code>Video_Example</code>).</li>
 </ul>
-<hr>
-</div>
+<p>When <code>saveoutput = TRUE</code> (the default), results are
+written to <code>output/</code>.</p>
 </div>
 <div class="section level2">
-<h2 id="project-architecture-demographic-keys-strict-taxonomy">2. Project Architecture, Demographic Keys &amp; Strict Taxonomy<a class="anchor" aria-label="anchor" href="#project-architecture-demographic-keys-strict-taxonomy"></a>
+<h2 id="cohort-keys-taxonomy">2. Cohort Keys &amp; Taxonomy<a class="anchor" aria-label="anchor" href="#cohort-keys-taxonomy"></a>
 </h2>
-<p>All data tables in <code>herdr</code> are linked using <strong>four
-primary demographic cohort keys</strong>:</p>
-<pre class="text"><code>┌────────────────────────────────────────────────────────────────────────────────────────┐
-│                          PRIMARY DEMOGRAPHIC COHORT KEYS                               │
-├─────────────────┬─────────────────────────┬──────────────┬─────────────────────────────┤
-│  farm_id        │  animal_tag             │  region      │  subregion                  │
-│  (Mandatory)    │  (Mandatory)            │  (Optional)  │  (Optional)                 │
-│  e.g., "farm_1" │  e.g., "dairy_cows"     │  e.g., spain │  e.g., "north"              │
-└─────────────────┴─────────────────────────┴──────────────┴─────────────────────────────┘</code></pre>
-<blockquote>
-<p>⚠️ <strong>Critical Join &amp; Ordering Rules:</strong> 1.
-<strong>Exact Key Matching:</strong> Every unique combination of
-<code>farm_id</code>, <code>animal_tag</code>, <code>region</code>, and
-<code>subregion</code> declared in <code>livestock_census.csv</code>
-must match the definition, weight, and manure tables exactly (all four
-keys are read as character strings, preserving leading zeros such as
-<code>"001"</code> or <code>"08019"</code>). Canonical IPCC/system
-descriptors use lowercase with underscores. 2. <strong>Spatial
-vs. Management Grouping:</strong> Together,
-<code>(farm_id, region, subregion)</code> define a physical
-farm/location. Different management phases or housing variants within
-the same farm (e.g., lactating vs. dry cows, or caged vs. free-range
-hens) should share the same <code>(farm_id, region, subregion)</code>
-and be distinguished via <code>animal_tag</code> so their enterprise
-intensities integrate properly in output tables. 3. <strong>Preserved
-Row Order:</strong> The top-to-bottom row order in
-<code>livestock_census.csv</code> is preserved in all output tables
-(<code>results$totals</code>, <code>results$intensities</code>) and bar
-charts (<code><a href="../reference/plot_herdr_results.html">plot_herdr_results()</a></code>).</p>
-</blockquote>
-<div class="section level4">
-<h4 id="strict-taxonomy-animal_type-animal_subtype-production_role">Strict Taxonomy (<code>animal_type</code>,
-<code>animal_subtype</code>, <code>production_role</code>)<a class="anchor" aria-label="anchor" href="#strict-taxonomy-animal_type-animal_subtype-production_role"></a>
-</h4>
-<p>To guarantee unambiguous biophysical allocation and manure factor
-lookups, <code>herdr</code> enforces strict values in
-<code>ruminant_definitions.csv</code> and
-<code>monogastric_definitions.csv</code> (no legacy aliases or empty
-strings allowed):</p>
+<p>All scenario tables join by exact lowercase string matching on four
+keys:</p>
+<ul>
+<li>
+<strong><code>farm_id</code></strong> (required): farm or holding
+identifier (e.g., <code>farm_1</code>).</li>
+<li>
+<strong><code>animal_tag</code></strong> (required): cohort
+identifier (e.g., <code>mature_dairy_cattle</code>,
+<code>fattening_pigs</code>).</li>
+<li>
+<strong><code>region</code></strong> (optional): country or
+macro-region (e.g., <code>spain</code>).</li>
+<li>
+<strong><code>subregion</code></strong> (optional): administrative
+or management sub-unit (e.g., <code>north</code>).</li>
+</ul>
+<p>Cohorts belonging to the same physical enterprise share
+<code>(farm_id, region, subregion)</code> so that breeding/rearing
+overheads are integrated into commercial outputs in
+<code>results$intensities</code>. The row order in
+<code>livestock_census.csv</code> controls display order in tables and
+plots.</p>
+<p><code>ruminant_definitions.csv</code> and
+<code>monogastric_definitions.csv</code> enforce strict values:</p>
 <table class="table">
 <colgroup>
 <col width="25%">
@@ -217,453 +149,187 @@ strings allowed):</p>
 <col width="25%">
 </colgroup>
 <thead><tr class="header">
-<th align="left">Table</th>
-<th align="left">
-<code>animal_type</code> (Strict)</th>
-<th align="left">
-<code>animal_subtype</code> (Strict)</th>
-<th align="left">
-<code>production_role</code> (Strict)</th>
+<th align="left">File</th>
+<th align="left"><code>animal_type</code></th>
+<th align="left"><code>animal_subtype</code></th>
+<th align="left"><code>production_role</code></th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left"><strong><code>ruminant_definitions.csv</code></strong></td>
+<td align="left"><code>ruminant_definitions.csv</code></td>
 <td align="left">
 <code>cattle</code>, <code>sheep</code>,
 <code>goat</code>
 </td>
 <td align="left">
-<code>dairy</code> or <code>meat</code>
+<code>dairy</code>, <code>meat</code>
 </td>
 <td align="left">
-<code>mature</code>, <code>replacement</code>, or
-<code>slaughter</code>
+<code>mature</code>, <code>replacement</code>,
+<code>growing</code>, <code>slaughter</code>
 </td>
 </tr>
 <tr class="even">
-<td align="left"><strong><code>monogastric_definitions.csv</code></strong></td>
+<td align="left"><code>monogastric_definitions.csv</code></td>
 <td align="left"><code>swine</code></td>
 <td align="left"><code>meat</code></td>
 <td align="left">
-<code>mature</code>, <code>replacement</code>, or
-<code>slaughter</code>
+<code>mature</code>, <code>replacement</code>,
+<code>growing</code>, <code>slaughter</code>
 </td>
 </tr>
 <tr class="odd">
-<td align="left"><strong><code>monogastric_definitions.csv</code></strong></td>
+<td align="left"><code>monogastric_definitions.csv</code></td>
 <td align="left"><code>poultry</code></td>
 <td align="left">
-<code>meat</code> or <code>layer</code>
+<code>meat</code>, <code>layer</code>
 </td>
 <td align="left">
-<code>mature</code>, <code>replacement</code>, or
-<code>slaughter</code>
+<code>mature</code>, <code>replacement</code>,
+<code>growing</code>, <code>slaughter</code>
 </td>
 </tr>
 </tbody>
 </table>
-<hr>
-</div>
-</div>
-<div class="section level2">
-<h2 id="preparing-input-tables-user_data">3. Preparing Input Tables (<code>user_data/</code>)<a class="anchor" aria-label="anchor" href="#preparing-input-tables-user_data"></a>
-</h2>
-<p>You can edit the CSV templates located in <code>user_data/</code>
-using any spreadsheet editor, the interactive Shiny App
-(<code><a href="../reference/run_herdr_app.html">run_herdr_app()</a></code>), or programmatically in R. For the full
-column-by-column schema, see the <a href="Technical_reference.html">Technical Data Dictionary</a>.</p>
-<div class="section level4">
-<h4 id="summary-of-required-input-tables">Summary of Required Input Tables:<a class="anchor" aria-label="anchor" href="#summary-of-required-input-tables"></a>
-</h4>
-<table class="table">
-<colgroup>
-<col width="25%">
-<col width="25%">
-<col width="25%">
-<col width="25%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">Domain</th>
-<th align="left">File</th>
-<th align="left">Primary Purpose</th>
-<th align="left">Key Columns</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left"><strong>1. Population</strong></td>
-<td align="left"><code>livestock_census.csv</code></td>
-<td align="left">Animal head counts (AAP) &amp; display order</td>
-<td align="left">
-<code>farm_id</code>, <code>animal_tag</code>,
-<code>region</code>, <code>subregion</code>,
-<code>population</code>
-</td>
-</tr>
-<tr class="even">
-<td align="left"><strong>2. Body Weights</strong></td>
-<td align="left"><code>livestock_weights.csv</code></td>
-<td align="left">Weight boundaries &amp; cycle lengths</td>
-<td align="left">
-<code>adult_weight_kg</code>,
-<code>productive_period_days</code>, <code>initial_weight_kg</code>,
-<code>final_weight_kg</code>
-</td>
-</tr>
-<tr class="odd">
-<td align="left"><strong>3. Definitions</strong></td>
-<td align="left">
-<code>ruminant_definitions.csv</code> <br><code>monogastric_definitions.csv</code>
-</td>
-<td align="left">Species taxonomy, IPCC/FEDNA traits &amp; yields</td>
-<td align="left">
-<code>animal_type</code>, <code>animal_subtype</code>,
-<code>production_role</code>, <code>diet_tag</code>,
-<code>replacement_rate</code>
-</td>
-</tr>
-<tr class="even">
-<td align="left"><strong>4. Feeding Rations</strong></td>
-<td align="left">
-<code>diet_profiles.csv</code> <br><code>diet_ingredients.csv</code>
-</td>
-<td align="left">Macro shares &amp; micro feedstuffs</td>
-<td align="left">
-<code>forage_share</code>,
-<code>concentrate_share</code>, <code>ingredient</code>,
-<code>ingredient_share</code>
-</td>
-</tr>
-<tr class="odd">
-<td align="left"><strong>5. Manure Systems</strong></td>
-<td align="left"><code>manure_management.csv</code></td>
-<td align="left">Housing, storage &amp; pasture shares</td>
-<td align="left">
-<code>system_base</code>, <code>system_variant</code>,
-<code>system_climate</code>, <code>b_0</code>,
-<code>allocation</code>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="section level4">
-<h4 id="two-golden-rules-for-diets-manure">Two Golden Rules for Diets &amp; Manure:<a class="anchor" aria-label="anchor" href="#two-golden-rules-for-diets-manure"></a>
-</h4>
-<ol style="list-style-type: decimal">
-<li>
-<strong>Diet Proportions:</strong> In
-<code>diet_profiles.csv</code>,
-<code>forage_share + concentrate_share + milk_share + milk_replacer_share</code>
-must sum to <strong>100%</strong>. In <code>diet_ingredients.csv</code>,
-<code>ingredient_share</code> values must sum to <strong>100%</strong>
-within each active category.</li>
-<li>
-<strong>Manure Allocations:</strong> In
-<code>manure_management.csv</code>, the sum of <code>allocation</code>
-for each unique cohort must equal exactly <strong>1.0</strong>
-(100%).</li>
-</ol>
-<hr>
-</div>
+<p>See the <a href="Technical_reference.html">Data Dictionary</a> for
+the full column-by-column schema.</p>
 </div>
 <div class="section level2">
-<h2 id="executing-the-environmental-assessment">4. Executing the Environmental Assessment<a class="anchor" aria-label="anchor" href="#executing-the-environmental-assessment"></a>
+<h2 id="worked-example-modular-execution">3. Worked Example (Modular Execution)<a class="anchor" aria-label="anchor" href="#worked-example-modular-execution"></a>
 </h2>
-<div class="section level3">
-<h3 id="consolidated-pipeline-generate_impact_assessment">4.1. Consolidated Pipeline
-(<code>generate_impact_assessment</code>)<a class="anchor" aria-label="anchor" href="#consolidated-pipeline-generate_impact_assessment"></a>
-</h3>
-<p>The fastest and most complete way to run the model is
-<code><a href="../reference/generate_impact_assessment.html">generate_impact_assessment()</a></code>. It executes the entire
-upstream chain (energy balance, DMI, enteric fermentation, manure
-management, upstream feed LCA &amp; water deprivation, agroecological
-land use, and GLEAM production) and returns a <strong>named list with
-two dataframes</strong>:</p>
-<ul>
-<li>
-<strong><code>results$totals</code></strong> (saved to
-<code>output/total_emissions_and_land_use.csv</code>): <strong>Table 1 —
-Absolute Bio-Environmental Inventory &amp; Per-Head Metrics</strong> for
-every cohort.</li>
-<li>
-<strong><code>results$intensities</code></strong> (saved to
-<code>output/product_intensities.csv</code>): <strong>Table 2 —
-Enterprise-Integrated Commercial &amp; Nutritional Intensities</strong>
-across milk, meat, eggs, wool, edible protein, human-edible Protein FCRs
-(Wilkinson, 2011), DIAAS-adjusted <code>EPCR_DIAAS</code> /
-<code>PQR</code> (Ertl et al., 2016a, 2016b), and Land Use Ratio
-<code>LUR</code> (van Zanten et al., 2016; Hennessy et al., 2021; GAEZ
-v5).</li>
-</ul>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<p>The bundled <code>Level1_Spain_Dairy_Cattle_2015</code> dataset
+models national mature dairy cattle in Spain (2015). All core
+physiological, direct emission, upstream feed, and production modules
+run offline directly from the package data:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://juancbm99.github.io/herdr">herdr</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Run full assessment for reference year 2024</span></span>
-<span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/generate_impact_assessment.html">generate_impact_assessment</a></span><span class="op">(</span></span>
-<span>  farm_country    <span class="op">=</span> <span class="st">"Spain"</span>,</span>
-<span>  year            <span class="op">=</span> <span class="fl">2024</span>,</span>
-<span>  automatic_cycle <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  gwp_report      <span class="op">=</span> <span class="st">"AR5"</span>,</span>
-<span>  saveoutput      <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="va">ex_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"Examples/Level1_Spain_Dairy_Cattle_2015"</span>, package <span class="op">=</span> <span class="st">"herdr"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># 1. Dry matter intake (kg DM / head / day)</span></span>
+<span><span class="va">dmi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_DMI.html">calculate_DMI</a></span><span class="op">(</span>saveoutput <span class="op">=</span> <span class="cn">FALSE</span>, data_dir <span class="op">=</span> <span class="va">ex_dir</span><span class="op">)</span></span>
+<span><span class="va">dmi</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"animal_tag"</span>, <span class="st">"GE_MJday"</span>, <span class="st">"DMI_kgday"</span>, <span class="st">"DMI_bw_pct"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 4</span></span></span>
+<span><span class="co">#&gt;   animal_tag          GE_MJday DMI_kgday DMI_bw_pct</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> mature_dairy_cattle     331.      18.7       2.77</span></span>
+<span></span>
+<span><span class="co"># 2. Direct enteric CH4 and manure CH4</span></span>
+<span><span class="va">enteric</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_emissions_enteric.html">calculate_emissions_enteric</a></span><span class="op">(</span>saveoutput <span class="op">=</span> <span class="cn">FALSE</span>, data_dir <span class="op">=</span> <span class="va">ex_dir</span><span class="op">)</span></span>
+<span><span class="va">manure</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_CH4_manure.html">calculate_CH4_manure</a></span><span class="op">(</span>saveoutput <span class="op">=</span> <span class="cn">FALSE</span>, data_dir <span class="op">=</span> <span class="va">ex_dir</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  animal_tag       <span class="op">=</span> <span class="va">enteric</span><span class="op">$</span><span class="va">animal_tag</span>,</span>
+<span>  CH4_enteric_Gg   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">enteric</span><span class="op">$</span><span class="va">total_CH4_enteric_Ggyear</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  CH4_manure_Gg    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">manure</span><span class="op">$</span><span class="va">total_CH4_mm_kgyear</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
+<span><span class="co">#&gt;            animal_tag CH4_enteric_Gg CH4_manure_Gg</span></span>
+<span><span class="co">#&gt; 1 mature_dairy_cattle         110.72         35.12</span></span>
 <span></span>
-<span><span class="co"># Inspect Table 1: Absolute cohort inventory &amp; per-head footprints</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">results</span><span class="op">$</span><span class="va">totals</span><span class="op">)</span></span>
+<span><span class="co"># 3. Upstream feed carbon and AWARE water footprints</span></span>
+<span><span class="va">feed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_feed_emissions.html">calculate_feed_emissions</a></span><span class="op">(</span>saveoutput <span class="op">=</span> <span class="cn">FALSE</span>, data_dir <span class="op">=</span> <span class="va">ex_dir</span>, DMI_df <span class="op">=</span> <span class="va">dmi</span><span class="op">)</span></span>
+<span><span class="va">feed</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"animal_tag"</span>, <span class="st">"feed_CO2e_total_kg_year"</span>, <span class="st">"feed_CO2e_luc_kg_year"</span>, <span class="st">"feed_water_m3_year"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 4</span></span></span>
+<span><span class="co">#&gt;   animal_tag     feed_CO2e_total_kg_y…¹ feed_CO2e_luc_kg_year feed_water_m3_year</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> mature_dairy_…            <span style="text-decoration: underline;">2</span>556<span style="text-decoration: underline;">450</span>478.            737<span style="text-decoration: underline;">886</span>180.        <span style="text-decoration: underline;">1</span>216<span style="text-decoration: underline;">697</span>707.</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ abbreviated name: ¹​feed_CO2e_total_kg_year</span></span></span>
 <span></span>
-<span><span class="co"># Inspect Table 2: Enterprise-integrated product &amp; protein intensities</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">results</span><span class="op">$</span><span class="va">intensities</span><span class="op">)</span></span></code></pre></div>
-<div class="section level4">
-<h4 id="how-table-1-totals-and-table-2-intensities-work-together">How Table 1 (<code>totals</code>) and Table 2
-(<code>intensities</code>) Work Together:<a class="anchor" aria-label="anchor" href="#how-table-1-totals-and-table-2-intensities-work-together"></a>
-</h4>
-<table class="table">
-<colgroup>
-<col width="33%">
-<col width="33%">
-<col width="33%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">Output Table</th>
-<th align="left">Scope &amp; Purpose</th>
-<th align="left">Key Columns</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left"><strong>Table 1
-(<code>results$totals</code>)</strong></td>
-<td align="left">
-<strong>Direct Cohort Inventory:</strong> Reports the
-exact direct emissions, feed intake, land use, water deprivation, and
-per-head footprint of each individual cohort (<code>mature</code>,
-<code>replacement</code>, <code>slaughter</code>).</td>
-<td align="left">
-<code>feed_intake_kg</code>,
-<code>feed_CP_total_kg</code>, <code>feed_CP_human_edible_kg</code>,
-<code>feed_HDP_kg</code>, <code>CO2eq_enteric</code>,
-<code>CO2eq_manure</code>, <code>CO2eq_N2O_direct</code>,
-<code>CO2eq_N2O_indirect</code>, <code>CO2eq_feed_fossil_Gg</code>,
-<code>CO2eq_feed_luc_Gg</code>, <code>CO2eq_Total_Gg</code>,
-<code>CO2eq_cradle_to_farm_Gg</code>, <code>Land_cropland_m2</code>,
-<code>Land_grassland_convertible_m2</code>,
-<code>Land_grassland_unconvertible_m2</code>, <code>Land_m2</code>,
-<code>potential_crop_HDP_kg</code>, <code>Water_feed_m3</code>,
-<code>CO2eq_Total_head</code>, <code>CO2eq_cradle_to_farm_head</code>,
-<code>Land_head</code>, <code>Water_head</code>
-</td>
-</tr>
-<tr class="even">
-<td align="left"><strong>Table 2
-(<code>results$intensities</code>)</strong></td>
-<td align="left">
-<strong>Enterprise-Integrated Intensities:</strong>
-Groups cohorts by enterprise
-<code>(farm_id, region, subregion, animal_type, animal_subtype)</code>
-and attributes non-commercial rearing/breeding overhead
-(<code>replacement</code> and <code>mature</code> breeders) to
-commercial outputs (<code>milk</code>, <code>meat</code>,
-<code>egg</code>, <code>wool</code>, <code>protein</code>).</td>
-<td align="left">
-<code>milk_FPCM_kg</code>,
-<code>meat_carcass_weight_kg</code>, <code>egg_fresh_kg</code>,
-<code>wool_kg</code>, <code>total_protein_kg</code>,
-<code>total_HDP_kg</code>, <code>GHG_intensity_*</code>,
-<code>GHG_cradle_to_farm_*</code>, <code>Land_intensity_*</code>,
-<code>Water_intensity_*</code>, <code>Protein_FCR_total</code>,
-<code>Protein_FCR_human_edible</code>, <code>EPCR_DIAAS</code>,
-<code>PQR</code>, <code>LUR</code>
-</td>
-</tr>
-</tbody>
-</table>
-<hr>
-</div>
-</div>
-<div class="section level3">
-<h3 id="modular-step-by-step-execution">4.2. Modular Step-by-Step Execution<a class="anchor" aria-label="anchor" href="#modular-step-by-step-execution"></a>
-</h3>
-<p>Researchers seeking intermediate physiological outputs can run
-individual modules sequentially:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># 1. Animal Demography &amp; Population Balance</span></span>
-<span><span class="va">pop_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_population.html">calculate_population</a></span><span class="op">(</span>automatic_cycle <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># 2. Weighted Nutritional Diet Characteristics</span></span>
-<span><span class="va">feed_vars</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_weighted_variable.html">calculate_weighted_variable</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># 3. Gross Energy Intake (GE) &amp; Monogastric Metabolizable Energy (ME)</span></span>
-<span><span class="va">ge_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_ge.html">calculate_ge</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">mono_me</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_monogastric_energy.html">calculate_monogastric_energy</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># 4. Dry Matter Intake (DMI) &amp; Volatile Solids (VS)</span></span>
-<span><span class="va">dmi_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_DMI.html">calculate_DMI</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">vs_data</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_vs.html">calculate_vs</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># 5. Enteric Methane Emissions (CH4)</span></span>
-<span><span class="va">enteric_emiss</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_emissions_enteric.html">calculate_emissions_enteric</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># 6. Manure Methane &amp; Nitrous Oxide (CH4, Direct &amp; Indirect N2O)</span></span>
-<span><span class="va">manure_ch4</span>     <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_CH4_manure.html">calculate_CH4_manure</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">manure_n2o_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_N2O_direct_manure.html">calculate_N2O_direct_manure</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">manure_n2o_vol</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_N2O_indirect_volatilization.html">calculate_N2O_indirect_volatilization</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">manure_n2o_lea</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_N2O_indirect_leaching.html">calculate_N2O_indirect_leaching</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># 7. Upstream Feed LCA (Fossil vs LUC CO2e) &amp; AWARE Water Deprivation</span></span>
-<span><span class="va">feed_lca</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_feed_emissions.html">calculate_feed_emissions</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># 8. Feed Land Use Footprint &amp; FAO Trade Origin</span></span>
-<span><span class="va">land_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_land_use.html">calculate_land_use</a></span><span class="op">(</span>farm_country <span class="op">=</span> <span class="st">"Spain"</span>, year <span class="op">=</span> <span class="fl">2024</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># 9. Animal Productivity &amp; Edible Human Protein (GLEAM)</span></span>
-<span><span class="va">prod_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_production.html">calculate_production</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<hr>
-</div>
+<span><span class="co"># 4. Physical production and edible protein outputs</span></span>
+<span><span class="va">prod</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_production.html">calculate_production</a></span><span class="op">(</span>saveoutput <span class="op">=</span> <span class="cn">FALSE</span>, data_dir <span class="op">=</span> <span class="va">ex_dir</span><span class="op">)</span></span>
+<span><span class="va">prod</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"animal_tag"</span>, <span class="st">"milk_FPCM_kg"</span>, <span class="st">"meat_carcass_weight_kg"</span>, <span class="st">"total_protein_kg"</span>, <span class="st">"total_HDP_kg"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 5</span></span></span>
+<span><span class="co">#&gt;   animal_tag   milk_FPCM_kg meat_carcass_weight_kg total_protein_kg total_HDP_kg</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> mature_dair…  <span style="text-decoration: underline;">7</span>350<span style="text-decoration: underline;">477</span>303.              83<span style="text-decoration: underline;">523</span>433.       269<span style="text-decoration: underline;">131</span>739.   311<span style="text-decoration: underline;">050</span>085.</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="visualizing-benchmarking-results">5. Visualizing &amp; Benchmarking Results<a class="anchor" aria-label="anchor" href="#visualizing-benchmarking-results"></a>
+<h2 id="full-integrated-assessment-plotting">4. Full Integrated Assessment &amp; Plotting<a class="anchor" aria-label="anchor" href="#full-integrated-assessment-plotting"></a>
 </h2>
-<p>Pass <code>results</code> directly to
-<code><a href="../reference/plot_herdr_results.html">plot_herdr_results()</a></code> to generate publication-ready stacked
-<code>ggplot2</code> charts. You can combine any
-<strong><code>impact_category</code></strong> (<code>"ghg"</code>,
-<code>"land"</code>, <code>"water"</code>, <code>"overview"</code>,
-<code>"fcr"</code>) with any
-<strong><code>functional_unit</code></strong> (<code>"total"</code>,
-<code>"product"</code>, <code>"milk"</code>, <code>"meat"</code>,
-<code>"egg"</code>, <code>"wool"</code>, <code>"protein"</code>,
-<code>"head"</code>, <code>"fcr"</code>):</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># 1. Multi-Impact Overview (Carbon, Land, and Water panels side by side)</span></span>
-<span><span class="va">p_overview</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_herdr_results.html">plot_herdr_results</a></span><span class="op">(</span></span>
-<span>  df              <span class="op">=</span> <span class="va">results</span>,</span>
-<span>  group_cols      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"animal_type"</span>, <span class="st">"region"</span><span class="op">)</span>,</span>
-<span>  func_name       <span class="op">=</span> <span class="st">"generate_impact_assessment"</span>,</span>
-<span>  impact_category <span class="op">=</span> <span class="st">"overview"</span>,</span>
-<span>  functional_unit <span class="op">=</span> <span class="st">"total"</span></span>
+<p><code><a href="../reference/generate_impact_assessment.html">generate_impact_assessment()</a></code> orchestrates the entire
+pipeline — population, energy, enteric CH4, manure CH4 and N2O, feed LCA
+and water, FAOSTAT land use, production, biophysical co-product
+allocation (IDF 2022), DIAAS protein efficiency
+(<code>EPCR_DIAAS</code>, <code>PQR</code>), and Land Use Ratio
+(<code>LUR</code>):</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/generate_impact_assessment.html">generate_impact_assessment</a></span><span class="op">(</span></span>
+<span>  farm_country <span class="op">=</span> <span class="st">"Spain"</span>,</span>
+<span>  year         <span class="op">=</span> <span class="fl">2024</span>,</span>
+<span>  gwp_report   <span class="op">=</span> <span class="st">"AR5"</span>,</span>
+<span>  data_dir     <span class="op">=</span> <span class="st">"user_data"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># 2. Carbon Footprint per kg Commercial Product (Scope 1 + Feed Fossil + Feed LUC)</span></span>
-<span><span class="va">p_product_ghg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_herdr_results.html">plot_herdr_results</a></span><span class="op">(</span></span>
-<span>  df              <span class="op">=</span> <span class="va">results</span>,</span>
-<span>  group_cols      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"animal_type"</span>, <span class="st">"animal_subtype"</span><span class="op">)</span>,</span>
-<span>  func_name       <span class="op">=</span> <span class="st">"generate_impact_assessment"</span>,</span>
-<span>  impact_category <span class="op">=</span> <span class="st">"ghg"</span>,</span>
-<span>  functional_unit <span class="op">=</span> <span class="st">"product"</span></span>
-<span><span class="op">)</span></span>
+<span><span class="co"># Table 1: Cohort-level emissions, land, water, and per-head footprints</span></span>
+<span><span class="va">results</span><span class="op">$</span><span class="va">totals</span></span>
 <span></span>
-<span><span class="co"># 3. Agroecological Land Footprint per kg Edible Protein (m2 / kg human protein)</span></span>
-<span><span class="va">p_protein_land</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_herdr_results.html">plot_herdr_results</a></span><span class="op">(</span></span>
-<span>  df              <span class="op">=</span> <span class="va">results</span>,</span>
-<span>  group_cols      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"animal_tag"</span><span class="op">)</span>,</span>
-<span>  func_name       <span class="op">=</span> <span class="st">"generate_impact_assessment"</span>,</span>
-<span>  impact_category <span class="op">=</span> <span class="st">"land"</span>,</span>
-<span>  functional_unit <span class="op">=</span> <span class="st">"protein"</span></span>
-<span><span class="op">)</span></span>
+<span><span class="co"># Table 2: Enterprise product, protein, DIAAS, and LUR intensities</span></span>
+<span><span class="va">results</span><span class="op">$</span><span class="va">intensities</span></span></code></pre></div>
+<blockquote>
+<p><strong>Background datasets:</strong> The first time
+<code><a href="../reference/calculate_land_use.html">calculate_land_use()</a></code> or
+<code><a href="../reference/generate_impact_assessment.html">generate_impact_assessment()</a></code> runs, <code>herdr</code>
+downloads and caches <code>fao_crops.parquet</code> (~24 MB) and, when
+any <code>country_of_origin</code> is <code>NA</code>,
+<code>fao_trade_matrix.parquet</code> (~187 MB). Both files are stored
+once in <code><a href="../reference/herdr_cache_dir.html">herdr_cache_dir()</a></code> and reused automatically.</p>
+</blockquote>
+<p>Results can be plotted directly with
+<code><a href="../reference/plot_herdr_results.html">plot_herdr_results()</a></code>:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># GHG footprint per kg edible protein (Scope 1 + feed fossil + feed LUC)</span></span>
+<span><span class="fu"><a href="../reference/plot_herdr_results.html">plot_herdr_results</a></span><span class="op">(</span><span class="va">results</span>, impact_category <span class="op">=</span> <span class="st">"ghg"</span>, functional_unit <span class="op">=</span> <span class="st">"protein"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># 4. AWARE Water Deprivation per Animal Head (m3 depriv. / head / year)</span></span>
-<span><span class="va">p_head_water</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_herdr_results.html">plot_herdr_results</a></span><span class="op">(</span></span>
-<span>  df              <span class="op">=</span> <span class="va">results</span>,</span>
-<span>  group_cols      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"animal_type"</span><span class="op">)</span>,</span>
-<span>  func_name       <span class="op">=</span> <span class="st">"generate_impact_assessment"</span>,</span>
-<span>  impact_category <span class="op">=</span> <span class="st">"water"</span>,</span>
-<span>  functional_unit <span class="op">=</span> <span class="st">"head"</span></span>
-<span><span class="op">)</span></span>
+<span><span class="co"># Agroecological land use (cropland vs. convertible / unconvertible grassland)</span></span>
+<span><span class="fu"><a href="../reference/plot_herdr_results.html">plot_herdr_results</a></span><span class="op">(</span><span class="va">results</span>, impact_category <span class="op">=</span> <span class="st">"land"</span>, functional_unit <span class="op">=</span> <span class="st">"total"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># 5. Protein Feed Conversion, Human Food Competition &amp; DIAAS Quality (Wilkinson 2011; Ertl et al. 2016b)</span></span>
-<span><span class="va">p_fcr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_herdr_results.html">plot_herdr_results</a></span><span class="op">(</span></span>
-<span>  df              <span class="op">=</span> <span class="va">results</span>,</span>
-<span>  group_cols      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"animal_type"</span>, <span class="st">"animal_subtype"</span><span class="op">)</span>,</span>
-<span>  func_name       <span class="op">=</span> <span class="st">"generate_impact_assessment"</span>,</span>
-<span>  impact_category <span class="op">=</span> <span class="st">"fcr"</span>,</span>
-<span>  functional_unit <span class="op">=</span> <span class="st">"fcr"</span></span>
-<span><span class="op">)</span></span>
+<span><span class="co"># Water deprivation (AWARE) per kg commercial product</span></span>
+<span><span class="fu"><a href="../reference/plot_herdr_results.html">plot_herdr_results</a></span><span class="op">(</span><span class="va">results</span>, impact_category <span class="op">=</span> <span class="st">"water"</span>, functional_unit <span class="op">=</span> <span class="st">"milk"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Display chart</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">p_product_ghg</span><span class="op">)</span></span>
+<span><span class="co"># Protein efficiency (FCR, EPCR_DIAAS, PQR) and Land Use Ratio (LUR)</span></span>
+<span><span class="fu"><a href="../reference/plot_herdr_results.html">plot_herdr_results</a></span><span class="op">(</span><span class="va">results</span>, impact_category <span class="op">=</span> <span class="st">"fcr"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Export chart to disk</span></span>
-<span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggsave</a></span><span class="op">(</span><span class="st">"output/product_intensity_chart.png"</span>, plot <span class="op">=</span> <span class="va">p_product_ghg</span>, width <span class="op">=</span> <span class="fl">10</span>, height <span class="op">=</span> <span class="fl">6</span>, dpi <span class="op">=</span> <span class="fl">300</span><span class="op">)</span></span></code></pre></div>
-<hr>
+<span><span class="co"># Three-panel overview (GHG, land, water)</span></span>
+<span><span class="fu"><a href="../reference/plot_herdr_results.html">plot_herdr_results</a></span><span class="op">(</span><span class="va">results</span>, impact_category <span class="op">=</span> <span class="st">"overview"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="common-issues-troubleshooting">6. Common Issues &amp; Troubleshooting<a class="anchor" aria-label="anchor" href="#common-issues-troubleshooting"></a>
-</h2>
-<table class="table">
-<colgroup>
-<col width="33%">
-<col width="33%">
-<col width="33%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">Issue / Alert</th>
-<th align="left">Cause</th>
-<th align="left">Solution</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left"><strong>Missing Cohorts Error</strong></td>
-<td align="left">An <code>animal_tag</code> in Census is missing in
-definitions, weights, or manure tables.</td>
-<td align="left">Ensure all 4 keys (<code>farm_id</code>,
-<code>animal_tag</code>, <code>region</code>, <code>subregion</code>)
-match across all input tables.</td>
-</tr>
-<tr class="even">
-<td align="left"><strong>Invalid <code>animal_subtype</code> or
-<code>production_role</code></strong></td>
-<td align="left">A non-standard value (e.g. <code>beef</code>,
-<code>other</code>, or blank) was entered in definitions.</td>
-<td align="left">Use strictly <code>dairy</code> or <code>meat</code>
-for ruminants, <code>meat</code> for swine, <code>meat</code> or
-<code>layer</code> for poultry, and <code>mature</code>,
-<code>replacement</code>, or <code>slaughter</code> for
-<code>production_role</code>.</td>
-</tr>
-<tr class="odd">
-<td align="left"><strong>Shares do not sum to 100%</strong></td>
-<td align="left">Diet category or ingredient proportions do not sum to
-100.</td>
-<td align="left">Adjust <code>forage_share</code>,
-<code>concentrate_share</code>, etc. in <code>diet_profiles.csv</code>,
-or <code>ingredient_share</code> in
-<code>diet_ingredients.csv</code>.</td>
-</tr>
-<tr class="even">
-<td align="left"><strong>Manure allocation != 1.0</strong></td>
-<td align="left">Allocations for a cohort do not sum to 1.0.</td>
-<td align="left">Adjust <code>allocation</code> values in
-<code>manure_management.csv</code> so their sum equals exactly 1.0 per
-cohort.</td>
-</tr>
-<tr class="odd">
-<td align="left"><strong>Unknown Ingredient</strong></td>
-<td align="left">An ingredient in diets is missing in reference
-libraries.</td>
-<td align="left">Add the ingredient to
-<code>feed_characteristics.csv</code> and <code>mapping.csv</code> (see
-<a href="Adding_Ingredient.html">Adding a New Ingredient</a>).</td>
-</tr>
-</tbody>
-</table>
-<hr>
-</div>
-<div class="section level2">
-<h2 id="next-steps">Next Steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>
+<h2 id="scaling-up-regions-multi-cohort-herds-automatic-cycles">5. Scaling Up: Regions, Multi-Cohort Herds &amp; Automatic
+Cycles<a class="anchor" aria-label="anchor" href="#scaling-up-regions-multi-cohort-herds-automatic-cycles"></a>
 </h2>
 <ul>
 <li>
-<a href="Technical_reference.html">Technical Data Dictionary</a> —
-detailed column-by-column schema and database connectors.</li>
+<strong>Multi-region or multi-farm comparisons</strong> (see
+<code>Examples/Level2_Spain_Dairy_Cattle_2015</code>): add rows with
+distinct <code>farm_id</code>, <code>region</code>, or
+<code>subregion</code> values across all input tables. Cohorts with
+different diets or climates use distinct <code>diet_tag</code> values
+and climate parameters, and can be aggregated with
+<code>group_cols = c("region", "subregion")</code> in
+<code><a href="../reference/plot_herdr_results.html">plot_herdr_results()</a></code>.</li>
 <li>
-<a href="app.html">Interactive Shiny App</a> — walk through the
-graphical interface.</li>
+<strong>Automatic herd demography</strong>
+(<code>automatic_cycle = TRUE</code>): declare only mature breeding
+stock in <code>livestock_census.csv</code>; <code>herdr</code> derives
+replacements, growing phases (such as <code>beef_calves_*</code> and
+<code>beef_fattening_*</code>), and standing slaughter places using IPCC
+Average Annual Population (AAP). See <a href="Herd_Demography.html">Herd
+Demography &amp; Manure</a>.</li>
 <li>
-<a href="Herd_Demography.html">Herd Demography &amp; Population
-Dynamics</a> — reproductive cycles, AAP rules, and automatic
-closures.</li>
+<strong>Custom GWP values:</strong> choose <code>"SAR"</code>,
+<code>"AR4"</code>, <code>"AR5"</code>, or <code>"AR6"</code>, or pass a
+custom named vector via
+<code>gwp_report = c(CH4 = 27, N2O = 273)</code>.</li>
 <li>
-<a href="Theoretical_basis.html">Theoretical Basis</a> — complete
-mathematical formulation (IPCC Tier 2, GLEAM, IDF 2022, and Enterprise
-Attribution).</li>
+<strong>Filtering subsets:</strong> pass <code>farm_id</code>,
+<code>region</code>, <code>subregion</code>, <code>animal</code>
+(<code>animal_type</code>), or <code>type</code>
+(<code>animal_subtype</code>) vectors to
+<code><a href="../reference/generate_impact_assessment.html">generate_impact_assessment()</a></code> to evaluate specific strata
+without editing the CSV files.</li>
+<li>
+<strong>Feed LCA, land competition &amp; equations:</strong> see <a href="Feed_and_Land_Use.html">Feed Footprint, Land Use &amp; Custom
+Ingredients</a> and <a href="Theoretical_basis.html">Methodology
+(Theoretical Basis)</a>.</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

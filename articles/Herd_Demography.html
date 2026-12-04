@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Herd Demography &amp; Population Dynamics • herdr</title>
+<title>Herd Demography &amp; Manure Pathways • herdr</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -15,7 +15,7 @@
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Herd Demography &amp; Population Dynamics">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Herd Demography &amp; Manure Pathways">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -34,38 +34,21 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../index.html"><span class="fa fa-home"></span></a></li>
+<li class="nav-item"><a class="nav-link" href="../index.html" aria-label="Home"><span class="fa fa-home"></span></a></li>
 <li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-getting-started" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fas fa-book-open"></span> Getting Started</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-getting-started">
-<li><a class="dropdown-item" href="../articles/Introduction.html">Overview &amp; Features</a></li>
-    <li><a class="dropdown-item" href="../articles/Workflow.html">R Scripting Workflow</a></li>
-    <li><a class="dropdown-item" href="../articles/app.html">Interactive Shiny App</a></li>
-  </ul>
-</li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-to-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fas fa-map-signs"></span> How-To Guides</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-how-to-guides">
-<li><a class="dropdown-item" href="../articles/Herd_Demography.html">Herd Demography &amp; Life Cycles</a></li>
-    <li><a class="dropdown-item" href="../articles/Manure.html">Manure Management Pathways</a></li>
-    <li><a class="dropdown-item" href="../articles/land_use.html">Feed Land Competition &amp; Trade</a></li>
-    <li><a class="dropdown-item" href="../articles/Water_and_Feed_Footprint.html">Feed Water &amp; Carbon Footprint (AWARE)</a></li>
-    <li><a class="dropdown-item" href="../articles/Adding_Ingredient.html">Adding a Custom Feed Ingredient</a></li>
-  </ul>
-</li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-case-studies" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fas fa-tools"></span> Case Studies</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-case-studies">
-<li><a class="dropdown-item" href="../articles/Easy_Example.html">1. Dairy Cattle (Basic)</a></li>
-    <li><a class="dropdown-item" href="../articles/Moderate_Example.html">2. Regional Variations (Moderate)</a></li>
-    <li><a class="dropdown-item" href="../articles/Difficult_Example.html">3. Intensive Multi-Cohort AAP (Advanced)</a></li>
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fas fa-book-open"></span> Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/app.html">Web Application</a></li>
+    <li><a class="dropdown-item" href="../articles/Workflow.html">R Workflow &amp; Worked Example</a></li>
+    <li><a class="dropdown-item" href="../articles/Herd_Demography.html">Herd Demography &amp; Manure Pathways</a></li>
+    <li><a class="dropdown-item" href="../articles/Feed_and_Land_Use.html">Feed Footprint, Land Use &amp; Custom Ingredients</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-reference" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fas fa-database"></span> Reference</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-reference">
-<li><a class="dropdown-item" href="../articles/Technical_reference.html">Technical Data Dictionary</a></li>
-    <li><a class="dropdown-item" href="../articles/Theoretical_basis.html">Theoretical Basis (IPCC Tier 2 &amp; GLEAM)</a></li>
+<li><a class="dropdown-item" href="../articles/Technical_reference.html">Data Dictionary</a></li>
+    <li><a class="dropdown-item" href="../articles/Theoretical_basis.html">Methodology (Theoretical Basis)</a></li>
     <li><a class="dropdown-item" href="../reference/index.html">Function Reference (R API)</a></li>
   </ul>
 </li>
@@ -87,7 +70,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Herd Demography &amp; Population Dynamics</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Herd Demography &amp; Manure Pathways</h1>
             
       
 
@@ -96,324 +79,59 @@
 
     
     
+<p>This guide documents two core scenario configuration topics: herd
+population modeling (<code><a href="../reference/calculate_population.html">calculate_population()</a></code>) and valid IPCC
+manure management pathways (<code>manure_management.csv</code>).</p>
 <div class="section level2">
-<h2 id="choosing-your-mode-manual-census-vs--automatic-cycle">1. Choosing Your Mode: Manual Census vs. Automatic Cycle<a class="anchor" aria-label="anchor" href="#choosing-your-mode-manual-census-vs--automatic-cycle"></a>
+<h2 id="part-1-herd-demography">Part 1: Herd Demography<a class="anchor" aria-label="anchor" href="#part-1-herd-demography"></a>
 </h2>
-<p>When running <code><a href="../reference/calculate_population.html">calculate_population()</a></code>, your first decision
-is whether to provide your own inventory numbers or let
-<code>herdr</code> model the farm’s herd structure automatically:</p>
+<div class="section level3">
+<h3 id="manual-census-vs--automatic-cycle">Manual Census vs. Automatic Cycle<a class="anchor" aria-label="anchor" href="#manual-census-vs--automatic-cycle"></a>
+</h3>
+<p><code><a href="../reference/calculate_population.html">calculate_population()</a></code> supports two modes:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Option A: Manual Census (Default)</span></span>
+<code class="sourceCode R"><span><span class="co"># Manual census (default): uses headcounts declared in livestock_census.csv</span></span>
 <span><span class="fu"><a href="../reference/calculate_population.html">calculate_population</a></span><span class="op">(</span>automatic_cycle <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Option B: Automatic Biological Cycle</span></span>
+<span><span class="co"># Automatic biological cycle: derives replacements and offspring from mature breeders</span></span>
 <span><span class="fu"><a href="../reference/calculate_population.html">calculate_population</a></span><span class="op">(</span>automatic_cycle <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<div class="section level4">
-<h4 id="when-to-use-automatic_cycle-false-manual-census">When to use <code>automatic_cycle = FALSE</code> (Manual
-Census)<a class="anchor" aria-label="anchor" href="#when-to-use-automatic_cycle-false-manual-census"></a>
-</h4>
 <ul>
-<li>
-<strong>Real-world farm records:</strong> Choose this when you have
-actual farm records, historical census data, or you already know the
-Annual Average Population (AAP) / standing barn places of every
-cohort.</li>
-<li>
-<strong>Direct control:</strong> You fill in
-<code>livestock_census.csv</code> with each group present on the farm
-(e.g., 100 dairy cows, 27 replacement heifers, 35 feedlot calves).
-<code>herdr</code> uses your figures directly as declared.</li>
+<li>Use <strong><code>automatic_cycle = FALSE</code></strong> when you
+already have observed herd records or Average Annual Population (AAP)
+counts for every cohort.</li>
+<li>Use <strong><code>automatic_cycle = TRUE</code></strong> for
+scenario or prospective modeling where you declare only mature breeding
+stock in <code>livestock_census.csv</code> and let <code>herdr</code>
+close the herd balance automatically.</li>
 </ul>
 </div>
-<div class="section level4">
-<h4 id="when-to-use-automatic_cycle-true-automatic-demographic-cycle">When to use <code>automatic_cycle = TRUE</code> (Automatic
-Demographic Cycle)<a class="anchor" aria-label="anchor" href="#when-to-use-automatic_cycle-true-automatic-demographic-cycle"></a>
-</h4>
-<ul>
-<li>
-<strong>Future scenario modeling &amp; prospective studies:</strong>
-Choose this when planning farm expansions, simulating genetic or
-management improvements, or conducting prospective environmental impact
-assessments.</li>
-<li>
-<strong>Breeding-only inventory:</strong> You only need to declare
-your adult breeding animals in <code>livestock_census.csv</code> (e.g.,
-mature cows, breeding sows, ewes, or hens).</li>
-<li>
-<strong>Automated biological pyramid:</strong> <code>herdr</code>
-automatically models the complete demographic flow: annual births, young
-animals retained to replace culled adults, and the average standing
-population in the fattening barn.</li>
-</ul>
-<hr>
-</div>
-</div>
-<div class="section level2">
-<h2 id="the-core-demographic-concept">2. The Core Demographic Concept<a class="anchor" aria-label="anchor" href="#the-core-demographic-concept"></a>
-</h2>
-<p>Regardless of the species, livestock farm demography in
-<code>herdr</code> divides animals into two conceptual populations:</p>
+<div class="section level3">
+<h3 id="universal-demographic-flow">Universal Demographic Flow<a class="anchor" aria-label="anchor" href="#universal-demographic-flow"></a>
+</h3>
+<p>In automatic mode, every species follows the same conservation
+logic:</p>
 <ol style="list-style-type: decimal">
-<li>
-<strong>The Breeding Base (Permanent Adults):</strong> Animals that
-live year-round on the farm generating offspring. Because they age, lose
-productivity, or are culled, a proportion must be replaced periodically
-to keep the herd size stable.</li>
-<li>
-<strong>The Offspring &amp; Meat Flow (Temporal Cohorts):</strong>
-All young animals born on the farm. A fraction is retained as
-replacements to sustain the breeding base, while all remaining surplus
-animals flow into the fattening barn or slaughterhouse.</li>
-</ol>
-<div class="section level4">
-<h4 id="the-universal-5-step-biological-flow">The Universal 5-Step Biological Flow<a class="anchor" aria-label="anchor" href="#the-universal-5-step-biological-flow"></a>
-</h4>
-<p>Every species in automatic mode follows the exact same chain:</p>
-<pre><code>[Adult Breeding Stock] 
-         │
-         ▼
-  (Births / Eggs Laid)
-         │
-         ├───&gt; [Replacements Retained] (to sustain adult breeding stock)
-         │
-         └───&gt; [Surplus Animals] ──&gt; Fattening / Slaughter Pool ──&gt; [Standing Barn Places (IPCC AAP)]</code></pre>
-<ol style="list-style-type: decimal">
-<li>
-<strong>Start with Mature Breeding Animals:</strong> You declare
-only the adult breeding parents in
+<li>Start from the mature breeding base declared in
 <code>livestock_census.csv</code>.</li>
-<li>
-<strong>Calculate Offspring Born or Eggs Laid:</strong> Driven by
-biological reproduction: parturition intervals, prolificacy, litter
-size, or daily egg output and fertility.</li>
-<li>
-<strong>Deduct Replacements:</strong> The young animals required to
-replace culled or aged breeding stock are retained on the farm
+<li>Compute annual offspring born (or hatching eggs) from species
+reproductive rates.</li>
+<li>Retain the annual replacement flow required to maintain mature stock
 (<code>replacement_rate</code>).</li>
-<li>
-<strong>Direct the Surplus to Meat Production:</strong> All
-offspring not retained for replacement move into the fattening barn /
-slaughter pool.</li>
-<li>
-<strong>Convert Annual Slaughter Animals into Standing Barn Places
-(IPCC Formula):</strong> Meat animals do not stay on the farm for 365
-days; they only occupy a barn place for their feeding duration
-(<code>productive_period_days</code>). Using the IPCC Average Annual
-Population (AAP) formula, <code>herdr</code> translates the total annual
-finished animals into the average number of occupied barn places on any
-given day:<br><code>Standing Places (AAP) = Annual Slaughter Animals * (Days on Feed / 365)</code>
-</li>
+<li>Route surplus offspring
+(<code>annual_births - annual_replacements</code>) to growing and
+fattening/slaughter cohorts.</li>
+<li>Convert annual cohort throughput into standing headcount using IPCC
+Average Annual Population (Vol. 4, Ch. 10, Eq. 10.1):</li>
 </ol>
-<hr>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">AAP</mtext><mo>=</mo><mtext mathvariant="normal">Annual Cohort Throughput</mtext><mo>×</mo><mfrac><mtext mathvariant="normal">productive_period_days</mtext><mn>365</mn></mfrac></mrow><annotation encoding="application/x-tex">\text{AAP} = \text{Annual Cohort Throughput} \times \frac{\text{productive\_period\_days}}{365}</annotation></semantics></math></p>
+<p>Because surplus slaughter counts are calculated from <em>annual</em>
+births minus <em>annual</em> replacement inflows, changing a replacement
+cohort’s rearing duration never distorts commercial slaughter
+numbers.</p>
 </div>
-</div>
-<div class="section level2">
-<h2 id="conceptual-differences-across-species">3. Conceptual Differences Across Species<a class="anchor" aria-label="anchor" href="#conceptual-differences-across-species"></a>
-</h2>
-<p>The differences between species in <code>herdr</code> are not
-arbitrary tool formulas, but direct reflections of <strong>four
-fundamental zootechnical and management concepts</strong>:</p>
-<hr>
-<div class="section level4">
-<h4 id="concept-a-single-births-vs--multiple-litters-vs--continuous-egg-laying">Concept A: Single Births vs. Multiple Litters vs. Continuous Egg
-Laying<a class="anchor" aria-label="anchor" href="#concept-a-single-births-vs--multiple-litters-vs--continuous-egg-laying"></a>
-</h4>
-<ul>
-<li>
-<strong>Cattle (Single-birth monotocous):</strong><br>
-Cows have a long 9-month gestation and conceive a single calf.
-Therefore, the biological rhythm is strictly annual (at most 1 calving
-per cow per year). The main driver of births is the success of breeding:
-the pregnancy rate (<code>pregnancy_rate</code>), which is split equally
-(50:50) into male and female calves.</li>
-<li>
-<strong>Sheep and Goats (Multiple-birth seasonal
-polytocous):</strong><br>
-Small ruminants have a shorter 5-month gestation. Farm managers can
-leverage two biological levers:
-<ol style="list-style-type: decimal">
-<li>
-<em>Prolificacy (<code>pr_sheep_goat</code>):</em> Multiple births
-per parturition (singles, twins, triplets).</li>
-<li>
-<em>Parturition frequency:</em> In traditional seasonal systems,
-ewes lamb once per calendar year (365-day cycle). In intensified systems
-with accelerated breeding schedules, the lambing interval is shortened
-(e.g., 200 days, yielding 1.825 lambings per ewe per year).</li>
-</ol>
-</li>
-<li>
-<strong>Swine (Continuous litter-bearing):</strong><br>
-Sows have high fecundity and are non-seasonal. The key driver is the
-<strong>farrowing interval</strong> (gestation + lactation +
-weaning-to-service interval, averaging 148.9 days, or 2.45 litters per
-sow per year) combined with a large weaned litter size
-(<code>piglets_suckling</code>).</li>
-<li>
-<strong>Poultry (Continuous egg laying):</strong><br>
-Birds do not experience mammalian pregnancies or parturitions; they lay
-eggs continuously throughout a batch laying curve. In broiler breeder
-flocks, fertile hatching eggs (daily egg output multiplied by fertility
-rate) hatch into day-old chicks that move directly into broiler
-houses.</li>
-</ul>
-<hr>
-</div>
-<div class="section level4">
-<h4 id="concept-b-replacement-logic-who-gets-replaced-and-how">Concept B: Replacement Logic — Who Gets Replaced and How?<a class="anchor" aria-label="anchor" href="#concept-b-replacement-logic-who-gets-replaced-and-how"></a>
-</h4>
-<ul>
-<li>
-<strong>Ruminants (Cattle, Sheep, Goats):</strong><br>
-In beef cattle (<code>mature_beef_cattle</code>,
-<code>mature_beef_bull</code>), sheep, and goats, adult breeding males
-live on the farm alongside breeding females, so <strong>the farm retains
-both female and male replacement offspring</strong>
-(<code>replacement_rate</code>). Non-replacement beef calves flow
-sequentially through two cohorts: suckling/growing calves
-(<code>beef_calves_male</code>, <code>beef_calves_female</code>,
-<code>production_role = "growing"</code>) and fattening/finishing cattle
-(<code>beef_fattening_male</code>, <code>beef_fattening_female</code>,
-<code>production_role = "slaughter"</code>), each scaled to AAP using
-its explicit <code>productive_period_days</code> in
-<code>livestock_weights.csv</code>. In commercial dairy cattle
-(<code>mature_dairy_cattle</code>), reproduction relies on artificial
-insemination, so only <strong>female replacements</strong>
-(<code>dairy_calves_female_replacement</code> and
-<code>dairy_yearlings_female_replacement</code>) are retained and
-surplus male/female calves go to feedlot slaughter.</li>
-<li>
-<strong>Swine:</strong><br>
-Internal herd replacement focuses exclusively on the <strong>future
-breeding mothers</strong> (replacement gilts and sows). Breeding boars
-are not raised from the fattening herd; modern swine units source
-specialized boars from external genetic multipliers or rely on
-artificial insemination.</li>
-<li>
-<strong>Poultry:</strong><br>
-Commercial poultry flocks do not replace individual birds as they age.
-Flocks are managed in complete batches (<strong>all-in /
-all-out</strong>): the entire flock enters at the same age, lays
-throughout the batch cycle, and is depopulated all at once for
-slaughter.<br><em>By default, replacement pullet requirements are derived from batch
-turnover
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>365</mn><mi>/</mi><mtext mathvariant="normal">productive_period_days</mtext></mrow><annotation encoding="application/x-tex">365 / \text{productive\_period\_days}</annotation></semantics></math>)</em>.
-However, <code>herdr</code> also supports defining custom replacement
-rates for <code>laying_hens</code>, <code>free_range_laying_hens</code>,
-and <code>breeder_meat_hens</code> in
-<code>monogastric_definitions.csv</code> for flexible multi-cycle or
-molting scenarios.</li>
-</ul>
-<hr>
-</div>
-<div class="section level4">
-<h4 id="concept-c-rearing-duration-one-year-vs--two-years">Concept C: Rearing Duration (One Year vs. Two Years)<a class="anchor" aria-label="anchor" href="#concept-c-rearing-duration-one-year-vs--two-years"></a>
-</h4>
-<ul>
-<li>
-<strong>Cattle:</strong><br>
-A replacement heifer typically takes two or more years to reach adult
-breeding weight and deliver her first calf. Because of this extended
-growth period, the demographic model establishes <strong>two consecutive
-age tiers</strong>:
-<ol style="list-style-type: decimal">
-<li>Replacement calves (first rearing phase, typically 0–12 months):
-<code>dairy_calves_female_replacement</code>,
-<code>beef_calves_*_replacement</code>.</li>
-<li>Replacement yearlings (post-year-1 rearing phase until first calving
-or breeding entry): <code>dairy_yearlings_female_replacement</code>,
-<code>beef_yearlings_*_replacement</code>. Both tiers are scaled to
-Average Annual Population (AAP) using their respective
-<code>productive_period_days / 365</code> in
-<code>livestock_weights.csv</code> (defaulting to <code>365</code> days
-= 1:1 when omitted), allowing any age at first calving (e.g., 24, 27,
-29, or 33 months) to be represented without extra categories.</li>
-</ol>
-</li>
-<li>
-<strong>Sheep, Goats, Swine, and Poultry:</strong><br>
-Young females typically transition directly from a single replacement
-rearing cohort into productive adults without intermediate yearling
-tiers; their standing population is likewise scaled to IPCC AAP via
-<code>productive_period_days / 365</code> (defaulting to
-<code>365</code> days when omitted in mammals, or species-specific
-rearing days in poultry).</li>
-</ul>
-<hr>
-</div>
-<div class="section level4">
-<h4 id="concept-d-the-dual-role-of-productive_period_days-inter-parturition-intervals-vs--life-cycles-aap">Concept D: The Dual Role of <code>productive_period_days</code>
-(Inter-Parturition Intervals vs. Life Cycles &amp; AAP)<a class="anchor" aria-label="anchor" href="#concept-d-the-dual-role-of-productive_period_days-inter-parturition-intervals-vs--life-cycles-aap"></a>
-</h4>
-<p>The parameter <code>productive_period_days</code> in
-<code>livestock_weights.csv</code> serves two distinct biological
-purposes depending on the animal cohort:</p>
-<ol style="list-style-type: decimal">
-<li>
-<p><strong>For Adult Breeding Females (except laying hens):
-Inter-Parturition Interval</strong><br>
-For ewes, does, and sows, <code>productive_period_days</code> represents
-the <strong>period between consecutive births</strong> (lambing,
-kidding, or farrowing interval), giving an annual parturition frequency
-of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>365</mn><mi>/</mi><mtext mathvariant="normal">productive_period_days</mtext></mrow><annotation encoding="application/x-tex">365 / \text{productive\_period\_days}</annotation></semantics></math>:</p>
-<ul>
-<li>
-<strong>Sheep and Goats:</strong> <code>365</code> days in annual
-seasonal systems, or shortened (e.g., <code>200</code> to
-<code>240</code> days) in accelerated intensive breeding schedules.</li>
-<li>
-<strong>Swine:</strong> Averages <code>149</code> days (115 d
-gestation + 21–28 d lactation + return to estrus), yielding
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>365</mn><mi>/</mi><mn>149</mn><mo>≈</mo><mn>2.45</mn></mrow><annotation encoding="application/x-tex">365 / 149 \approx 2.45</annotation></semantics></math>
-farrowings per sow per year.</li>
-<li>
-<strong>Cattle:</strong> Typically <code>365</code> days (1 calving
-opportunity per year; actual annual births are scaled directly by
-<code>pregnancy_rate</code> rather than
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>365</mn><mi>/</mi><mtext mathvariant="normal">productive_period_days</mtext></mrow><annotation encoding="application/x-tex">365 / \text{productive\_period\_days}</annotation></semantics></math>).</li>
-</ul>
-</li>
-<li><p><strong>For Laying Hens &amp; Poultry Breeders: Flock Laying
-Cycle</strong><br>
-Birds follow an all-in / all-out batch dynamic.
-<code>productive_period_days</code> represents the <strong>commercial
-laying cycle duration</strong> in the barn until depopulation (e.g.,
-<code>511</code> days for commercial layers, <code>301</code> days for
-meat breeders). In the absence of an explicit replacement rate, flock
-turnover is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>365</mn><mi>/</mi><mtext mathvariant="normal">productive_period_days</mtext></mrow><annotation encoding="application/x-tex">365 / \text{productive\_period\_days}</annotation></semantics></math>.</p></li>
-<li>
-<p><strong>For All Other Cohorts (Growing, Fattening, and
-Replacement Stock): Life Cycle / Days on Feed</strong><br>
-For meat animals and rearing stock across <strong>all species</strong>
-(cattle, sheep, goats, swine, and poultry),
-<code>productive_period_days</code> represents their <strong>entire
-life-stage duration</strong> (days on feed from birth/weaning to
-slaughter or entry into the next phase; e.g., <code>42</code> days for
-broilers, <code>110</code> days for fattening pigs, <code>70</code> days
-for feedlot lambs, <code>75</code> days for replacement gilts,
-<code>365</code> days for 24-month dairy heifers, or <code>639</code>
-days for 33-month extensive beef heifers).</p>
-<ul>
-<li>Every growing, fattening, and replacement cohort uses the exact same
-<strong>IPCC Average Annual Population (AAP, Vol. 4, Ch. 10, Eq.
-10.1)</strong> principle:<br><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Standing Places (AAP)</mtext><mo>=</mo><mtext mathvariant="normal">Annual Cohort Throughput</mtext><mo>×</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mtext mathvariant="normal">productive_period_days</mtext><mn>365</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\text{Standing Places (AAP)} = \text{Annual Cohort Throughput} \times \left(\frac{\text{productive\_period\_days}}{365}\right)</annotation></semantics></math><br><em>(While annual births minus annual replacement flows determine the
-surplus entering slaughter, ensuring replacement duration never distorts
-the slaughter headcount.)</em>
-</li>
-<li>It also determines the Average Daily Gain (ADG) used for energy and
-nitrogen retention calculations:<br><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">ADG</mtext><mo>=</mo><mfrac><mrow><mi>B</mi><msub><mi>W</mi><mrow><mi>f</mi><mi>i</mi><mi>n</mi><mi>a</mi><mi>l</mi></mrow></msub><mo>−</mo><mi>B</mi><msub><mi>W</mi><mrow><mi>i</mi><mi>n</mi><mi>i</mi><mi>t</mi><mi>i</mi><mi>a</mi><mi>l</mi></mrow></msub></mrow><mtext mathvariant="normal">productive_period_days</mtext></mfrac></mrow><annotation encoding="application/x-tex">\text{ADG} = \frac{BW_{final} - BW_{initial}}{\text{productive\_period\_days}}</annotation></semantics></math>
-</li>
-</ul>
-</li>
-</ol>
-<hr>
-</div>
-</div>
-<div class="section level2">
-<h2 id="summary-of-associated-parameter-columns">4. Summary of Associated Parameter Columns<a class="anchor" aria-label="anchor" href="#summary-of-associated-parameter-columns"></a>
-</h2>
+<div class="section level3">
+<h3 id="species-specific-rules">Species-Specific Rules<a class="anchor" aria-label="anchor" href="#species-specific-rules"></a>
+</h3>
 <table class="table">
 <colgroup>
 <col width="20%">
@@ -424,14 +142,10 @@ nitrogen retention calculations:<br><math display="block" xmlns="http://www.w3.o
 </colgroup>
 <thead><tr class="header">
 <th align="left">Species</th>
-<th align="left">Base Adult Tag in
-<code>livestock_census.csv</code>
-</th>
-<th align="left">Productivity Column &amp; Source File</th>
-<th align="left">Replacement Column &amp; Source File</th>
-<th align="left">Cycle Duration Column
-(<code>productive_period_days</code> in
-<code>livestock_weights.csv</code>)</th>
+<th align="left">Breeding Base (<code>livestock_census.csv</code>)</th>
+<th align="left">Reproduction Driver</th>
+<th align="left">Replacement Logic</th>
+<th align="left">Slaughter / Growing Flow</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -441,96 +155,399 @@ nitrogen retention calculations:<br><math display="block" xmlns="http://www.w3.o
 <code>mature_beef_cattle</code>, <code>mature_beef_bull</code>
 </td>
 <td align="left">
-<code>pregnancy_rate</code>
-(<code>ruminant_definitions.csv</code>)</td>
-<td align="left">
-<code>replacement_rate</code>
-(<code>ruminant_definitions.csv</code> — females in dairy; both sexes in
-beef)</td>
-<td align="left">
-<code>365</code> d for cows; feeding duration for
-feedlot calves</td>
+<code>pregnancy_rate</code> (50:50 sex split)</td>
+<td align="left">Two tiers: replacement calves + yearlings (both
+AAP-scaled; female only in dairy, both sexes in beef)</td>
+<td align="left">Dairy surplus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math><code>feedlot_calves_*</code> (<code>slaughter</code>). Beef surplus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math><code>beef_calves_*</code> (<code>growing</code>)
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math><code>beef_fattening_*</code> (<code>slaughter</code>), each requiring
+explicit <code>productive_period_days</code>.</td>
 </tr>
 <tr class="even">
-<td align="left"><strong>Sheep</strong></td>
+<td align="left"><strong>Sheep &amp; Goats</strong></td>
 <td align="left">
-<code>mature_sheep_female_*</code>,
-<code>mature_sheep_male_*</code>
+<code>mature_sheep_*</code>,
+<code>mature_goat_*</code>
 </td>
 <td align="left">
 <code>pr_sheep_goat</code>
-(<code>ruminant_definitions.csv</code>)</td>
-<td align="left">
-<code>replacement_rate</code>
-(<code>ruminant_definitions.csv</code> — both sexes)</td>
-<td align="left">Lambing interval (e.g. 200–365 d) for ewes; feeding
-duration for lambs</td>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>365</mn><mi>/</mi><mtext mathvariant="normal">productive_period_days</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(365 / \text{productive\_period\_days})</annotation></semantics></math>
+</td>
+<td align="left">Single replacement cohort per sex, AAP-scaled</td>
+<td align="left">Surplus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+slaughter lambs / kids (<code>slaughter</code>), AAP-scaled.</td>
 </tr>
 <tr class="odd">
-<td align="left"><strong>Goats</strong></td>
-<td align="left">
-<code>mature_goat_female_*</code>,
-<code>mature_goat_male_*</code>
-</td>
-<td align="left">
-<code>pr_sheep_goat</code>
-(<code>ruminant_definitions.csv</code>)</td>
-<td align="left">
-<code>replacement_rate</code>
-(<code>ruminant_definitions.csv</code> — both sexes)</td>
-<td align="left">Kidding interval (e.g. 200–365 d) for does; feeding
-duration for kids</td>
-</tr>
-<tr class="even">
 <td align="left"><strong>Swine</strong></td>
 <td align="left">
 <code>breeder_sows</code>, <code>boars</code>
 </td>
 <td align="left">
 <code>piglets_suckling</code>
-(<code>monogastric_definitions.csv</code>)</td>
-<td align="left">
-<code>replacement_rate</code>
-(<code>monogastric_definitions.csv</code> — sows only)</td>
-<td align="left">Farrowing interval (e.g. 149 d) for sows; feeding
-duration (110 d) for pigs</td>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>365</mn><mi>/</mi><mtext mathvariant="normal">productive_period_days</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(365 / \text{productive\_period\_days})</annotation></semantics></math><em>(falls back to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.85</mn><mo>×</mo><mtext mathvariant="normal">piglets_born</mtext></mrow><annotation encoding="application/x-tex">0.85 \times \text{piglets\_born}</annotation></semantics></math>,
+default <code>12.0</code>)</em>
+</td>
+<td align="left">Female gilts (<code>replacement_sows</code>),
+AAP-scaled (boars sourced externally)</td>
+<td align="left">Surplus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math><code>fattening_pigs</code> (<code>slaughter</code>), AAP-scaled.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><strong>Poultry</strong></td>
 <td align="left">
 <code>laying_hens</code>,
 <code>free_range_laying_hens</code>, <code>breeder_meat_hens</code>
 </td>
 <td align="left">
-<code>fertility_rate</code>, <code>eggs_per_year</code>
-(<code>monogastric_definitions.csv</code>)</td>
-<td align="left">
-<code>replacement_rate</code>
-(<code>monogastric_definitions.csv</code>)</td>
-<td align="left">Laying flock cycle (e.g. 441–511 d) for hens; life
-cycle (e.g. 42 d) for broilers</td>
+<code>eggs_per_year</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math><code>fertility_rate</code>
+</td>
+<td align="left">All-in/all-out batch turnover
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>365</mn><mi>/</mi><mtext mathvariant="normal">productive_period_days</mtext></mrow><annotation encoding="application/x-tex">365 / \text{productive\_period\_days}</annotation></semantics></math>)
+or explicit <code>replacement_rate</code>
+</td>
+<td align="left">Meat breeder chicks
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math><code>broilers</code> (<code>slaughter</code>), AAP-scaled. If
+<code>broilers</code> has a positive count in
+<code>livestock_census.csv</code>, that manual count is preserved
+without overwriting.</td>
 </tr>
 </tbody>
 </table>
-<hr>
+<p>When <code>replacement_rate</code> is omitted in
+<code>automatic_cycle = TRUE</code>, <code>herdr</code> applies species
+defaults (<code>0.27</code> dairy cows, <code>0.15</code> beef cows,
+<code>0.125</code> beef bulls, <code>0.30</code> ewes/does,
+<code>0.23</code>–<code>0.25</code> rams/bucks, <code>0.25</code> sows,
+<code>0.30</code> boars); explicit CSV values (including <code>0</code>)
+always take precedence.</p>
+</div>
+<div class="section level3">
+<h3 id="role-of-productive_period_days">Role of <code>productive_period_days</code><a class="anchor" aria-label="anchor" href="#role-of-productive_period_days"></a>
+</h3>
+<p>In <code>livestock_weights.csv</code>,
+<code>productive_period_days</code> serves three distinct roles
+depending on the cohort:</p>
+<ol style="list-style-type: decimal">
+<li>
+<strong>Breeding females (ewes, does, sows):</strong>
+inter-parturition interval in days (e.g., <code>149</code> days for sows
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>2.45</mn></mrow><annotation encoding="application/x-tex">\approx 2.45</annotation></semantics></math>
+farrowings/yr; <code>200</code>–<code>365</code> days for ewes/does).
+For mature cows, births are governed directly by
+<code>pregnancy_rate</code>.</li>
+<li>
+<strong>Laying hens and poultry breeders:</strong> commercial laying
+cycle duration until flock depopulation (e.g., <code>511</code> days for
+layers, <code>301</code> days for meat breeders).</li>
+<li>
+<strong>Growing, fattening, and replacement cohorts (all
+species):</strong> phase duration (days on feed). Used for both AAP
+scaling and Average Daily Gain
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">ADG</mtext><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mtext mathvariant="normal">BW</mtext><mtext mathvariant="normal">final</mtext></msub><mo>−</mo><msub><mtext mathvariant="normal">BW</mtext><mtext mathvariant="normal">initial</mtext></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mtext mathvariant="normal">productive_period_days</mtext></mrow><annotation encoding="application/x-tex">\text{ADG} = (\text{BW}_{\text{final}} - \text{BW}_{\text{initial}}) / \text{productive\_period\_days}</annotation></semantics></math>).</li>
+</ol>
+</div>
 </div>
 <div class="section level2">
-<h2 id="next-steps">5. Next Steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>
+<h2 id="part-2-manure-management-pathways">Part 2: Manure Management Pathways<a class="anchor" aria-label="anchor" href="#part-2-manure-management-pathways"></a>
 </h2>
+<p>Manure
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mtext mathvariant="normal">CH</mtext><mn>4</mn></msub><annotation encoding="application/x-tex">\text{CH}_4</annotation></semantics></math>
+and direct/indirect
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext mathvariant="normal">N</mtext><mn>2</mn></msub><mtext mathvariant="normal">O</mtext></mrow><annotation encoding="application/x-tex">\text{N}_2\text{O}</annotation></semantics></math>
+emissions depend on exact matches between
+<code>manure_management.csv</code> and the IPCC master matrix
+<code>ipcc_mm.csv</code>.</p>
+<p>Two rules always apply:</p>
+<ol style="list-style-type: decimal">
+<li>
+<strong>Allocation sum:</strong> within every cohort
+(<code>farm_id</code>, <code>animal_tag</code>, <code>region</code>,
+<code>subregion</code>), <code>allocation</code> must sum to
+<code>1.0</code> (e.g., <code>0.583</code> liquid slurry +
+<code>0.417</code> pasture for 7 months indoors / 5 months
+grazing).</li>
+<li>
+<strong>Strict lowercase:</strong> all system, variant, climate, and
+moisture descriptors must be lowercase (e.g.,
+<code>zone_dry</code>).</li>
+</ol>
+<div class="section level3">
+<h3 id="storage-duration-systems-mcf-depends-on-storage-months-and-climate">Storage-Duration Systems (<code>MCF</code> depends on storage months
+and climate)<a class="anchor" aria-label="anchor" href="#storage-duration-systems-mcf-depends-on-storage-months-and-climate"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="12%">
+<col width="12%">
+<col width="15%">
+<col width="15%">
+<col width="15%">
+<col width="12%">
+<col width="15%">
+</colgroup>
+<thead><tr class="header">
+<th align="left"><code>system_base</code></th>
+<th align="left">Valid <code>system_variant</code>
+</th>
+<th align="center"><code>management_months</code></th>
+<th align="center"><code>system_climate</code></th>
+<th align="center"><code>system_subclimate</code></th>
+<th align="left"><code>climate_zone</code></th>
+<th align="center"><code>climate_moisture</code></th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>liquid_slurry</code></td>
+<td align="left">
+<code>with_natural_crust_cover</code>,
+<code>without_natural_crust_cover</code>, <code>with_cover</code>
+</td>
+<td align="center">
+<code>1</code>, <code>3</code>, <code>4</code>,
+<code>6</code>, <code>12</code>
+</td>
+<td align="center">
+<code>cool</code> / <code>warm</code>
+</td>
+<td align="center">
+<code>boreal</code>, <code>temperate</code>,
+<code>tropical</code>
+</td>
+<td align="left">
+<code>zone_dry</code>, <code>zone_moist</code> (+
+<code>zone_wet</code>, <code>zone_montane</code> in tropical)</td>
+<td align="center">
+<code>dry</code>, <code>wet</code>
+</td>
+</tr>
+<tr class="even">
+<td align="left"><code>pit_storage</code></td>
+<td align="left"><code>below_animal_confinements</code></td>
+<td align="center">
+<code>1</code>, <code>3</code>, <code>4</code>,
+<code>6</code>, <code>12</code>
+</td>
+<td align="center">
+<code>cool</code> / <code>warm</code>
+</td>
+<td align="center">
+<code>boreal</code>, <code>temperate</code>,
+<code>tropical</code>
+</td>
+<td align="left">
+<code>zone_dry</code>, <code>zone_moist</code> (+
+<code>zone_wet</code>, <code>zone_montane</code> in tropical)</td>
+<td align="center">
+<code>dry</code>, <code>wet</code>
+</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>anaerobic_lagoon</code></td>
+<td align="left"><code>uncovered</code></td>
+<td align="center"><em>(blank)</em></td>
+<td align="center">
+<code>cool</code> / <code>warm</code>
+</td>
+<td align="center">
+<code>boreal</code>, <code>temperate</code>,
+<code>tropical</code>
+</td>
+<td align="left">
+<code>zone_dry</code>, <code>zone_moist</code> (+
+<code>zone_wet</code>, <code>zone_montane</code> in tropical)</td>
+<td align="center">
+<code>dry</code>, <code>wet</code>
+</td>
+</tr>
+<tr class="even">
+<td align="left"><code>deep_bedding</code></td>
+<td align="left">
+<code>active_mixing</code>, <code>no_mixing</code>
+</td>
+<td align="center"><code>&gt;1</code></td>
+<td align="center">
+<code>cool</code> / <code>warm</code>
+</td>
+<td align="center">
+<code>boreal</code>, <code>temperate</code>,
+<code>tropical</code>
+</td>
+<td align="left">
+<code>zone_dry</code>, <code>zone_moist</code> (+
+<code>zone_wet</code>, <code>zone_montane</code> in tropical)</td>
+<td align="center">
+<code>dry</code>, <code>wet</code>
+</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>deep_bedding</code></td>
+<td align="left">
+<code>active_mixing</code>, <code>no_mixing</code>
+</td>
+<td align="center"><code>&lt;1</code></td>
+<td align="center">
+<code>cool</code>, <code>temperate</code>,
+<code>warm</code>
+</td>
+<td align="center"><em>(blank)</em></td>
+<td align="left"><em>(blank)</em></td>
+<td align="center"><code>default</code></td>
+</tr>
+</tbody>
+</table>
+<p><em>(Note: <code>boreal</code> applies only under <code>cool</code>;
+<code>tropical</code> applies only under <code>warm</code>.)</em></p>
+</div>
+<div class="section level3">
+<h3 id="standard-systems-climate-only">Standard Systems (Climate-Only)<a class="anchor" aria-label="anchor" href="#standard-systems-climate-only"></a>
+</h3>
+<p>Leave <code>management_months</code>, <code>system_subclimate</code>,
+and <code>climate_zone</code> blank:</p>
+<table class="table">
+<colgroup>
+<col width="23%">
+<col width="23%">
+<col width="23%">
+<col width="29%">
+</colgroup>
+<thead><tr class="header">
+<th align="left"><code>system_base</code></th>
+<th align="left">Valid <code>system_variant</code>
+</th>
+<th align="left"><code>system_climate</code></th>
+<th align="center"><code>climate_moisture</code></th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>solid_storage</code></td>
+<td align="left">
+<code>additives</code>,
+<code>bulking_agent_addition</code>, <code>covered_compacted</code>, or
+<em>(blank)</em>
+</td>
+<td align="left">
+<code>cool</code>, <code>temperate</code>,
+<code>warm</code>
+</td>
+<td align="center">
+<code>default</code>, <code>dry</code>,
+<code>wet</code>
+</td>
+</tr>
+<tr class="even">
+<td align="left"><code>composting</code></td>
+<td align="left">
+<code>intensive_windrow</code>,
+<code>passive_windrow</code>, <code>static_pile</code>,
+<code>vessel</code>
+</td>
+<td align="left">
+<code>cool</code>, <code>temperate</code>,
+<code>warm</code>
+</td>
+<td align="center">
+<code>default</code>, <code>dry</code>,
+<code>wet</code>
+</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>anaerobic_digester</code></td>
+<td align="left">
+<code>low_leakage_open_storage</code>,
+<code>low_leak_high_gastight</code>, <code>low_leak_low_gastight</code>,
+<code>high_leakage_open_storage</code>,
+<code>high_leakage_high_gastight</code>,
+<code>high_leakage_low_gastight</code>
+</td>
+<td align="left">
+<code>cool</code>, <code>temperate</code>,
+<code>warm</code>
+</td>
+<td align="center">
+<code>default</code>, <code>dry</code>,
+<code>wet</code>
+</td>
+</tr>
+<tr class="even">
+<td align="left"><code>aerobic_treatment</code></td>
+<td align="left">
+<code>forced_aeration</code>,
+<code>natural_aeration</code>
+</td>
+<td align="left">
+<code>cool</code>, <code>temperate</code>,
+<code>warm</code>
+</td>
+<td align="center">
+<code>default</code>, <code>dry</code>,
+<code>wet</code>
+</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>poultry_manure</code></td>
+<td align="left">
+<code>with_litter</code>,
+<code>without_litter</code>
+</td>
+<td align="left">
+<code>cool</code>, <code>temperate</code>,
+<code>warm</code>
+</td>
+<td align="center">
+<code>default</code>, <code>dry</code>,
+<code>wet</code>
+</td>
+</tr>
+<tr class="even">
+<td align="left">
+<code>pasture_range_paddock</code>,
+<code>daily_spread</code>, <code>dry_lot</code>,
+<code>burned_for_fuel</code>
+</td>
+<td align="left"><em>(blank)</em></td>
+<td align="left">
+<code>cool</code>, <code>temperate</code>,
+<code>warm</code>
+</td>
+<td align="center">
+<code>default</code>, <code>dry</code>,
+<code>wet</code>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="climate-moisture-conventions">Climate &amp; Moisture Conventions<a class="anchor" aria-label="anchor" href="#climate-moisture-conventions"></a>
+</h3>
 <ul>
 <li>
-<a href="Technical_reference.html">Technical File Reference</a> —
-detailed column-by-column descriptions of all CSV templates.</li>
+<strong><code>system_climate</code> (Mean Annual
+Temperature):</strong> <code>cool</code> (&lt; 15 C),
+<code>temperate</code> (15–25 C), <code>warm</code> (&gt; 25 C).</li>
 <li>
-<a href="Workflow.html">R Workflow</a> — full execution walkthrough
-in R.</li>
-<li>
-<a href="app.html">App Workflow</a> — interactive guide for the
-Shiny application.</li>
-<li>
-<a href="Theoretical_basis.html">Theoretical Basis: IPCC Tier 2</a>
-— mathematical formulas for enteric methane, manure, and nitrogen.</li>
+<strong><code>climate_moisture</code>:</strong> match
+<code>zone_wet</code> / <code>zone_moist</code> /
+<code>zone_montane</code> to <code>wet</code> and <code>zone_dry</code>
+to <code>dry</code>. For standard systems, IPCC 2019 distinguishes
+<code>EF4</code> volatilization factors between <code>wet</code>
+(<code>0.014</code>), <code>dry</code> (<code>0.005</code>), and
+<code>default</code> (<code>0.010</code>).</li>
 </ul>
+<p>For the full mathematical equations
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>S</mi></mrow><annotation encoding="application/x-tex">VS</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mn>0</mn></msub><annotation encoding="application/x-tex">B_0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>C</mi><mi>F</mi></mrow><annotation encoding="application/x-tex">MCF</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>F</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">EF_3</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>F</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">EF_4</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>F</mi><mn>5</mn></msub></mrow><annotation encoding="application/x-tex">EF_5</annotation></semantics></math>),
+see <a href="Theoretical_basis.html">Methodology &amp;
+Equations</a>.</p>
+</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

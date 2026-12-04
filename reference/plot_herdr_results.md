@@ -46,9 +46,9 @@ plot_herdr_results(
   Character string specifying the functional unit for impact assessment
   plots: \`"total"\` (Gg CO2e, ha, Mm3 depriv.), \`"protein"\` (per kg
   edible protein), \`"product"\` (per kg commercial product), \`"fcr"\`
-  (Protein Feed Conversion Ratios — total CP, human-edible CP, and
-  DIAAS-adjusted \`EPCR_DIAAS\`), \`"milk"\`, \`"meat"\`, \`"wool"\`,
-  \`"egg"\`, or \`"head"\` (per animal head). Default is \`"total"\`.
+  (Protein Feed Conversion Ratios, \`EPCR_DIAAS\`, \`PQR\`, and Land Use
+  Ratio \`LUR\`), \`"milk"\`, \`"meat"\`, \`"wool"\`, \`"egg"\`, or
+  \`"head"\` (per animal head). Default is \`"total"\`.
 
 - impact_category:
 
@@ -56,8 +56,8 @@ plot_herdr_results(
   visualize: \`"ghg"\` (carbon footprint), \`"land"\` (land use
   footprint), \`"water"\` (feed water deprivation footprint),
   \`"overview"\` (multi-criteria comparison of all footprints), or
-  \`"fcr"\` (protein feed efficiency). Default is \`NULL\`
-  (auto-selected).
+  \`"fcr"\` (protein feed efficiency and Land Use Ratio). Default is
+  \`NULL\` (auto-selected).
 
 ## Value
 

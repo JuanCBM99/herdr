@@ -37,38 +37,21 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="active nav-item"><a class="nav-link" href="index.html"><span class="fa fa-home"></span></a></li>
+<li class="active nav-item"><a class="nav-link" href="index.html" aria-label="Home"><span class="fa fa-home"></span></a></li>
 <li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-getting-started" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fas fa-book-open"></span> Getting Started</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-getting-started">
-<li><a class="dropdown-item" href="articles/Introduction.html">Overview &amp; Features</a></li>
-    <li><a class="dropdown-item" href="articles/Workflow.html">R Scripting Workflow</a></li>
-    <li><a class="dropdown-item" href="articles/app.html">Interactive Shiny App</a></li>
-  </ul>
-</li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-to-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fas fa-map-signs"></span> How-To Guides</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-how-to-guides">
-<li><a class="dropdown-item" href="articles/Herd_Demography.html">Herd Demography &amp; Life Cycles</a></li>
-    <li><a class="dropdown-item" href="articles/Manure.html">Manure Management Pathways</a></li>
-    <li><a class="dropdown-item" href="articles/land_use.html">Feed Land Competition &amp; Trade</a></li>
-    <li><a class="dropdown-item" href="articles/Water_and_Feed_Footprint.html">Feed Water &amp; Carbon Footprint (AWARE)</a></li>
-    <li><a class="dropdown-item" href="articles/Adding_Ingredient.html">Adding a Custom Feed Ingredient</a></li>
-  </ul>
-</li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-case-studies" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fas fa-tools"></span> Case Studies</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-case-studies">
-<li><a class="dropdown-item" href="articles/Easy_Example.html">1. Dairy Cattle (Basic)</a></li>
-    <li><a class="dropdown-item" href="articles/Moderate_Example.html">2. Regional Variations (Moderate)</a></li>
-    <li><a class="dropdown-item" href="articles/Difficult_Example.html">3. Intensive Multi-Cohort AAP (Advanced)</a></li>
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fas fa-book-open"></span> Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="articles/app.html">Web Application</a></li>
+    <li><a class="dropdown-item" href="articles/Workflow.html">R Workflow &amp; Worked Example</a></li>
+    <li><a class="dropdown-item" href="articles/Herd_Demography.html">Herd Demography &amp; Manure Pathways</a></li>
+    <li><a class="dropdown-item" href="articles/Feed_and_Land_Use.html">Feed Footprint, Land Use &amp; Custom Ingredients</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-reference" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fas fa-database"></span> Reference</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-reference">
-<li><a class="dropdown-item" href="articles/Technical_reference.html">Technical Data Dictionary</a></li>
-    <li><a class="dropdown-item" href="articles/Theoretical_basis.html">Theoretical Basis (IPCC Tier 2 &amp; GLEAM)</a></li>
+<li><a class="dropdown-item" href="articles/Technical_reference.html">Data Dictionary</a></li>
+    <li><a class="dropdown-item" href="articles/Theoretical_basis.html">Methodology (Theoretical Basis)</a></li>
     <li><a class="dropdown-item" href="reference/index.html">Function Reference (R API)</a></li>
   </ul>
 </li>
@@ -87,101 +70,74 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header">
-<img src="logo.png" class="logo" alt=""><h1 id="welcome-to-herdr-ghg--lu-calculator">Welcome to herdr: GHG &amp; LU Calculator<a class="anchor" aria-label="anchor" href="#welcome-to-herdr-ghg--lu-calculator"></a>
+<img src="logo.png" class="logo" alt=""><h1 id="herdr">herdr<a class="anchor" aria-label="anchor" href="#herdr"></a>
 </h1>
 </div>
-<p><strong>herdr</strong> is an R package designed to calculate <strong>Greenhouse Gas (GHG) emissions</strong> and <strong>Land Use (LU)</strong> associated with different livestock systems based on <strong>IPCC Tier 2</strong> methodologies.</p>
-<hr>
+<p><code>herdr</code> estimates greenhouse gas emissions, feed-related land and water footprints, livestock production, and protein efficiency (including DIAAS and Land Use Ratio) for cattle, sheep, goats, swine, and poultry using IPCC Tier 2 and FEDNA methodologies.</p>
 <div class="section level2">
-<h2 id="globe_with_meridians-try-it-online--no-installation-required">🌐 Try it online — no installation required<a class="anchor" aria-label="anchor" href="#globe_with_meridians-try-it-online--no-installation-required"></a>
+<h2 id="web-app">Web App<a class="anchor" aria-label="anchor" href="#web-app"></a>
 </h2>
-<p>Don’t want to install R right now? The full model is available as an interactive web app:</p>
-<div style="text-align: center; margin: 25px 0;">
-<p><a href="https://juancbm99.shinyapps.io/herdr/" target="_blank" style="display: inline-block; padding: 14px 28px; background-color: #2c7fb8; color: #ffffff; font-weight: bold; font-size: 1.1em; border-radius: 8px; text-decoration: none; box-shadow: 0px 6px 15px rgba(0,0,0,0.15);" class="external-link"> ▶ Launch herdr App </a></p>
+<p>Use <code>herdr</code> directly in your browser without installing R or downloading datasets. The web application runs the same calculation engine as the R package.</p>
+<div style="text-align: center; margin: 20px 0;">
+<p><a href="https://juancbm99.shinyapps.io/herdr/" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 12px 24px; background-color: #2c7fb8; color: #ffffff; font-weight: 600; font-size: 1.05em; border-radius: 6px; text-decoration: none;" class="external-link"> Launch herdr Web App </a></p>
 </div>
-<p>The app uses the same calculation engine as the R package, so results are identical whichever way you run it. It’s the fastest way to explore herdr, edit input tables, and visualize results without writing any code.</p>
-<hr>
+<div style="text-align: center; margin: 24px 0;">
+<p><iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/wmGIQ3g-ZFk" title="herdr video tutorial" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="max-width: 100%; border-radius: 8px;"> </iframe></p>
+</div>
 </div>
 <div class="section level2">
-<h2 id="rocket-quick-start-run-in-1-min">🚀 Quick Start (run in &lt;1 min)<a class="anchor" aria-label="anchor" href="#rocket-quick-start-run-in-1-min"></a>
+<h2 id="r-package">R Package<a class="anchor" aria-label="anchor" href="#r-package"></a>
 </h2>
+<p>For scripted workflows, batch scenarios, or custom analyses in R (&gt;= 4.1.0):</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Install</span></span>
-<span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"remotes"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
+<code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"JuanCBM99/herdr"</span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://juancbm99.github.io/herdr">herdr</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Initialize project</span></span>
+<span><span class="co"># Initialize a working directory with template CSV files and examples</span></span>
 <span><span class="fu"><a href="reference/herdr_init.html">herdr_init</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Load example data</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.copy</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="st">"Examples/Level1_Spain_Dairy_Cattle_2015"</span>, full.names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="st">"user_data"</span>, overwrite <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co"># Run a full cradle-to-farm-gate assessment</span></span>
+<span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/generate_impact_assessment.html">generate_impact_assessment</a></span><span class="op">(</span></span>
+<span>  farm_country <span class="op">=</span> <span class="st">"Spain"</span>,</span>
+<span>  year <span class="op">=</span> <span class="fl">2024</span>,</span>
+<span>  gwp_report <span class="op">=</span> <span class="st">"AR5"</span></span>
+<span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Run model</span></span>
-<span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/generate_impact_assessment.html">generate_impact_assessment</a></span><span class="op">(</span>automatic_cycle <span class="op">=</span> <span class="cn">FALSE</span>, farm_country <span class="op">=</span> <span class="st">"Spain"</span>, year <span class="op">=</span> <span class="fl">2015</span><span class="op">)</span></span></code></pre></div>
-<p>This runs a complete example of a cattle production system and returns greenhouse gas emissions and land use results.</p>
-<hr>
+<span><span class="va">results</span><span class="op">$</span><span class="va">totals</span></span>
+<span><span class="va">results</span><span class="op">$</span><span class="va">intensities</span></span>
+<span></span>
+<span><span class="co"># Plot results or launch the Shiny app locally</span></span>
+<span><span class="fu"><a href="reference/plot_herdr_results.html">plot_herdr_results</a></span><span class="op">(</span><span class="va">results</span>, impact_category <span class="op">=</span> <span class="st">"ghg"</span>, functional_unit <span class="op">=</span> <span class="st">"protein"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/run_herdr_app.html">run_herdr_app</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="movie_camera-video-tutorial">🎥 Video Tutorial<a class="anchor" aria-label="anchor" href="#movie_camera-video-tutorial"></a>
+<h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a>
 </h2>
-<div style="text-align: center; margin: 30px 0;">
-<p><iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/wmGIQ3g-ZFk" title="herdr tutorial" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="border-radius: 12px; box-shadow: 0px 10px 25px rgba(0,0,0,0.15);"> </iframe></p>
-</div>
-<hr>
-</div>
-<div class="section level2">
-<h2 id="books-guides-and-examples">📚 Guides and Examples<a class="anchor" aria-label="anchor" href="#books-guides-and-examples"></a>
-</h2>
-<p>Below are the main guides and examples for using the package:</p>
 <div class="section level3">
-<h3 id="id_1-introduction--shiny-app">1. Introduction &amp; Shiny App<a class="anchor" aria-label="anchor" href="#id_1-introduction--shiny-app"></a>
+<h3 id="guides">Guides<a class="anchor" aria-label="anchor" href="#guides"></a>
 </h3>
-<p>Learn what herdr does, which animals are supported, how to install the package, or launch the local web interface.</p>
 <ul>
-<li><a href="articles/Introduction.html">Go to Introduction →</a></li>
-<li><a href="articles/app.html">Go to Interactive Shiny App Guide →</a></li>
+<li>
+<a href="articles/app.html">Web Application</a> — Scenario setup, validation, plotting, and ZIP export in the browser.</li>
+<li>
+<a href="articles/Workflow.html">R Workflow &amp; Worked Example</a> — Project structure, modular execution with real outputs, full assessment, and plotting.</li>
+<li>
+<a href="articles/Herd_Demography.html">Herd Demography &amp; Manure Pathways</a> — Manual vs. automatic herd cycles (AAP) and valid IPCC manure system combinations.</li>
+<li>
+<a href="articles/Feed_and_Land_Use.html">Feed Footprint, Land Use &amp; Custom Ingredients</a> — FAOSTAT yields, bilateral trade tracing, ECOALIM/AWARE feed LCA, Land Use Ratio (<code>LUR</code>), and adding ingredients.</li>
 </ul>
 </div>
 <div class="section level3">
-<h3 id="id_2-technical--theoretical-reference">2. Technical &amp; Theoretical Reference<a class="anchor" aria-label="anchor" href="#id_2-technical--theoretical-reference"></a>
+<h3 id="reference">Reference<a class="anchor" aria-label="anchor" href="#reference"></a>
 </h3>
-<p>Explore the included files, schemas, and full IPCC Tier 2 / GLEAM mathematical formulations.</p>
 <ul>
-<li><a href="articles/Technical_reference.html">Go to Technical Reference: Files &amp; Parameters →</a></li>
-<li><a href="articles/Theoretical_basis.html">Go to Theoretical Basis (IPCC Tier 2 &amp; GLEAM) →</a></li>
-</ul>
-</div>
-<div class="section level3">
-<h3 id="id_3-methodology-guides">3. Methodology Guides<a class="anchor" aria-label="anchor" href="#id_3-methodology-guides"></a>
-</h3>
-<p>Explore herd demography, manure management systems, land competition, and feed carbon/water footprints.</p>
-<ul>
-<li><a href="articles/Herd_Demography.html">Go to Herd Demography &amp; Life Cycles →</a></li>
-<li><a href="articles/Manure.html">Go to Manure System Guide →</a></li>
-<li><a href="articles/land_use.html">Go to Land use →</a></li>
-<li><a href="articles/Water_and_Feed_Footprint.html">Go to Feed Water &amp; Carbon Footprint (AWARE) →</a></li>
-<li><a href="articles/Adding_Ingredient.html">Go to Adding a Custom Feed Ingredient →</a></li>
-</ul>
-</div>
-<div class="section level3">
-<h3 id="id_4-workflow">4. Workflow<a class="anchor" aria-label="anchor" href="#id_4-workflow"></a>
-</h3>
-<p>Step-by-step guide on how to perform a general use of the package.</p>
-<ul>
-<li><a href="articles/Workflow.html">Go to Workflow Guide: Step-by-Step →</a></li>
-</ul>
-</div>
-<div class="section level3">
-<h3 id="id_5-examples">5. Examples<a class="anchor" aria-label="anchor" href="#id_5-examples"></a>
-</h3>
-<p>Simple guide that explains how to do a concrete example (3 included)</p>
-<ul>
-<li><a href="articles/Easy_Example.html">Go to Easy Example →</a></li>
-<li><a href="articles/Moderate_Example.html">Go to Moderate Example →</a></li>
-<li><a href="articles/Difficult_Example.html">Go to Hard Example →</a></li>
+<li>
+<a href="articles/Technical_reference.html">Data Dictionary</a> — Complete input/output schemas and data provenance table.</li>
+<li>
+<a href="articles/Theoretical_basis.html">Methodology (Theoretical Basis)</a> — Full IPCC Tier 2, FEDNA, FAO/GLEAM, IDF 2022, DIAAS, and LUR equations and references.</li>
+<li>
+<a href="reference/index.html">Function Reference (R API)</a> — Manual pages for all exported R functions.</li>
 </ul>
 </div>
 </div>

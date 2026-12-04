@@ -12,8 +12,12 @@
     (`farm_id`) and biological management (`animal_tag`).
 - **Upstream Feed Environmental Footprints & Water Deprivation
   (`calculate_feed_emissions`)**:
-  - Integrated the bundled **INRAE / ADEME ECOALIM v9** and **AGRIBALYSE
-    v3.1** life cycle inventory database (`ecoalim.parquet`) to quantify
+  - Integrated the bundled **INRAE / ADEME / GIS REVALIM ECOALIM v9**
+    and **AGRIBALYSE v3.2** (*Agriculture + Processing* stages) life
+    cycle inventory database (`ecoalim.parquet`), extended with
+    whole-crop cereal/oilseed silages (Fan et al., 2017) and bottom-up
+    Spanish ryegrass/grassland forage LCIs (MAPA 2010 + IPCC 2019 Ch.
+    11 + EU Reg. 2022/996 Annex IX + Salcedo 2020), to quantify
     cradle-to-farm-gate Scope 3 feed production burdens.
   - Implemented the international **AWARE** (*Available WAter
     REmaining*, Boulay et al., 2018) characterization model adopted
@@ -29,9 +33,8 @@
   - Partitioned feed carbon footprints into fossil inputs
     ($`\text{CO}_2\text{e}_{\text{fossil}}`$) and land-use change /
     deforestation ($`\text{CO}_2\text{e}_{\text{luc}}`$).
-  - Added dedicated comprehensive methodology vignette:
-    `Feed Environmental Footprint & Water Deprivation (AWARE / EF 3.1)`
-    (`vignettes/Water_and_Feed_Footprint.Rmd`).
+  - Consolidated feed LCA, agroecological land use, LUR, and custom
+    ingredient instructions into `vignettes/Feed_and_Land_Use.Rmd`.
 - **Consolidated Impact Assessment & Functional Units
   (`generate_impact_assessment`)**:
   - Implemented 5 standardized functional units across modeling and
@@ -141,12 +144,20 @@
   `fao_forages.parquet` in favor of bundled `forages.parquet`.
 - Fully registered package global variables to ensure 0 errors, 0
   warnings, and 0 notes under `R CMD check --as-cran`.
-- Expanded test suite to 644 passing unit test assertions across 29 test
+- **Beef Growing/Fattening Split & `growing` Cohort Role**: Added
+  `growing` as a first-class `production_role` across
+  [`calculate_population_cattle()`](https://juancbm99.github.io/herdr/reference/calculate_population_cattle.md),
+  [`calculate_production()`](https://juancbm99.github.io/herdr/reference/calculate_production.md),
+  [`generate_impact_assessment()`](https://juancbm99.github.io/herdr/reference/generate_impact_assessment.md),
+  and the Shiny UI so intermediate cohorts (such as `beef_calves_*`
+  transitioning to `beef_fattening_*`) are AAP-scaled cleanly and
+  integrated into enterprise pools without direct slaughter exits.
+- Expanded test suite to 705 passing unit test assertions across 29 test
   suites.
-- Reorganized and updated all documentation vignettes
-  (`Introduction.Rmd`, `Herd_Demography.Rmd`, `Manure.Rmd`,
-  `Technical_reference.Rmd`, `Theoretical_basis.Rmd`, `Workflow.Rmd`,
-  `app.Rmd`, `land_use.Rmd`) and modernized `_pkgdown.yml`.
+- Consolidated package documentation into 6 core vignettes (`app.Rmd`,
+  `Workflow.Rmd`, `Herd_Demography.Rmd`, `Feed_and_Land_Use.Rmd`,
+  `Technical_reference.Rmd`, `Theoretical_basis.Rmd`) and modernized
+  `README.md`, `pkgdown/index.md`, and `_pkgdown.yml`.
 
 ## herdr 1.0.3
 

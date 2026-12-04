@@ -7,8 +7,6 @@ the **2019 Refinement to the 2006 IPCC Guidelines**. The core of the
 model is the **Energy Balance**, where Gross Energy (GE) intake is
 derived from the animal’s physiological requirements.
 
-------------------------------------------------------------------------
-
 ## I. Ruminant Net Energy
 
 ### 1. Net Energy for Maintenance ($`NE_m`$) (Eq. 10.3)
@@ -27,8 +25,6 @@ NE_m = Cf_i \cdot Weight^{0.75}
 | $`Cf_i`$ | Maintenance coefficient based on animal species/status | `ipcc_coefficients.csv` |
 | $`Weight`$ | Live weight of the individual animal (kg) | `livestock_weights.csv` |
 
-------------------------------------------------------------------------
-
 ### 2. Net Energy for Activity ($`NE_a`$)
 
 $`NE_a`$ represents energy used for grazing, walking, or other
@@ -43,8 +39,6 @@ activities.
 | $`C_a`$ | Activity coefficient (varies by feeding situation) | `ipcc_coefficients.csv` |
 | $`NE_m`$ | Maintenance energy | Result of Eq. 10.3 |
 | $`Weight`$ | Live weight of the animal (kg) | `livestock_weights.csv` |
-
-------------------------------------------------------------------------
 
 ### 3. Net Energy for Growth ($`NE_g`$)
 
@@ -68,8 +62,6 @@ Energy required for tissue deposition (weight gain).
 | $`C, a, b`$ | IPCC species-specific growth constants | `ipcc_coefficients.csv` |
 | $`BW_i / BW_f`$ | Initial and final weight for the period (kg) | `livestock_weights.csv` |
 
-------------------------------------------------------------------------
-
 ### 4. Net Energy for Lactation ($`NE_l`$)
 
 Energy required for milk production based on volume and fat content.
@@ -83,8 +75,6 @@ Energy required for milk production based on volume and fat content.
 | $`Milk`$ | Average daily milk yield (kg/day) | `ruminant_definitions.csv` |
 | $`Fat`$ | Milk fat content percentage (%) | `ruminant_definitions.csv` |
 | $`EV_{milk}`$ | Energy required to produce 1 kg of milk (MJ/kg) | Internal constant (`4.6` sheep; `3.0` goat; IPCC 2019 Eq. 10.9) |
-
-------------------------------------------------------------------------
 
 ### 5. Net Energy for Work, Wool, and Pregnancy
 
@@ -106,9 +96,7 @@ Energy required for milk production based on volume and fat content.
 | $`Hours`$ | Number of hours worked per day (draft animals) | `ruminant_definitions.csv` |
 | $`Pr_{wool}`$ | Annual wool production (kg/year) | `ruminant_definitions.csv` |
 | $`EV_{wool}`$ | Energy per kg of wool (IPCC default 24 MJ/kg) | Constant |
-| $`C_{pregnancy}`$ | Pregnancy energy coefficient | `ipcc_coefficients.csv` (cattle); interpolated from `pr_sheep_goat` (sheep/goats; IPCC 2019 Table 10.7) |
-
-------------------------------------------------------------------------
+| $`C_{pregnancy}`$ | Pregnancy energy coefficient | `ipcc_coefficients.csv` (cattle); linearly interpolated from `pr_sheep_goat` (`<=1: 0.077`, `2: 0.126`, `>=3: 0.150`; IPCC 2019 Table 10.7) |
 
 ### 6. Efficiency Ratios ($`REM`$ and $`REG`$)
 
@@ -129,8 +117,6 @@ Based on IPCC Equations 10.14 and 10.15, derived from feed digestibility
 | $`REM`$ | Efficiency of digestible energy for maintenance | Calculated |
 | $`REG`$ | Efficiency of digestible energy for growth | Calculated |
 | $`DE`$ | Digestibility of feed as % of gross energy | `feed_characteristics.csv` |
-
-------------------------------------------------------------------------
 
 ### 7. Gross Energy (GE)
 
@@ -168,13 +154,21 @@ of the assigned diet:
   DMI = \frac{ME_{\text{total, kcal/day}}}{ME_{\text{poultry, kcal/kg}}}
   ```
 
-------------------------------------------------------------------------
+*Physiological sanity-check warnings:*
+[`calculate_weighted_variable()`](https://juancbm99.github.io/herdr/reference/calculate_weighted_variable.md)
+warns on mature ruminant diets with forage `< 30%` or `> 80%`, crude
+protein `< 7%` or `> 20%`, or ash `> 10%` (NRC 2001; CSIRO 2007), and
+[`calculate_DMI()`](https://juancbm99.github.io/herdr/reference/calculate_DMI.md)
+warns if ruminant intake exceeds `4.4%` BW (cattle), `5.5%` BW (sheep),
+or `6.7%` BW (goats) (NRC 1996).
 
 ## II. Monogastric Metabolizable Energy (ME)
 
 For swine and poultry, energy requirements are estimated directly as
-**metabolizable energy (ME)** following FEDNA recommendations, rather
-than through the IPCC net energy system used for ruminants.
+**metabolizable energy (ME)** following the Spanish *Normas FEDNA*
+nutritional requirement guidelines (De Blas et al., 2013 for swine;
+Santomá & Mateos, 2018 for poultry), rather than through the IPCC net
+energy system used for ruminants.
 
 ### 1. Maintenance
 
@@ -192,8 +186,6 @@ ME_{maint} = C_{fi} \times W^{\alpha}
 | $`\alpha`$ | Species-specific metabolic exponent. | `monogastric_definitions.csv` |
 
 *Note: Poultry has a fixed alpha of 0.75.*
-
-------------------------------------------------------------------------
 
 ### 2. Growth
 
@@ -215,8 +207,6 @@ ME_{growth} = 12.8 \times Fat \times WG + 12.1 \times Protein \times WG
 | $`Fat`$ | Fraction of body fat deposited per kg of body weight gain (kg fat/kg gain) | `monogastric_definitions.csv` |
 | $`Protein`$ | Fraction of body protein deposited per kg of body weight gain (kg protein/kg gain) | `monogastric_definitions.csv` |
 
-------------------------------------------------------------------------
-
 ### 3. Egg Production (Poultry)
 
 For laying hens:
@@ -232,8 +222,6 @@ internally from user input parameters in `monogastric_definitions.csv`
 ``` math
 Egg_{mass} = \frac{\text{eggs\_per\_year} \times \text{egg\_weight\_g}}{365}
 ```
-
-------------------------------------------------------------------------
 
 ### 4. Gestation (Swine)
 
@@ -269,8 +257,6 @@ Total gestation requirement:
 ME_{gestation} = ME_{conceptus} + ME_{reserves}
 ```
 
-------------------------------------------------------------------------
-
 ### 5. Lactation (Swine)
 
 Milk production:
@@ -300,24 +286,24 @@ Total lactation requirement:
 ME_{lactation} = ME_{milk} + ME_{mobilization}
 ```
 
-------------------------------------------------------------------------
-
 ### 6. Total Metabolizable Energy
 
 For growing/finishing cohorts and poultry, total daily metabolizable
 energy is the direct sum of active components. For breeding sows that
 undergo both gestation and lactation within a reproductive cycle
 ($`\text{CycleDays} = \max(\text{productive\_period\_days},\, Days_{gest} + Days_{lact})`$),
-gestation-phase and lactation-phase requirements are weighted by their
+gestation growth ($`ADG = (BW_f - BW_i) / Days_{gest}`$),
+gestation-phase, and lactation-phase requirements are weighted by their
 fraction of the reproductive cycle
 ($`w_{gest} = Days_{gest} / \text{CycleDays}`$,
 $`w_{lact} = Days_{lact} / \text{CycleDays}`$):
 
 ``` math
-ME_{total} = ME_{maint} + ME_{growth} + ME_{eggs} + w_{gest} \cdot ME_{gestation} + w_{lact} \cdot ME_{lactation}
+ME_{total} = ME_{maint} + w_{gest} \cdot ME_{growth} + ME_{eggs} + w_{gest} \cdot ME_{gestation} + w_{lact} \cdot ME_{lactation}
 ```
 
-------------------------------------------------------------------------
+*(For cohorts without gestation/lactation phases, $`w_{gest} = 1`$ and
+$`ME_{gestation} = ME_{lactation} = 0`$.)*
 
 ## III. Methane Module
 
@@ -375,8 +361,6 @@ EF_{\text{swine}} = 1.5 \; \text{kg } CH_4 / \text{head} / \text{year}
 For poultry, enteric fermentation emissions are negligible
 ($`EF_{\text{poultry}} = 0`$).
 
-------------------------------------------------------------------------
-
 ### 2. Manure Management ($`CH_{4(mm)}`$)
 
 #### Volatile Solid Excretion Rates ($`VS`$)
@@ -398,6 +382,9 @@ VS = DMI \cdot \left( 1-\frac{ME_{feed}}{GE_{feed}} \right) \cdot (1-ASH)
 ``` math
 VS = DMI \cdot \left( 1-\frac{DE_{feed}}{GE_{feed}}+0.02 \right) \cdot (1-ASH)
 ```
+
+*(If `swine_DE_kcal_kg` is missing in `feed_characteristics.csv`,
+`herdr` estimates $`DE_{feed} = ME_{feed} / 0.96`$.)*
 
 | Variable | Description | Source in Package |
 |:---|:---|:---|
@@ -422,8 +409,6 @@ EF_{(T)} = (VS_{(T)} \cdot 365) \cdot \left[ B_{0(T)} \cdot 0.67 \cdot \sum_{S,k
 | $`B_{0(T)}`$ | Maximum methane producing capacity ($`m^3`$/kg VS) | `ipcc_coefficients.csv` |
 | $`MCF_{S,k}`$ | Methane conversion factor for system $`S`$ (%) | `ipcc_mm.csv` |
 | $`AWMS`$ | Fraction of manure handled in system $`S`$ | `manure_management.csv` |
-
-------------------------------------------------------------------------
 
 ## IV. Nitrous Oxide Module
 
@@ -455,8 +440,6 @@ N_{intake} = DMI \cdot \left( \frac{CP/100}{6.25} \right)
 | $`DMI`$ | Dry matter intake (kg/day) | Calculated |
 | $`CP`$ | Crude protein concentration of the diet (%) | `feed_characteristics.csv` |
 
-------------------------------------------------------------------------
-
 #### 1.2 Nitrogen Retention ($`N_{retention}`$)
 
 Nitrogen retention represents the fraction of nitrogen retained in
@@ -480,10 +463,13 @@ N_{retention} = \frac{Milk \times (Milk_{protein}/100)}{6.38} + \frac{WG \left(2
 
 ##### Sheep and Goats
 
-Following the IPCC Tier 2 methodology, nitrogen retention is assumed to
-be a constant fraction of nitrogen intake ($`0.10`$).
+Following IPCC (2019, Table 10.20, Option 1), nitrogen retention is set
+to a constant fraction of nitrogen intake (`0.10`).
 
 ##### Poultry
+
+Using IPCC (2019, Table 10.20B / Eq. 10.33) nitrogen contents of `0.028`
+kg N/kg live-weight gain and `0.0185` kg N/kg egg mass:
 
 For growing birds:
 
@@ -499,31 +485,34 @@ N_{retention} = 0.028 \times WG + \frac{0.0185 \times Egg_{mass}}{1000}
 
 ##### Swine
 
-For growing pigs:
+For growing pigs (IPCC 2019, Table 10.20B):
 
 ``` math
 N_{retention} = \frac{(BW_{final} - BW_{initial}) \times N_{gain}}{Days}
 ```
 
-For breeding sows:
+where $`N_{gain}`$ (kg N/kg live-weight gain) varies by final live
+weight (`<= 7 kg`: `0.031`; `<= 20 kg`: `0.028`; `<= 40 kg`: `0.025`;
+`<= 80 kg`: `0.024`; `> 80 kg`: `0.021`).
+
+For breeding sows (IPCC 2019, Eq. 10.33a & 10.33b):
 
 ``` math
 N_{retention} = \frac{N_{gain,sow} + N_{weaned}}{365}
 ```
 
-with
+with annualized farrowing rate
+$`FR = 365 / \text{productive\_period\_days}`$, sow weight change from
+parturition to parturition
+$`S_{kg} = (\text{piglets\_born} \times W_{birth}) / 0.806`$, and:
 
 ``` math
 N_{gain,sow} = 0.025 \times FR \times S_{kg}
 ```
 
-and
-
 ``` math
-N_{weaned} = \frac{0.025 \times Piglets \times FR \times (W_{weaning} - W_{birth})}{0.98}
+N_{weaned} = \frac{0.025 \times \text{piglets\_suckling} \times FR \times (W_{weaning} - W_{birth})}{0.98}
 ```
-
-------------------------------------------------------------------------
 
 #### 1.3 Nitrogen Excretion ($`N_{excreted}`$)
 
@@ -541,8 +530,6 @@ fraction of 10%:
 N_{excreted} = N_{intake} \times (1 - 0.1) \times 365
 ```
 
-------------------------------------------------------------------------
-
 #### 1.4 Direct $`N_2O`$ Emissions
 
 Direct nitrous oxide emissions from manure management are calculated
@@ -551,8 +538,6 @@ following IPCC (2019, Eq. 10.25):
 ``` math
 N_2O_{direct} = Population \times N_{excreted} \times Allocation \times EF_3 \times \frac{44}{28}
 ```
-
-------------------------------------------------------------------------
 
 ### 2. Indirect Emissions
 
@@ -579,13 +564,15 @@ N_{leach-MMS} = \sum \left[ (N \cdot N_{ex} \cdot AWMS) \cdot Frac_{LeachMS} \ri
   N_2O_{L(mm)} = (N_{leach-MMS} \cdot EF_5) \cdot \frac{44}{28}
   ```
 
-------------------------------------------------------------------------
-
 ## V. Feed-Related Land Use Footprint & Agroecological Competition
 
 In addition to greenhouse gases, `herdr` estimates the feed-related
 agricultural land footprint paired with the human food security
-competition framework of **Mottet et al. (2017)**.
+competition framework of **Mottet et al. (2017)**. For FAO bilateral
+trade tracing, upstream feed carbon/water LCA (`ECOALIM v9`,
+`AGRIBALYSE v3.2`, `AWARE`), and adding custom ingredients, see [Feed
+Footprint, Land Use & Custom
+Ingredients](https://juancbm99.github.io/herdr/articles/Feed_and_Land_Use.md).
 
 ### 1. Agroecological Soil Classification
 
@@ -657,8 +644,6 @@ LandUsePerAnimal_i \; (\text{m}^2/\text{head}) = AdjustedLandPerKg_i \times Annu
 TotalLandUse_i \; (\text{m}^2) = LandUsePerAnimal_i \times AAP
 ```
 
-------------------------------------------------------------------------
-
 ## VI. Animal Productivity & Edible Protein Engine (FAO/GLEAM)
 
 `herdr` computes physical livestock productivity and nutritional protein
@@ -672,8 +657,9 @@ Annual throughput of animals leaving the herd for slaughter
 ($`N_{\text{exit}}`$) is calculated from the Annual Average Population
 ($`AAP`$) based on strict functional cohort roles (`production_role`):
 
-- **Replacement stock (`replacement`):** $`N_{\text{exit}} = 0`$
-  (animals enter the adult breeding herd to maintain stability).
+- **Replacement and growing stock (`replacement`, `growing`):**
+  $`N_{\text{exit}} = 0`$ (animals remain within the enterprise to enter
+  the breeding herd or advance to the finishing/slaughter phase).
 - **Mature breeding stock (`mature`):**
   ``` math
   N_{\text{exit}} = AAP \times \text{replacement\_rate}
@@ -687,13 +673,16 @@ Annual throughput of animals leaving the herd for slaughter
 
 ### 2. Milk Production & FPCM
 
-Total fresh milk is computed as:
+Commercial fresh milk is computed for dairy systems
+(`animal_subtype == "dairy"`; suckled milk in meat systems is treated as
+an internal flow):
 ``` math
 \text{Milk}_{\text{fresh}} = AAP \times \text{milk\_yield\_kg\_year}
 ```
 
-To standardize milk across breeds and diets, Fat and Protein Corrected
-Milk (FPCM) is calculated following the **IDF (2022)** standard:
+For cattle and other large ruminants, Fat and Protein Corrected Milk
+(FPCM) is standardized following **IDF (2022)**; sheep and goat dairy
+systems report fresh milk directly:
 ``` math
 \text{Milk}_{\text{FPCM}} = \text{Milk}_{\text{fresh}} \times \left[ 0.1226 \cdot \text{Fat} (\%) + 0.0776 \cdot \text{Protein} (\%) + 0.2534 \right]
 ```
@@ -719,6 +708,10 @@ Milk (FPCM) is calculated following the **IDF (2022)** standard:
 
 ### 4. Egg Production, Greasy Wool, and Total Edible / Digestible Protein
 
+Commercial table eggs are counted for layer systems
+(`animal_subtype == "layer"`; hatching eggs in meat breeders are an
+internal flow):
+
 ``` math
 \text{Eggs}_{\text{fresh}} = \left( \frac{\text{Egg}_{\text{mass}} \times 365}{1000} \right) \times AAP, \qquad \text{Protein}_{\text{eggs}} = \text{Eggs}_{\text{fresh}} \times 0.1240
 ```
@@ -732,8 +725,6 @@ Milk (FPCM) is calculated following the **IDF (2022)** standard:
 \text{HDP}_{\text{total}} = \sum_{s \in \{\text{milk, meat, eggs}\}} \text{Protein}_s \times \frac{\text{DIAAS}_s}{100}
 ```
 
-------------------------------------------------------------------------
-
 ## VII. Enterprise Attribution, Biophysical Allocation & Feed Efficiency (`generate_impact_assessment`)
 
 The consolidated assessment engine
@@ -741,7 +732,11 @@ The consolidated assessment engine
 produces two tables:
 
 - **Table 1 (`totals`):** Direct cohort-level emissions, feed intake,
-  land use, water deprivation, and per-head footprints.
+  land use, water deprivation, and per-head footprints. Native
+  $`\text{CH}_4`$ and $`\text{N}_2\text{O}`$ are converted to
+  $`\text{CO}_2\text{e}`$ using IPCC GWP100 presets (`SAR`: 21 / 310;
+  `AR4`: 25 / 298; `AR5` default: 28 / 265; `AR6`: 27 / 273) or a custom
+  named vector `c(CH4 = ..., N2O = ...)`.
 - **Table 2 (`intensities`):** Enterprise-integrated commercial and
   nutritional intensities grouped by
   `(farm_id, region, subregion, animal_type, animal_subtype)`.
@@ -751,8 +746,8 @@ produces two tables:
 Within each enterprise
 `(farm_id, region, subregion, animal_type, animal_subtype)`, all direct
 emissions, feed life cycle impacts, land use, and water deprivation
-across all cohorts (`mature`, `replacement`, and `slaughter`) are
-integrated into a single enterprise pool
+across all cohorts (`mature`, `replacement`, `growing`, and `slaughter`)
+are integrated into a single enterprise pool
 ($`\text{Pool}_{\text{enterprise}}`$).
 
 Co-product footprints are partitioned across commercial product streams
@@ -815,22 +810,22 @@ For **Human Edible Protein**, non-edible fiber (wool) is excluded:
     per kg carcass weight)*
   - $`\text{Intensity}_{\text{wool}} = (\text{Pool} \times \text{AF}_{\text{wool}}) / \text{Wool}_{\text{total}}`$
   - $`\text{Intensity}_{\text{protein}} = (\text{Pool} \times \text{AF}_{\text{protein}}) / \text{Protein}_{\text{total}}`$
-- **`replacement` Cohorts (Rearing stock):**
-  - In Table 1 (`totals`), replacement cohorts show their full direct
-    inventory.
-  - In Table 2 (`intensities`), replacement cohorts show `NA` for
-    commercial product intensities because their feed, emissions, and
-    land overhead are already absorbed into the enterprise pool and
-    allocated across commercial outputs, preventing double counting.
-
-------------------------------------------------------------------------
+- **`replacement` and `growing` Cohorts (Rearing / Intermediate growing
+  stock):**
+  - In Table 1 (`totals`), replacement and growing cohorts show their
+    full direct inventory.
+  - In Table 2 (`intensities`), replacement and growing cohorts show
+    `NA` for commercial product intensities because their feed,
+    emissions, and land overhead are already absorbed into the
+    enterprise pool and allocated across commercial outputs, preventing
+    double counting.
 
 ### 2. Protein Feed Conversion, Human Food Competition, and Protein Quality
 
 `herdr` evaluates enterprise-level protein conversion efficiency on
 producing cohorts (`mature` and `slaughter`), integrating whole-herd
-feed intake (including `replacement` cohorts) allocated to edible
-protein by $`AF_{\text{protein}} = 1 - AF_{\text{wool}}`$.
+feed intake (including `replacement` and `growing` cohorts) allocated to
+edible protein by $`AF_{\text{protein}} = 1 - AF_{\text{wool}}`$.
 
 | Metric | Formula | Interpretation | Framework |
 |:---|:---|:---|:---|
@@ -907,13 +902,16 @@ protein by $`AF_{\text{protein}} = 1 - AF_{\text{wool}}`$.
   national arable opportunity cost rather than plot-level rainfed
   vs. irrigated heterogeneity.
 
-------------------------------------------------------------------------
-
-#### 📚 References
+#### References
 
 - Cervantes-Pahm, S. K., Liu, Y., & Stein, H. H. (2014). *Digestible
   indispensable amino acid score and digestible amino acids in eight
   cereal grains*. **British Journal of Nutrition**, 111(9), 1663–1672.
+- CSIRO (2007). *Nutrient Requirements of Domesticated Ruminants*. CSIRO
+  Publishing, Collingwood, Australia.
+- De Blas, C., Gasa, J., & Mateos, G. G. (2013). *Necesidades
+  nutricionales para ganado porcino: Normas FEDNA* (2ª ed.). Fundación
+  Española para el Desarrollo de la Nutrición Animal, Madrid.
 - Ertl, P., Knaus, W., & Zollitsch, W. (2016a). *An approach to
   including protein quality when assessing the net contribution of
   livestock to human food supply*. **Animal**, 10(11), 1883–1889.
@@ -924,13 +922,13 @@ protein by $`AF_{\text{protein}} = 1 - AF_{\text{wool}}`$.
 - FAO (2013). *Dietary protein quality evaluation in human nutrition:
   Report of an FAO Expert Consultation*. FAO Food and Nutrition Paper
   92, Rome.
-- FAO (Food and Agriculture Organization of the United Nations) & IIASA
-  (International Institute for Applied Systems Analysis). 2025. *Global
-  Agro-Ecological Zoning version 5*. \[Accessed on 26 November 2026\].
-  <https://data.apps.fao.org/gaez/>. Licence: CC BY 4.0.
 - FAO (2018). *Global Livestock Environmental Assessment Model (GLEAM)
   v3.0: Model description*. Food and Agriculture Organization of the
   United Nations, Rome.
+- FAO (Food and Agriculture Organization of the United Nations) & IIASA
+  (International Institute for Applied Systems Analysis) (2025). *Global
+  Agro-Ecological Zoning version 5*. <https://data.apps.fao.org/gaez/>
+  (CC BY 4.0).
 - FEDNA (2019). *Tablas FEDNA de composición y valor nutritivo de
   alimentos para la fabricación de piensos compuestos* (4ª ed.).
   Fundación Española para el Desarrollo de la Nutrición Animal, Madrid.
@@ -945,7 +943,7 @@ protein by $`AF_{\text{protein}} = 1 - AF_{\text{wool}}`$.
 - IDF (2022). *The C-footprint of dairy: Updated IDF standard for carbon
   footprinting of the dairy sector*. International Dairy Federation
   Bulletin 520/2022.
-- IPCC (2019). *Refinement to the 2006 IPCC Guidelines for National
+- IPCC (2019). *2019 Refinement to the 2006 IPCC Guidelines for National
   Greenhouse Gas Inventories*. Volume 4: AFOLU, Chapter 10.
 - Mottet, A., de Haan, C., Falcucci, A., Tempio, G., Opio, C., &
   Gerber, P. (2017). *More fuel than food: Global food security and the
@@ -953,11 +951,18 @@ protein by $`AF_{\text{protein}} = 1 - AF_{\text{wool}}`$.
 - Nosworthy, M. G., et al. (2018). *Effect of processing on the in vitro
   and in vivo protein quality of red and green lentils*. **Food Science
   & Nutrition**, 6(5), 1196–1205.
+- NRC (1996). *Nutrient Requirements of Beef Cattle* (7th rev. ed.).
+  National Academy Press, Washington, DC.
+- NRC (2001). *Nutrient Requirements of Dairy Cattle* (7th rev. ed.).
+  National Academy Press, Washington, DC.
 - Rutherfurd, S. M., Fanning, A. C., Miller, B. J., & Moughan, P. J.
   (2015). *Protein digestibility-corrected amino acid scores and
   digestible indispensable amino acid scores differentially describe
   protein quality in growing male rats*. **The Journal of Nutrition**,
   145(2), 372–379.
+- Santomá, G., & Mateos, G. G. (2018). *Necesidades nutricionales para
+  avicultura: Normas FEDNA* (2ª ed.). Fundación Española para el
+  Desarrollo de la Nutrición Animal, Madrid.
 - van Zanten, H. H. E., Mollenhorst, H., Klootwijk, C. W., van
   Middelaar, C. E., & de Boer, I. J. M. (2016). *Global food supply:
   land use efficiency of livestock systems*. **The International Journal

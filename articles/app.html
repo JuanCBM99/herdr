@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Using the herdr App: A Step-by-Step Interactive Guide • herdr</title>
+<title>Web Application • herdr</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -15,7 +15,7 @@
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Using the herdr App: A Step-by-Step Interactive Guide">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Web Application">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -34,38 +34,21 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../index.html"><span class="fa fa-home"></span></a></li>
+<li class="nav-item"><a class="nav-link" href="../index.html" aria-label="Home"><span class="fa fa-home"></span></a></li>
 <li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-getting-started" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fas fa-book-open"></span> Getting Started</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-getting-started">
-<li><a class="dropdown-item" href="../articles/Introduction.html">Overview &amp; Features</a></li>
-    <li><a class="dropdown-item" href="../articles/Workflow.html">R Scripting Workflow</a></li>
-    <li><a class="dropdown-item" href="../articles/app.html">Interactive Shiny App</a></li>
-  </ul>
-</li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-how-to-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fas fa-map-signs"></span> How-To Guides</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-how-to-guides">
-<li><a class="dropdown-item" href="../articles/Herd_Demography.html">Herd Demography &amp; Life Cycles</a></li>
-    <li><a class="dropdown-item" href="../articles/Manure.html">Manure Management Pathways</a></li>
-    <li><a class="dropdown-item" href="../articles/land_use.html">Feed Land Competition &amp; Trade</a></li>
-    <li><a class="dropdown-item" href="../articles/Water_and_Feed_Footprint.html">Feed Water &amp; Carbon Footprint (AWARE)</a></li>
-    <li><a class="dropdown-item" href="../articles/Adding_Ingredient.html">Adding a Custom Feed Ingredient</a></li>
-  </ul>
-</li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-case-studies" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fas fa-tools"></span> Case Studies</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-case-studies">
-<li><a class="dropdown-item" href="../articles/Easy_Example.html">1. Dairy Cattle (Basic)</a></li>
-    <li><a class="dropdown-item" href="../articles/Moderate_Example.html">2. Regional Variations (Moderate)</a></li>
-    <li><a class="dropdown-item" href="../articles/Difficult_Example.html">3. Intensive Multi-Cohort AAP (Advanced)</a></li>
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fas fa-book-open"></span> Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/app.html">Web Application</a></li>
+    <li><a class="dropdown-item" href="../articles/Workflow.html">R Workflow &amp; Worked Example</a></li>
+    <li><a class="dropdown-item" href="../articles/Herd_Demography.html">Herd Demography &amp; Manure Pathways</a></li>
+    <li><a class="dropdown-item" href="../articles/Feed_and_Land_Use.html">Feed Footprint, Land Use &amp; Custom Ingredients</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-reference" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fas fa-database"></span> Reference</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-reference">
-<li><a class="dropdown-item" href="../articles/Technical_reference.html">Technical Data Dictionary</a></li>
-    <li><a class="dropdown-item" href="../articles/Theoretical_basis.html">Theoretical Basis (IPCC Tier 2 &amp; GLEAM)</a></li>
+<li><a class="dropdown-item" href="../articles/Technical_reference.html">Data Dictionary</a></li>
+    <li><a class="dropdown-item" href="../articles/Theoretical_basis.html">Methodology (Theoretical Basis)</a></li>
     <li><a class="dropdown-item" href="../reference/index.html">Function Reference (R API)</a></li>
   </ul>
 </li>
@@ -87,7 +70,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Using the herdr App: A Step-by-Step Interactive Guide</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Web Application</h1>
             
       
 
@@ -96,251 +79,146 @@
 
     
     
+<p>The <code>herdr</code> Shiny application provides a spreadsheet-style
+interface for setting up farm scenarios, validating inputs, running
+calculations, and exporting tables and figures without writing R
+code.</p>
 <div class="section level2">
-<h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
+<h2 id="launching-the-application">Launching the Application<a class="anchor" aria-label="anchor" href="#launching-the-application"></a>
 </h2>
-<p>The <strong><code>herdr</code> Shiny application</strong> provides an
-interactive spreadsheet and visualization environment for modeling
-livestock greenhouse gas (GHG) emissions, upstream feed LCA &amp; water
-deprivation (EF 3.1 / AWARE), energy requirements, agroecological land
-competition, and edible protein outputs.</p>
-<p>Instead of manually editing multiple CSV files in a text editor, this
-guide walks you through setting up, validating, and evaluating your
-livestock system using the graphical interface.</p>
-<hr>
-</div>
-<div class="section level2">
-<h2 id="initializing-your-workspace">1. Initializing Your Workspace<a class="anchor" aria-label="anchor" href="#initializing-your-workspace"></a>
-</h2>
-<p>Before building your farm scenario, launch the application and
-configure your baseline parameters:</p>
 <ul>
 <li>
-<strong>Launch the application:</strong> Open the tool from your R
-console by running <code><a href="../reference/run_herdr_app.html">herdr::run_herdr_app()</a></code>, or access the
-cloud-hosted version at <a href="https://juancbm99.shinyapps.io/herdr/" class="external-link">juancbm99.shinyapps.io/herdr</a>.</li>
+<strong>Hosted web app (no R required):</strong> <a href="https://juancbm99.shinyapps.io/herdr/" class="external-link uri">https://juancbm99.shinyapps.io/herdr/</a>
+</li>
+<li><strong>Local session from R:</strong></li>
+</ul>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://juancbm99.github.io/herdr">herdr</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/run_herdr_app.html">run_herdr_app</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="setup-sidebar">1. Setup (Sidebar)<a class="anchor" aria-label="anchor" href="#setup-sidebar"></a>
+</h2>
+<ol style="list-style-type: decimal">
 <li>
-<strong>Establish your baseline
-(<code>Step 1: Data Source</code>):</strong> Choose to load a predefined
-package example (<code>Blank_IPCC_2019</code>,
+<strong>Data Source:</strong> Load one of the bundled examples
+(<code>Blank_IPCC_2019</code>,
 <code>Level1_Spain_Dairy_Cattle_2015</code>,
 <code>Level2_Spain_Dairy_Cattle_2015</code>,
 <code>Monogastric_Example</code>, <code>Video_Example</code>), upload
-your existing CSV project files, or clear all data to start from
-scratch.
+your own CSV tables, or start from empty tables.
 <ul>
 <li>
-<em>Tip:</em> Loading <strong><code>Blank_IPCC_2019</code></strong>
-provides all 42 standard ruminant and monogastric
-<code>animal_tag</code> cohorts pre-populated with their valid
-<code>animal_type</code>, <code>animal_subtype</code>,
-<code>production_role</code>, and default <code>replacement_rate</code>
-values (<code>population = 0</code>), so you only need to enter
-headcounts for the cohorts present on your farm!</li>
+<code>Blank_IPCC_2019</code> pre-populates all standard ruminant and
+monogastric <code>animal_tag</code> cohorts with valid taxonomy and
+default replacement rates (<code>population = 0</code>), so you only
+fill in the headcounts present on your farm.</li>
 </ul>
 </li>
 <li>
-<strong>Configure farm parameters
-(<code>Step 2: Configuration</code>):</strong> Specify the farm’s
-country (<code>farm_country</code>), the FAO reference year
-(<code>year</code>), and the IPCC Global Warming Potential standard
-(<code>AR6</code>, <code>AR5</code>, <code>AR4</code>, or
-<code>SAR</code>). Check <strong>Use automatic herd cycle</strong> if
-you only declare adult breeding animals in <code>Census</code> and want
-<code>herdr</code> to calculate replacement and offspring populations
-automatically (see <a href="Herd_Demography.html">Herd Demography &amp;
-Population Dynamics</a>).</li>
-</ul>
-<hr>
+<strong>Configuration:</strong> Set the farm country
+(<code>farm_country</code>), FAO reference year (<code>year</code>), and
+IPCC GWP standard (<code>AR6</code>, <code>AR5</code>, <code>AR4</code>,
+or <code>SAR</code>). Enable <strong>Use automatic herd cycle</strong>
+if you declare only mature breeding animals in <code>Census</code> and
+want <code>herdr</code> to derive replacement, growing, and slaughter
+cohorts automatically (see <a href="Herd_Demography.html">Herd
+Demography &amp; Manure</a>).</li>
+</ol>
 </div>
 <div class="section level2">
-<h2 id="building-your-farm-scenario">2. Building Your Farm Scenario<a class="anchor" aria-label="anchor" href="#building-your-farm-scenario"></a>
+<h2 id="editing-scenario-tables">2. Editing Scenario Tables<a class="anchor" aria-label="anchor" href="#editing-scenario-tables"></a>
 </h2>
-<p>Navigate left-to-right through the top tabs. Every cohort is uniquely
-identified across tables by the four keys
-<strong><code>farm_id</code></strong>,
-<strong><code>animal_tag</code></strong>,
-<strong><code>region</code></strong>, and
-<strong><code>subregion</code></strong>.</p>
+<p>Work left-to-right across the top tabs. Every cohort is linked across
+tables by four keys: <code>farm_id</code>, <code>animal_tag</code>,
+<code>region</code>, and <code>subregion</code>.</p>
 <ul>
 <li>
-<strong>Declare your herd (<code>Census</code>):</strong> Create a
-row for each distinct animal cohort.
-<ul>
-<li>Enter <code>farm_id</code> (e.g., <code>farm_1</code>),
-<code>animal_tag</code> (e.g., <code>mature_dairy_cattle</code>), and
-optionally <code>region</code> and <code>subregion</code>.</li>
-<li>Enter the Average Annual Population (AAP) in
-<code>population</code>.</li>
+<strong>Census:</strong> Enter each cohort’s Average Annual
+Population (<code>population</code>). The row order in
+<code>Census</code> controls the display order in output tables and
+charts.</li>
 <li>
-<strong>Row Order Matters:</strong> The top-to-bottom row order you
-set in <code>Census</code> is preserved in both output tables and all
-bar charts.</li>
-</ul>
-</li>
-<li>
-<strong>Structure the diets (<code>Diet Profiles</code>):</strong>
-Link your cohorts to a ration via <code>diet_tag</code> and define dry
-matter macro-shares (<code>forage_share</code>,
+<strong>Diet Profiles:</strong> Assign each <code>diet_tag</code>
+its dry matter shares (<code>forage_share</code>,
 <code>concentrate_share</code>, <code>milk_share</code>,
-<code>milk_replacer_share</code>). <strong>Ensure these four shares sum
-to 100%</strong>.</li>
+<code>milk_replacer_share</code>), summing to 100%.</li>
 <li>
-<strong>Specify feed items (<code>Ingredients</code>):</strong> Map
-specific feedstuffs to each <code>diet_tag</code>.
-<ul>
-<li>Select <code>ingredient_type</code> first (<code>forage</code>,
-<code>concentrate</code>, <code>milk</code>,
-<code>milk_replacer</code>); the <code>ingredient</code> dropdown
-automatically filters to matching feeds from
-<code>Feed Char.</code>.</li>
-<li>Ensure <code>ingredient_share</code> values sum to
-<strong>100%</strong> within each <code>ingredient_type</code>.</li>
-<li>Leave <code>country_of_origin</code> and
-<code>custom_yield_kg_ha</code> blank to let <code>herdr</code> trace
-origin dynamically via FAO trade data, or override either column with
-known farm data.</li>
-</ul>
-</li>
+<strong>Ingredients:</strong> Assign ingredients from
+<code>Feed Char.</code> to each <code>diet_tag</code> and
+<code>ingredient_type</code>, summing to 100% within each category.
+Leave <code>country_of_origin</code> and <code>custom_yield_kg_ha</code>
+blank to use automatic FAO trade tracing, or fill either column with
+local farm data.</li>
 <li>
-<strong>Input productive traits (<code>Ruminants</code>,
-<code>Monogastrics</code> &amp; <code>Weights</code>):</strong>
-<ul>
+<strong>Ruminants / Monogastrics:</strong> Select strict dropdown
+values for <code>animal_type</code>, <code>animal_subtype</code>, and
+<code>production_role</code> (<code>mature</code>,
+<code>replacement</code>, <code>growing</code>, or
+<code>slaughter</code>) and enter productivity and IPCC/FEDNA
+coefficients.</li>
 <li>
-<strong>Strict Taxonomy Dropdowns:</strong> To prevent
-classification errors, <code>animal_type</code>,
-<code>animal_subtype</code>, and <code>production_role</code> use strict
-dropdowns:
-<ul>
-<li>
-<strong>Ruminants (<code>cattle</code>, <code>sheep</code>,
-<code>goat</code>):</strong> <code>animal_subtype</code> must be
-<code>dairy</code> or <code>meat</code>.</li>
-<li>
-<strong>Monogastrics (<code>swine</code>,
-<code>poultry</code>):</strong> <code>animal_subtype</code>
-automatically restricts to <code>meat</code> when
-<code>animal_type</code> is <code>swine</code>, and <code>meat</code> or
-<code>layer</code> when <code>animal_type</code> is
-<code>poultry</code>.</li>
-<li>
-<strong><code>production_role</code>:</strong> Strictly
-<code>mature</code> (breeding/milking/laying adults),
-<code>replacement</code> (growing future breeders), or
-<code>slaughter</code> (growing animals for meat).</li>
-</ul>
-</li>
-<li>
-<strong>Weights:</strong> Provide <code>adult_weight_kg</code>,
+<strong>Weights:</strong> Enter <code>adult_weight_kg</code>,
 <code>initial_weight_kg</code>, <code>final_weight_kg</code>, and
-<code>productive_period_days</code> (inter-parturition interval for
-breeding females except laying hens; commercial flock laying cycle for
-laying hens; days on feed for growing/slaughter stock).</li>
-</ul>
-</li>
+<code>productive_period_days</code>.</li>
 <li>
-<strong>Manage waste (<code>Manure</code>):</strong> Use the
-cascading dropdowns (<code>system_base</code>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math><code>system_variant</code>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math><code>management_months</code>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math><code>system_climate</code>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math><code>system_subclimate</code>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math><code>climate_zone</code>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math><code>climate_moisture</code>) to select valid IPCC configurations, and
-ensure <code>allocation</code> sums to <strong>1.0</strong> per
-cohort.</li>
+<strong>Manure:</strong> Use the cascading dropdowns to select valid
+IPCC system and climate combinations; <code>allocation</code> must sum
+to <code>1.0</code> per cohort.</li>
 </ul>
-<hr>
+<p>Cells can be edited directly in the grid or via <strong>Add
+Record</strong>. Column definitions and units are available in header
+tooltips and in the <strong>Data Dictionary</strong> tab (or <a href="Technical_reference.html">Data Dictionary</a>).</p>
 </div>
 <div class="section level2">
-<h2 id="interactive-spreadsheet-pre-flight-health-checks">3. Interactive Spreadsheet &amp; Pre-Flight Health Checks<a class="anchor" aria-label="anchor" href="#interactive-spreadsheet-pre-flight-health-checks"></a>
+<h2 id="pre-flight-validation">3. Pre-Flight Validation<a class="anchor" aria-label="anchor" href="#pre-flight-validation"></a>
 </h2>
-<ul>
-<li>
-<strong>Direct Grid Editing &amp; Guided Modal:</strong> Edit cells
-directly like Excel, or click <strong>Add Record</strong> to use a
-guided form with tooltips.</li>
-<li>
-<strong>Column Header Tooltips:</strong> Hover over the info icon
-(<code>i</code>) next to any column header to view its definition and
-physical units, or consult the <strong>Data Dictionary</strong>
-tab.</li>
-<li>
-<strong>Real-Time Pre-Flight Validation:</strong> Before running
-calculations, <code>herdr</code> continuously checks cohort keys, strict
-taxonomy values (<code>animal_type</code>, <code>animal_subtype</code>,
-<code>production_role</code>), IPCC coefficient compatibility, diet 100%
-sums, and manure 1.0 allocations. If any issue is detected, a badge
-appears on the tab and a <strong>Review</strong> button in the sidebar
-lets you jump straight to the table that needs attention.</li>
-</ul>
-<hr>
+<p>Before running calculations, the app checks cohort key alignment,
+strict taxonomy values, IPCC coefficient compatibility, 100% diet share
+sums, and <code>1.0</code> manure allocations. If an issue is found, a
+badge highlights the affected tab and the sidebar
+<strong>Review</strong> button jumps directly to the table.</p>
 </div>
 <div class="section level2">
-<h2 id="executing-and-analyzing-calculations">4. Executing and Analyzing Calculations<a class="anchor" aria-label="anchor" href="#executing-and-analyzing-calculations"></a>
+<h2 id="running-calculations-exporting">4. Running Calculations &amp; Exporting<a class="anchor" aria-label="anchor" href="#running-calculations-exporting"></a>
 </h2>
+<ol style="list-style-type: decimal">
+<li>Select <strong>Full Assessment</strong>
+(<code>generate_impact_assessment</code>) or an individual module in the
+sidebar and click <strong>Run Selected</strong>.</li>
+<li>In the <strong>Results</strong> tab, adjust:
 <ul>
 <li>
-<strong>Run the model (<code>Step 3: Calculate</code>):</strong>
-Select <strong>Full Assessment
-(<code>generate_impact_assessment</code>)</strong> or any individual
-physiological module and click <strong>Run Selected</strong>.</li>
-<li>
-<strong>Explore the <code>Results</code> Tab:</strong>
-<ul>
-<li>
-<strong>Group Chart By:</strong> Aggregate bars dynamically by
-<code>farm_id</code>, <code>animal_tag</code>, <code>animal_type</code>,
+<strong>Group Chart By:</strong> <code>farm_id</code>,
+<code>animal_tag</code>, <code>animal_type</code>,
 <code>animal_subtype</code>, <code>region</code>, or
 <code>subregion</code>.</li>
 <li>
-<strong>Impact Category Selector:</strong> Switch between
-<strong>Carbon Footprint (GHG)</strong> (Scope 1 + Feed Fossil + Feed
-LUC), <strong>Land Use Footprint</strong> (Cropland
-vs. Convertible/Unconvertible Grassland), <strong>Water Deprivation
-(AWARE)</strong>, <strong>Multi-Impact Overview</strong> (3-panel
-comparison), and <strong>Protein Efficiency (FCR &amp; EPCR
-DIAAS)</strong>.</li>
+<strong>Impact Category:</strong> Carbon Footprint (GHG), Land
+Footprint (Land Use), Water Deprivation (AWARE / EF 3.1), Multi-Impact
+Overview, or Protein Efficiency &amp; Land Use Ratio (<code>FCR</code>,
+<code>EPCR</code> &amp; <code>LUR</code>).</li>
 <li>
-<strong>Functional Unit Selector:</strong> Benchmark impacts as
-<strong>Total Inventory</strong> (<code>Gg CO2e</code>, <code>ha</code>,
-<code>Mm3 depriv.</code>), <strong>Per Commercial Product</strong>
-(<code>milk</code>, <code>meat</code>, <code>egg</code>,
-<code>wool</code>), <strong>Per kg Edible Protein</strong>, or
-<strong>Per Animal Head</strong>.</li>
-<li>
-<strong>Dual Output Tables (<code>Table 1: Totals</code>
-vs. <code>Table 2: Product Intensities</code>):</strong> Toggle between
-the <strong>Absolute Bio-Environmental Inventory
-(<code>totals</code>)</strong> and the <strong>Enterprise-Integrated
-Product Intensities (<code>intensities</code>)</strong> table below the
-chart (the table switches automatically when you select product,
-protein, or FCR views).</li>
+<strong>Functional Unit / Scale:</strong> Total Farm / Herd, Per
+Commercial Product (<code>Milk</code>, <code>Meat</code>,
+<code>Eggs</code>, or <code>Wool</code>), Per kg Edible Protein, or Per
+Animal Head.</li>
 </ul>
 </li>
-</ul>
-<hr>
-</div>
-<div class="section level2">
-<h2 id="exporting-and-saving-your-progress">5. Exporting and Saving Your Progress<a class="anchor" aria-label="anchor" href="#exporting-and-saving-your-progress"></a>
-</h2>
-<blockquote>
-<p>⚠️ <strong>Important Session Note:</strong> On the hosted web
-instance, all modifications reside temporarily in browser memory. Always
-download your files before closing or refreshing your browser tab.</p>
-</blockquote>
-<ul>
-<li>
-<strong>Download Chart &amp; Active Table:</strong> Export
-high-resolution PNG charts (<code>300 DPI</code>) and download either
-Table 1 (<code>herdr_results_*.csv</code>) or Table 2
-(<code>herdr_product_intensities_*.csv</code>).</li>
-<li>
-<strong>Back up your session
-(<code>Step 4: Downloads</code>):</strong> Click <strong>Download Input
-Data (ZIP)</strong> to bundle all your edited CSV tables into a ZIP
-archive that you can re-upload in future sessions.</li>
-</ul>
+<li>Toggle between <strong>Table 1: Total Inventory</strong> and
+<strong>Table 2: Product &amp; Protein Intensities</strong> below the
+chart.</li>
+<li>Export figures via <strong>Download Chart</strong>
+(<code>300 DPI</code> PNG) in the Results tab and result tables via
+<strong>1. Download Results</strong> in the sidebar.</li>
+</ol>
+<p><strong>Saving your session:</strong> On the hosted web app, edits
+stay in browser memory only. Use <strong>2. Download Input Data
+(ZIP)</strong> in the sidebar before closing or refreshing the tab so
+you can reload your scenario later.</p>
+<p>For methodology details, upstream feed databases, or adding custom
+ingredients, see <a href="Feed_and_Land_Use.html">Feed Footprint, Land
+Use &amp; Custom Ingredients</a> and <a href="Theoretical_basis.html">Methodology (Theoretical Basis)</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
