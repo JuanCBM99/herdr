@@ -107,11 +107,6 @@ calculate_DMI <- function(saveoutput = TRUE, data_dir = "user_data",
       DMI_kgday, DMI_bw_pct
     )
 
-  if (isTRUE(saveoutput)) {
-    if (!dir.exists("output")) dir.create("output")
-    readr::write_csv(final_DMI, "output/DMI_report.csv")
-    message("[herdr] Saved DMI report to output/DMI_report.csv")
-  }
-
-  return(final_DMI)
+  herdr_save_output(final_DMI, "output/DMI_report.csv", saveoutput)
+  final_DMI
 }

@@ -151,12 +151,6 @@ calculate_ge <- function(saveoutput = TRUE, data_dir = "user_data",
       farm_id, region, subregion, animal_tag, animal_type, animal_subtype,
       NEm_MJday, NEa_MJday, NEg_MJday, NEl_MJday, NEwork_MJday, NEpregnancy_MJday, NEwool_MJday, GE_MJday, DE_pct, REM, REG
     )
-  # --- 6. Save Output ---
-  if (isTRUE(saveoutput)) {
-    if (!dir.exists("output")) dir.create("output")
-    readr::write_csv(results, "output/ge_result.csv")
-    message("[herdr] Saved output to output/ge_result.csv")
-  }
-
-  return(results)
+  herdr_save_output(results, "output/ge_result.csv", saveoutput)
+  results
 }

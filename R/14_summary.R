@@ -96,12 +96,8 @@ generate_impact_assessment <- function(automatic_cycle = FALSE,
   attr(intensities_df, "gwp_report") <- gwp_choice
   attr(intensities_df, "gwp_factors") <- gwp_vals
 
-  if (saveoutput) {
-    if (!dir.exists("output")) dir.create("output")
-    readr::write_csv(totals_df, "output/total_emissions_and_land_use.csv")
-    readr::write_csv(intensities_df, "output/product_intensities.csv")
-    message("[herdr] Reports saved to output/total_emissions_and_land_use.csv and output/product_intensities.csv")
-  }
+  herdr_save_output(totals_df, "output/total_emissions_and_land_use.csv", saveoutput)
+  herdr_save_output(intensities_df, "output/product_intensities.csv", saveoutput)
 
   results <- list(
     totals = totals_df,
@@ -121,6 +117,8 @@ generate_impact_assessment <- function(automatic_cycle = FALSE,
 #' @noRd
 assemble_cohort_inventory <- function(automatic_cycle, farm_country, year, data_dir,
                                       ch4_factor, n2o_factor) {
+  herdr_validate_inputs(data_dir, automatic_cycle = automatic_cycle)
+
   # Cohort key keeps animal_tag separate until enterprise-level allocation in Table 2
   join_keys <- c("farm_id", "region", "subregion", "animal_tag", "animal_type", "animal_subtype")
 

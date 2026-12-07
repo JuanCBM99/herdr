@@ -107,12 +107,7 @@ herdr_calculate_N2O_indirect <- function(mode = c("volatilization", "leaching"),
       N_excreted_kgheadyear, dplyr::all_of(c(frac_col, ef_col, loss_col, n2o_col))
     )
 
-  if (isTRUE(saveoutput)) {
-    if (!dir.exists("output")) dir.create("output")
-    readr::write_csv(results, out_file)
-    message(sprintf("[herdr] Saved output to %s", out_file))
-  }
-
+  herdr_save_output(results, out_file, saveoutput)
   results
 }
 

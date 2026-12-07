@@ -93,12 +93,6 @@ calculate_CH4_manure <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
       EF_kgyear, population, total_CH4_mm_kgyear
     )
 
-  # --- 6. Save Output ---
-  if (isTRUE(saveoutput)) {
-    if (!dir.exists("output")) dir.create("output")
-    readr::write_csv(results, "output/CH4_manure.csv")
-    message("[herdr] Saved methane results to output/CH4_manure.csv")
-  }
-
-  return(results)
+  herdr_save_output(results, "output/CH4_manure.csv", saveoutput)
+  results
 }

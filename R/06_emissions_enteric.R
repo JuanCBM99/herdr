@@ -112,12 +112,6 @@ calculate_emissions_enteric <- function(automatic_cycle = FALSE, saveoutput = TR
       DE_pct, NDF_pct, GE_MJday, Ym_pct, EF_kgheadyear, population, total_CH4_enteric_Ggyear
     )
 
-  # --- 5. Save Results ---
-  if (isTRUE(saveoutput) && nrow(results) > 0) {
-    if (!dir.exists("output")) dir.create("output")
-    readr::write_csv(results, "output/enteric_emissions.csv")
-    message("[herdr] Saved output to output/enteric_emissions.csv")
-  }
-
-  return(results)
+  herdr_save_output(results, "output/enteric_emissions.csv", saveoutput, skip_empty = TRUE)
+  results
 }

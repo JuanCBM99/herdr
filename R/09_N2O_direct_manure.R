@@ -284,12 +284,6 @@ calculate_N2O_direct_manure <- function(automatic_cycle = FALSE, saveoutput = TR
       N_intake_kgheadday, N_retention_kg_day, N_excreted_kgheadyear, EF3, population, direct_N2O_kgyear
     )
 
-  # --- 6. Save Output ---
-  if (isTRUE(saveoutput)) {
-    if (!dir.exists("output")) dir.create("output")
-    readr::write_csv(results, "output/N2O_direct_manure.csv")
-    message("[herdr] Saved output to output/N2O_direct_manure.csv")
-  }
-
-  return(results)
+  herdr_save_output(results, "output/N2O_direct_manure.csv", saveoutput)
+  results
 }

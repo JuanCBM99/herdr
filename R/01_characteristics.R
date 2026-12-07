@@ -259,11 +259,6 @@ calculate_weighted_variable <- function(saveoutput = TRUE, data_dir = "user_data
       swine_ME_kcal_kg, swine_DE_kcal_kg, poultry_ME_kcal_kg
     )
 
-  if (isTRUE(saveoutput)) {
-    if (!dir.exists("output")) dir.create("output")
-    readr::write_csv(results, "output/weighted_nutritional_variables.csv")
-    message("[herdr] Saved nutritional variables to output/weighted_nutritional_variables.csv")
-  }
-
-  return(results)
+  herdr_save_output(results, "output/weighted_nutritional_variables.csv", saveoutput)
+  results
 }

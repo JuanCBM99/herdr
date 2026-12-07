@@ -48,42 +48,10 @@ calculate_production <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
 
   # Consolidate Definitions
   if (nrow(ruminants) > 0) {
-    if (!"production_role" %in% names(ruminants)) {
-      stop(paste0(
-        "Data Error: Missing required column 'production_role' in '", ruminants_file,
-        "'. Valid options: 'mature', 'replacement', 'growing', 'slaughter'."
-      ), call. = FALSE)
-    }
-    ruminants$production_role <- tolower(trimws(as.character(ruminants$production_role)))
-    ruminants$animal_subtype <- tolower(trimws(as.character(ruminants$animal_subtype)))
+    ruminants <- herdr_validate_definitions(ruminants, "ruminant", ruminants_file)
 
-    active_rum <- ruminants[!is.na(ruminants$animal_type) & trimws(as.character(ruminants$animal_type)) != "", , drop = FALSE]
-    if (nrow(active_rum) > 0) {
-      bad_role <- active_rum$animal_tag[is.na(active_rum$production_role) | !active_rum$production_role %in% c("mature", "replacement", "growing", "slaughter")]
-      if (length(bad_role) > 0) {
-        stop(paste0(
-          "Data Error: Invalid 'production_role' in '", ruminants_file, "' for cohort(s): ",
-          paste(unique(bad_role), collapse = ", "),
-          ". Must be strictly 'mature', 'replacement', 'growing', or 'slaughter'."
-        ), call. = FALSE)
-      }
-      bad_sub <- active_rum$animal_tag[is.na(active_rum$animal_subtype) | !active_rum$animal_subtype %in% c("dairy", "meat")]
-      if (length(bad_sub) > 0) {
-        stop(paste0(
-          "Data Error: Invalid 'animal_subtype' in '", ruminants_file, "' for cohort(s): ",
-          paste(unique(bad_sub), collapse = ", "),
-          ". Must be strictly 'dairy' or 'meat'."
-        ), call. = FALSE)
-      }
-    }
-
-    if (!"protein_content_pct" %in% names(ruminants)) {
-      ruminants$protein_content_pct <- 0
-    }
-
-    if (!"replacement_rate" %in% names(ruminants)) {
-      ruminants$replacement_rate <- NA_real_
-    }
+    if (!"protein_content_pct" %in% names(ruminants)) ruminants$protein_content_pct <- 0
+    if (!"replacement_rate" %in% names(ruminants)) ruminants$replacement_rate <- NA_real_
 
     ruminants_clean <- ruminants %>%
       dplyr::select(dplyr::all_of(join_keys), animal_type, animal_subtype, milk_yield_kg_year, fat_content_pct, protein_content_pct, wool_yield_kg_year, production_role, replacement_rate) %>%
@@ -98,50 +66,9 @@ calculate_production <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
   }
 
   if (nrow(monogastrics) > 0) {
-    if (!"production_role" %in% names(monogastrics)) {
-      stop(paste0(
-        "Data Error: Missing required column 'production_role' in '", monogastrics_file,
-        "'. Valid options: 'mature', 'replacement', 'growing', 'slaughter'."
-      ), call. = FALSE)
-    }
-    monogastrics$production_role <- tolower(trimws(as.character(monogastrics$production_role)))
-    monogastrics$animal_subtype <- tolower(trimws(as.character(monogastrics$animal_subtype)))
-
-    active_mono <- monogastrics[!is.na(monogastrics$animal_type) & trimws(as.character(monogastrics$animal_type)) != "", , drop = FALSE]
-    if (nrow(active_mono) > 0) {
-      bad_role_m <- active_mono$animal_tag[is.na(active_mono$production_role) | !active_mono$production_role %in% c("mature", "replacement", "growing", "slaughter")]
-      if (length(bad_role_m) > 0) {
-        stop(paste0(
-          "Data Error: Invalid 'production_role' in '", monogastrics_file, "' for cohort(s): ",
-          paste(unique(bad_role_m), collapse = ", "),
-          ". Must be strictly 'mature', 'replacement', 'growing', or 'slaughter'."
-        ), call. = FALSE)
-      }
-      a_type_m <- tolower(trimws(as.character(active_mono$animal_type)))
-      bad_swine <- active_mono$animal_tag[a_type_m == "swine" & (is.na(active_mono$animal_subtype) | active_mono$animal_subtype != "meat")]
-      if (length(bad_swine) > 0) {
-        stop(paste0(
-          "Data Error: Invalid 'animal_subtype' in '", monogastrics_file, "' for swine cohort(s): ",
-          paste(unique(bad_swine), collapse = ", "),
-          ". For swine, 'animal_subtype' must be strictly 'meat'."
-        ), call. = FALSE)
-      }
-      bad_poultry <- active_mono$animal_tag[a_type_m == "poultry" & (is.na(active_mono$animal_subtype) | !active_mono$animal_subtype %in% c("meat", "layer"))]
-      if (length(bad_poultry) > 0) {
-        stop(paste0(
-          "Data Error: Invalid 'animal_subtype' in '", monogastrics_file, "' for poultry cohort(s): ",
-          paste(unique(bad_poultry), collapse = ", "),
-          ". For poultry, 'animal_subtype' must be strictly 'meat' or 'layer'."
-        ), call. = FALSE)
-      }
-    }
-
-    # Calculate daily egg mass internally for egg yield: (eggs_per_year / 365) * egg_weight_g
+    monogastrics <- herdr_validate_definitions(monogastrics, "monogastric", monogastrics_file)
     monogastrics$egg_mass_g_day <- herdr_calc_egg_mass_g_day(monogastrics)
-
-    if (!"replacement_rate" %in% names(monogastrics)) {
-      monogastrics$replacement_rate <- NA_real_
-    }
+    if (!"replacement_rate" %in% names(monogastrics)) monogastrics$replacement_rate <- NA_real_
 
     monogastrics_clean <- monogastrics %>%
       dplyr::select(dplyr::all_of(join_keys), animal_type, animal_subtype, egg_mass_g_day, production_role, replacement_rate) %>%
@@ -303,12 +230,6 @@ calculate_production <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
       milk_protein_kg, meat_protein_kg, egg_protein_kg, total_protein_kg, total_HDP_kg
     )
 
-  # --- 4. Save output file ---
-  if (isTRUE(saveoutput)) {
-    if (!dir.exists("output")) dir.create("output")
-    readr::write_csv(results, "output/production.csv")
-    message("[herdr] Production report saved to output/production.csv")
-  }
-
-  return(results)
+  herdr_save_output(results, "output/production.csv", saveoutput)
+  results
 }

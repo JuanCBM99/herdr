@@ -68,20 +68,7 @@ calculate_population <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
   # =========================================================================
   # Step 2: Validate Data Integrity and Unify Definitions
   # =========================================================================
-  if (any(census_raw$population < 0, na.rm = TRUE)) {
-    stop("Critical Error: Negative population values found in 'livestock_census.csv'.")
-  }
-
-  if (!automatic_cycle) {
-    dup_idx <- duplicated(census_raw[, c("farm_id", "region", "subregion", "animal_tag"), drop = FALSE])
-    if (any(dup_idx)) {
-      stop(
-        "Data Error: Duplicate cohort keys (farm_id, region, subregion, animal_tag) found in 'livestock_census.csv': ",
-        paste(unique(census_raw$animal_tag[dup_idx]), collapse = ", "), ".",
-        call. = FALSE
-      )
-    }
-  }
+  herdr_validate_census(census_raw, automatic_cycle = automatic_cycle)
 
   def_cols <- c("farm_id", "animal_tag", "region", "subregion", "animal_type", "animal_subtype")
   unified_definitions <- dplyr::bind_rows(
@@ -240,14 +227,6 @@ calculate_population <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
     dplyr::select(farm_id, region, subregion, animal_tag, animal_type, animal_subtype, population) %>%
     dplyr::filter(population > 0)
 
-  # =========================================================================
-  # Step 5: Export and Return
-  # =========================================================================
-  if (saveoutput) {
-    if (!dir.exists("output")) dir.create("output")
-    readr::write_csv(final_result, "output/population_result.csv")
-    message("[herdr] Results saved to output/population_result.csv")
-  }
-
-  return(final_result)
+  herdr_save_output(final_result, "output/population_result.csv", saveoutput)
+  final_result
 }

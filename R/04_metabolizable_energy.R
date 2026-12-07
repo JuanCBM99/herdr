@@ -176,12 +176,6 @@ calculate_monogastric_energy <- function(saveoutput = TRUE, data_dir = "user_dat
       ME_gestation_kcal, ME_lactation_kcal, ME_total_kcal_day
     )
 
-  # 4. Save results to disk
-  if (isTRUE(saveoutput)) {
-    if (!dir.exists("output")) dir.create("output")
-    readr::write_csv(results, "output/monogastric_metabolizable_energy.csv")
-    message("[herdr] Saved phase-isolated monogastric energy to output/monogastric_metabolizable_energy.csv")
-  }
-
-  return(results)
+  herdr_save_output(results, "output/monogastric_metabolizable_energy.csv", saveoutput)
+  results
 }

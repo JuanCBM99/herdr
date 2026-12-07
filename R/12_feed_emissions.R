@@ -234,9 +234,8 @@ calculate_feed_emissions <- function(automatic_cycle = FALSE,
         feed_CO2e_herd_kg, feed_CO2e_fossil_herd_kg, feed_CO2e_luc_herd_kg, feed_water_herd_m3
       )
 
-    readr::write_csv(ingredient_report, "output/feed_emissions_by_ingredient.csv")
-    readr::write_csv(summary_by_animal, "output/feed_emissions_summary.csv")
-    message("[herdr] Feed emission reports saved to 'output/feed_emissions_summary.csv' and 'output/feed_emissions_by_ingredient.csv'")
+    herdr_save_output(ingredient_report, "output/feed_emissions_by_ingredient.csv", TRUE)
+    herdr_save_output(summary_by_animal, "output/feed_emissions_summary.csv", TRUE)
   }
 
   summary_by_animal

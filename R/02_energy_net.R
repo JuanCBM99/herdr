@@ -53,11 +53,8 @@ calculate_NEm <- function(saveoutput = TRUE, data_dir = "user_data",
     ) %>%
     dplyr::select(farm_id, region, subregion, animal_tag, animal_type, animal_subtype, NEm_MJday)
 
-  if (isTRUE(saveoutput)) {
-    if (!dir.exists("output")) dir.create("output")
-    readr::write_csv(results, "output/NEm_result.csv")
-  }
-  return(results)
+  herdr_save_output(results, "output/NEm_result.csv", saveoutput)
+  results
 }
 
 #' Calculate Net Energy for Activity (NEa)
@@ -124,11 +121,8 @@ calculate_NEa <- function(saveoutput = TRUE, data_dir = "user_data", nem_df = NU
     # --- 3. Final Selection ---
     dplyr::select(farm_id, region, subregion, animal_tag, animal_type, animal_subtype, NEa_MJday)
 
-  if (isTRUE(saveoutput)) {
-    if (!dir.exists("output")) dir.create("output")
-    readr::write_csv(results, "output/NEa_result.csv")
-  }
-  return(results)
+  herdr_save_output(results, "output/NEa_result.csv", saveoutput)
+  results
 }
 
 #' Calculate Net Energy for Growth (NEg)
@@ -219,11 +213,7 @@ calculate_NEg <- function(saveoutput = TRUE, data_dir = "user_data",
     # --- 4. Final Selection ---
     dplyr::select(farm_id, region, subregion, animal_tag, animal_type, animal_subtype, NEg_MJday)
 
-  if (isTRUE(saveoutput)) {
-    if (!dir.exists("output")) dir.create("output")
-    readr::write_csv(results, "output/NEg_result.csv")
-    message("[herdr] Results saved to output/NEg_result.csv")
-  }
+  herdr_save_output(results, "output/NEg_result.csv", saveoutput)
 
   return(results)
 }
@@ -273,11 +263,8 @@ calculate_NEl <- function(saveoutput = TRUE, data_dir = "user_data", categories 
     # --- 3. Final Selection ---
     dplyr::select(farm_id, region, subregion, animal_tag, animal_type, animal_subtype, NEl_MJday)
 
-  if (isTRUE(saveoutput)) {
-    if (!dir.exists("output")) dir.create("output")
-    readr::write_csv(results, "output/NEl_result.csv")
-  }
-  return(results)
+  herdr_save_output(results, "output/NEl_result.csv", saveoutput)
+  results
 }
 
 #' Calculate Net Energy for Work (NE_work)
@@ -327,11 +314,7 @@ calculate_NE_work <- function(saveoutput = TRUE, data_dir = "user_data", nem_df 
     )
 
   # --- 4. Save Output ---
-  if (isTRUE(saveoutput)) {
-    if (!dir.exists("output")) dir.create("output")
-    readr::write_csv(results, "output/NE_work_result.csv")
-    message("[herdr] Saved output to output/NE_work_result.csv")
-  }
+  herdr_save_output(results, "output/NE_work_result.csv", saveoutput)
 
   return(results)
 }
@@ -375,11 +358,8 @@ calculate_NE_wool <- function(saveoutput = TRUE, data_dir = "user_data", categor
     # --- 3. Final Selection ---
     dplyr::select(farm_id, region, subregion, animal_tag, animal_type, animal_subtype, NEwool_MJday)
 
-  if (isTRUE(saveoutput)) {
-    if (!dir.exists("output")) dir.create("output")
-    readr::write_csv(results, "output/NE_wool_result.csv")
-  }
-  return(results)
+  herdr_save_output(results, "output/NE_wool_result.csv", saveoutput)
+  results
 }
 
 #' Calculate Net Energy for Pregnancy (NE_pregnancy)
@@ -476,9 +456,6 @@ calculate_NE_pregnancy <- function(saveoutput = TRUE, data_dir = "user_data", ne
     # --- 3. Final Selection ---
     dplyr::select(farm_id, region, subregion, animal_tag, animal_type, animal_subtype, NEpregnancy_MJday)
 
-  if (isTRUE(saveoutput)) {
-    if (!dir.exists("output")) dir.create("output")
-    readr::write_csv(results, "output/NE_pregnancy_result.csv")
-  }
-  return(results)
+  herdr_save_output(results, "output/NE_pregnancy_result.csv", saveoutput)
+  results
 }

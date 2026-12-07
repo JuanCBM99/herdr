@@ -80,12 +80,6 @@ calculate_vs <- function(urinary_energy = 0.04, saveoutput = TRUE, data_dir = "u
       GE_MJday, DE_pct, ASH_pct, GE_feed_kcal_kg, poultry_ME_kcal_kg, swine_DE_kcal_kg, DMI_kgday, VS_kgday
     )
 
-  # --- 5. Export Execution ---
-  if (isTRUE(saveoutput)) {
-    if (!dir.exists("output")) dir.create("output")
-    readr::write_csv(results, "output/VS.csv")
-    message("[herdr] Saved output to output/VS.csv")
-  }
-
-  return(results)
+  herdr_save_output(results, "output/VS.csv", saveoutput)
+  results
 }
