@@ -343,7 +343,7 @@ Nitrogen retention represents the fraction of nitrogen retained in animal produc
 
 ##### Cattle
 
-Milk protein concentration is taken from `protein_content_pct` in `ruminant_definitions.csv`, or estimated via IPCC regression if omitted:
+Milk protein concentration is taken from `protein_content_pct` in `ruminant_definitions.csv`. When omitted or set to `0`, cattle use the IPCC fat regression below, while dairy sheep and goats fall back to GLEAM species defaults (`5.8%` and `3.4%`, respectively):
 
 $$Milk_{protein} = 1.9 + 0.4 \times Fat_{content}$$
 

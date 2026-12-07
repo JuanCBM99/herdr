@@ -19,7 +19,7 @@
   - Added dynamic grouping selector supporting species (`animal_type`) and production subtype (`animal_subtype`) alongside cohort and regional keys.
   - Symmetrical 2-level impact selection: primary choice of Impact Category (Carbon GHG, Land Use, Water Deprivation, Overview, Protein Efficiency FCR & EPCR DIAAS) followed by Functional Unit and Commercial Product subselector applied uniformly across Carbon, Land, and Water.
   - Interactive preview table with sorted column previews and CSV/PNG download handlers.
-- **User-Defined Milk Protein Percentage (`protein_content_pct`)**: Added support for entering explicit milk crude protein percentage in `ruminant_definitions.csv` alongside `fat_content_pct` (particularly relevant for dairy sheep and goats where fat:protein ratios diverge from cattle), while maintaining automatic fallback to IPCC fat regression when omitted or set to 0.
+- **User-Defined Milk Protein Percentage (`protein_content_pct`)**: Added support for entering explicit milk crude protein percentage in `ruminant_definitions.csv` alongside `fat_content_pct` (particularly relevant for dairy sheep and goats where fat:protein ratios diverge from cattle), falling back to the IPCC fat regression (`1.9 + 0.4 * fat`) for cattle and GLEAM species defaults for sheep (5.8%) and goats (3.4%) when omitted or set to 0.
 
 ## Bug Fixes and Improvements
 - **Swine enteric CH4 (`calculate_emissions_enteric`)**: Replaced the liveweight-scaled factor (`1.5 * (W/72)^0.75`, not an IPCC method) with the fixed IPCC 2019 Refinement Tier 1 factor of 1.5 kg CH4/head/year for high productivity systems (Vol 4, Ch 10, Table 10.10 and Eq. 10.19). Swine enteric emissions no longer depend on `livestock_weights.csv`. Results change for swine with liveweight below 72 kg (e.g. ~1.40 to 1.5 kg CH4/head/year for fattening pigs).
@@ -36,7 +36,11 @@
 - Standardized forage data lookup in `R/utils.R`, deprecating legacy `fao_forages.parquet` in favor of bundled `forages.parquet`.
 - Fully registered package global variables to ensure 0 errors, 0 warnings, and 0 notes under `R CMD check --as-cran`.
 - **Beef Growing/Fattening Split & `growing` Cohort Role**: Added `growing` as a first-class `production_role` across `calculate_population_cattle()`, `calculate_production()`, `generate_impact_assessment()`, and the Shiny UI so intermediate cohorts (such as `beef_calves_*` transitioning to `beef_fattening_*`) are AAP-scaled cleanly and integrated into enterprise pools without direct slaughter exits.
-- Expanded test suite to 705 passing unit test assertions across 29 test suites.
+- **Pre-Publication Scientific Audit & Architecture Hardening**:
+  - Corrected IPCC 2019 `ipcc_mm.csv` factors (`composting | vessel` `MCF_pct` 50 → 0.5%, `daily_spread` `MCF_pct` 0.1/0.5/1.0%, sheep/goat `pasture_range_paddock` `EF3` → 0.003), pruned 320 unsupported cross-species manure rows, and fixed 36 duplicate moisture keys.
+  - Fixed net-exporter stock-drawdown self-sufficiency ratio (`SSR = Inf` when `Production > Total_Import` and `Apparent_Consumption <= 0`), canonicalized case-insensitive country and species matching, restricted bilateral trade loading to active land-requiring crops, and deduplicated upstream joins.
+  - Hardened input validation across both R (`R/validation.R`, `R/io.R`) and Shiny (`inst/app/R/01b_validation.R`): optional `region`/`subregion` columns on cohort CSVs, rejection of negative shares/weights/yields/custom GWP and invalid `b_0` or blank manure allocations, and modularized `R/plots.R`.
+- Expanded test suite to 840 passing unit test assertions across 30 test suites (0 warnings, 0 skips).
 - Consolidated package documentation into 6 core vignettes (`app.Rmd`, `Workflow.Rmd`, `Herd_Demography.Rmd`, `Feed_and_Land_Use.Rmd`, `Technical_reference.Rmd`, `Theoretical_basis.Rmd`) and modernized `README.md`, `pkgdown/index.md`, and `_pkgdown.yml`.
 
 
