@@ -52,6 +52,7 @@ app_dir <- find_app_dir()
 # Source all modular subcomponents into current environment
 source(file.path(app_dir, "R", "00_config.R"), local = TRUE)
 source(file.path(app_dir, "R", "01_helpers.R"), local = TRUE)
+source(file.path(app_dir, "R", "01b_validation.R"), local = TRUE)
 source(file.path(app_dir, "R", "02_ui_sidebar.R"), local = TRUE)
 source(file.path(app_dir, "R", "03_ui_dictionary.R"), local = TRUE)
 source(file.path(app_dir, "R", "04_ui_results.R"), local = TRUE)
