@@ -43,9 +43,7 @@ calculate_population_swine <- function(census_swine, rate_parameters = NULL, def
   rate_parameters <- norm_params$rate_parameters
   definitions <- norm_params$definitions
 
-  # =========================================================================
-  # Step 1: Identify Base Mature Cohorts & Valid Tags
-  # =========================================================================
+  # Identify Base Mature Cohorts & Valid Tags
   valid_swine_tags <- if (!is.null(definitions) && "animal_type" %in% names(definitions)) {
     definitions %>%
       dplyr::filter(tolower(animal_type) == "swine") %>%
@@ -69,9 +67,7 @@ calculate_population_swine <- function(census_swine, rate_parameters = NULL, def
     return(census_swine %>% dplyr::filter(animal_tag %in% valid_swine_tags))
   }
 
-  # =========================================================================
-  # Step 2: Pivot Mature Base Populations (Wide Format)
-  # =========================================================================
+  # Pivot Mature Base Populations (Wide Format)
   base_pops_wide <- census_swine %>%
     dplyr::filter(animal_tag %in% base_tags) %>%
     dplyr::group_by(farm_id, region, subregion, animal_tag) %>%
@@ -82,9 +78,7 @@ calculate_population_swine <- function(census_swine, rate_parameters = NULL, def
     if (!tag %in% names(base_pops_wide)) base_pops_wide[[tag]] <- 0
   }
 
-  # =========================================================================
-  # Step 3: Retrieve Biological & Zootechnical Parameters (Stratum-Aware)
-  # =========================================================================
+  # Retrieve Biological & Zootechnical Parameters (Stratum-Aware)
   weights_df <- herdr_load_weights_df(weights, data_dir)
 
   # 3a. Durations of reproductive cycle, gilt rearing, and fattening period
@@ -106,9 +100,7 @@ calculate_population_swine <- function(census_swine, rate_parameters = NULL, def
                                                   definitions = definitions, rate_parameters = rate_parameters, default_val = 0)
   litter_size  <- ifelse(suckling_def > 0, suckling_def, ifelse(born_def > 0, born_def * 0.85, 12.0))
 
-  # =========================================================================
-  # Step 4: Demographic Modeling Equations
-  # =========================================================================
+  # Demographic Modeling Equations
   calculated_pops <- base_pops_wide %>%
     dplyr::mutate(
       # 4a. Annual weaned piglets pool produced by breeder sows
@@ -130,9 +122,7 @@ calculate_population_swine <- function(census_swine, rate_parameters = NULL, def
     warning("Demographic Warning (Swine): Female replacement demand exceeds female piglets produced. Check litter size (piglets_born/piglets_suckling) vs replacement_rate.")
   }
 
-  # =========================================================================
-  # Step 5: Format, Assemble & Return (Long Format)
-  # =========================================================================
+  # Format, Assemble & Return (Long Format)
   all_pops_long <- calculated_pops %>%
     dplyr::select(
       farm_id, region, subregion,

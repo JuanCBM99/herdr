@@ -38,7 +38,7 @@ calculate_land_use <- function(automatic_cycle = FALSE,
   # FAOSTAT uses Area Codes >= 5000 for regional and other aggregate areas.
   country_area_code_max <- 5000
 
-  # --- 1. Load reference data ---
+  # Load reference data
   fao_crops_path <- herdr_get_fao_crops_path(data_dir)
   if (is.null(fao_crops_path) || !file.exists(fao_crops_path)) {
     stop("Could not locate fao_crops.parquet in '", data_dir, "' or user cache. Please verify your internet connection or supply the file.")
@@ -84,7 +84,7 @@ calculate_land_use <- function(automatic_cycle = FALSE,
     dplyr::select(ingredient, land_type, DM_pct) %>%
     dplyr::distinct(ingredient, .keep_all = TRUE)
 
-  # --- 2. Process yields by country ---
+  # Process yields by country
   yields_combined <- dplyr::bind_rows(
     fao_raw %>% dplyr::select(Area, Item, Value),
     forage_raw %>% dplyr::select(Area, Item, Value)
@@ -126,7 +126,7 @@ calculate_land_use <- function(automatic_cycle = FALSE,
     ) %>%
     dplyr::distinct(ingredient, .keep_all = TRUE)
 
-  # --- 3. Load operational data & Handle Hybrid Country Origins ---
+  # Load operational data & Handle Hybrid Country Origins
   if (is.null(DMI_df)) {
     DMI_df <- suppressMessages(calculate_DMI(saveoutput = FALSE, data_dir = data_dir))
   }
@@ -178,7 +178,7 @@ calculate_land_use <- function(automatic_cycle = FALSE,
 
     fao_items <- unique(stats::na.omit(name_mapping$yield_name))
 
-    # --- 3a. Load global production & trade tables ONCE ---
+    # Load global production & trade tables ONCE
     global_prod_ds <- arrow::open_dataset(fao_crops_path)
     global_prod_filtered <- dplyr::filter(
       global_prod_ds,
@@ -234,7 +234,7 @@ calculate_land_use <- function(automatic_cycle = FALSE,
         )
       )
 
-    # --- 3b. Bounded recursive traceback ---
+    # Bounded recursive traceback
     trace_origin <- function(item, start_country, chain_table,
                              max_hops = max_trace_hops, threshold = ssr_threshold) {
 
@@ -268,7 +268,7 @@ calculate_land_use <- function(automatic_cycle = FALSE,
     resolved_origin <- purrr::map_chr(fao_items, function(it) trace_origin(it, farm_country, chain_table))
     names(resolved_origin) <- fao_items
 
-    # --- 3c. Fallback for unresolved items ---
+    # Fallback for unresolved items
     fallback_yields <- purrr::map_dfr(fao_items, function(it) {
       top_producers <- global_prod %>%
         dplyr::filter(Item == it, Production > 0) %>%
@@ -333,10 +333,9 @@ calculate_land_use <- function(automatic_cycle = FALSE,
   population_df <- population_df %>%
     dplyr::distinct(farm_id, animal_tag, region, subregion, population)
 
-  # --- 4. Validate diet and ingredient shares ---
+  # Validate diet and ingredient shares
   herdr_validate_diet_shares(diet_profiles, diet_ingredients, diet_join_keys = diet_join_keys)
 
-  # --- 5. Merge data and calculate impact ---
   results <- DMI_df %>%
     dplyr::inner_join(diet_profiles, by = diet_join_keys) %>%
     dplyr::inner_join(diet_ingredients, by = diet_join_keys, relationship = "many-to-many") %>%
@@ -409,7 +408,7 @@ calculate_land_use <- function(automatic_cycle = FALSE,
       ha_per_kg = dplyr::if_else(!is.na(dm_yield) & dm_yield > 0, 1 / dm_yield, 0)
     )
 
-  # --- Validate that all consumed ingredients requiring land have yields ---
+  # Validate that all consumed ingredients requiring land have yields
   results <- results %>%
     dplyr::mutate(
       economic_allocation = dplyr::coalesce(economic_allocation, suppressWarnings(as.numeric(alloc_ref)), 1),

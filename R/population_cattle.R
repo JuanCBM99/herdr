@@ -47,9 +47,7 @@ calculate_population_cattle <- function(census_cattle, rate_parameters = NULL, d
   rate_parameters <- norm_params$rate_parameters
   definitions <- norm_params$definitions
 
-  # =========================================================================
-  # Step 1: Identify Base Mature Cohorts & Valid Tags
-  # =========================================================================
+  # Identify Base Mature Cohorts & Valid Tags
   base_tags <- c("mature_beef_bull", "mature_dairy_cattle", "mature_beef_cattle")
 
   present_bases <- intersect(base_tags, census_cattle$animal_tag[census_cattle$population > 0])
@@ -59,9 +57,7 @@ calculate_population_cattle <- function(census_cattle, rate_parameters = NULL, d
 
   weights_df <- herdr_load_weights_df(weights, data_dir)
 
-  # =========================================================================
-  # Step 2: Pivot Mature Base Populations (Wide Format)
-  # =========================================================================
+  # Pivot Mature Base Populations (Wide Format)
   base_pops_wide <- census_cattle %>%
     dplyr::filter(animal_tag %in% base_tags) %>%
     dplyr::group_by(farm_id, region, subregion, animal_tag) %>%
@@ -72,9 +68,7 @@ calculate_population_cattle <- function(census_cattle, rate_parameters = NULL, d
     if (!tag %in% names(base_pops_wide)) base_pops_wide[[tag]] <- 0
   }
 
-  # =========================================================================
-  # Step 3: Retrieve Biological & Zootechnical Parameters (Stratum-Aware)
-  # =========================================================================
+  # Retrieve Biological & Zootechnical Parameters (Stratum-Aware)
   # 3a. Pregnancy rates (priority: definitions pregnancy_rate -> rate_parameters pregnancy_rate -> default)
   dairy_calving <- herdr_resolve_demographic_param(base_pops_wide, "mature_dairy_cattle", "pregnancy_rate",
                                                   definitions = definitions, rate_parameters = rate_parameters, default_val = 0.86)
@@ -103,9 +97,7 @@ calculate_population_cattle <- function(census_cattle, rate_parameters = NULL, d
   beef_yearlings_female_repl_days  <- herdr_resolve_period_days(base_pops_wide, "beef_yearlings_female_replacement",  weights = weights_df, default_days = 365)
   dairy_yearlings_female_repl_days <- herdr_resolve_period_days(base_pops_wide, "dairy_yearlings_female_replacement", weights = weights_df, default_days = 365)
 
-  # =========================================================================
-  # Step 4: Demographic Modeling Equations
-  # =========================================================================
+  # Demographic Modeling Equations
   calculated_pops <- base_pops_wide %>%
     dplyr::mutate(
       # 4a. Annual replacement animals entering rearing to maintain mature stock (head/yr)
@@ -175,9 +167,7 @@ calculate_population_cattle <- function(census_cattle, rate_parameters = NULL, d
     warning("Demographic Warning (Beef Bulls): Male replacement demand exceeds male calves born. Check pregnancy_rate vs replacement_rate.")
   }
 
-  # =========================================================================
-  # Step 5: Format, Assemble & Return (Long Format)
-  # =========================================================================
+  # Format, Assemble & Return (Long Format)
   all_pops_long <- calculated_pops %>%
     dplyr::select(
       farm_id, region, subregion,

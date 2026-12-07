@@ -85,7 +85,7 @@ calculate_monogastric_energy <- function(saveoutput = TRUE, data_dir = "user_dat
         ~ tidyr::replace_na(suppressWarnings(as.numeric(.)), 0)
       ),
 
-      # --- Weight and maintenance parameters ---
+      # Weight and maintenance parameters
       adg_gday = dplyr::if_else(
         productive_period_days > 0 & final_weight_kg > initial_weight_kg,
         ((final_weight_kg - initial_weight_kg) / productive_period_days) * 1000,
@@ -99,7 +99,7 @@ calculate_monogastric_energy <- function(saveoutput = TRUE, data_dir = "user_dat
       ),
       ME_maint_kcal_day = cfi_maintenance * W_metabolic,
 
-      # --- Gestation phase requirements ---
+      # Gestation phase requirements
       gestation_adg_gday = dplyr::if_else(
         sows_gestation_days > 0 & final_weight_kg > initial_weight_kg,
         ((final_weight_kg - initial_weight_kg) / sows_gestation_days) * 1000,
@@ -118,7 +118,7 @@ calculate_monogastric_energy <- function(saveoutput = TRUE, data_dir = "user_dat
       ),
       ME_gestation_phase_daily = ME_conceptus_daily + ME_maternal_reserves_daily,
 
-      # --- Lactation phase requirements ---
+      # Lactation phase requirements
       piglet_adg_gday = dplyr::if_else(
         sows_lactation_days > 0,
         (pmax(0, piglet_weaning_weight_kg - piglet_birth_weight_kg) / sows_lactation_days) * 1000,
@@ -136,7 +136,7 @@ calculate_monogastric_energy <- function(saveoutput = TRUE, data_dir = "user_dat
       ),
       ME_lactation_phase_daily = pmax(0, ME_milk_daily + ME_mobilization_daily),
 
-      # --- Additional requirements (Growth and eggs) ---
+      # Additional requirements (Growth and eggs)
       ME_standard_growth_day = dplyr::case_when(
         tolower(animal_type) == "poultry" ~
           (13.4 * frac_fat_pct * adg_gday) + (12.0 * frac_protein_pct * adg_gday),
@@ -146,7 +146,7 @@ calculate_monogastric_energy <- function(saveoutput = TRUE, data_dir = "user_dat
       ),
       ME_eggs_day = 2 * egg_mass_g_day,
 
-      # --- Weight gestation & lactation phases by their fraction of the reproductive cycle ---
+      # Weight gestation & lactation phases by their fraction of the reproductive cycle
       cycle_days = pmax(productive_period_days, sows_gestation_days + sows_lactation_days),
       gest_weight = dplyr::if_else(
         sows_gestation_days > 0 & sows_lactation_days > 0,
@@ -166,7 +166,7 @@ calculate_monogastric_energy <- function(saveoutput = TRUE, data_dir = "user_dat
       ME_gestation_kcal = ME_gestation_phase_daily * gest_weight,
       ME_lactation_kcal = ME_lactation_phase_daily * lact_weight,
 
-      # --- Total daily energy integration ---
+      # Total daily energy integration
       ME_total_kcal_day = pmax(0, ME_mant_kcal + ME_crec_kcal + ME_eggs_kcal + ME_gestation_kcal + ME_lactation_kcal)
     ) %>%
     # Select final tidy report schema

@@ -20,7 +20,6 @@ calculate_CH4_manure <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
                                  vs_df = NULL, pop_df = NULL) {
   message("Calculating CH4 emissions from manure management...")
 
-  # --- 1. Data Loading ---
   user_manure <- herdr_read_manure_table(file.path(data_dir, "manure_management.csv"))
   ipcc_master <- herdr_read_manure_table(file.path(data_dir, "ipcc_mm.csv"))
   coefficients <- readr::read_csv(file.path(data_dir, "ipcc_coefficients.csv"), show_col_types = FALSE)
@@ -34,12 +33,10 @@ calculate_CH4_manure <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
     pop_df <- suppressMessages(calculate_population(automatic_cycle = automatic_cycle, saveoutput = FALSE, data_dir = data_dir))
   }
 
-  # --- 2. Validations ---
   herdr_validate_manure_systems(user_manure, ipcc_master, coefficients = coefficients, animal_metadata = vs_df)
   herdr_validate_manure_allocation(user_manure)
   herdr_validate_manure_coverage(pop_df, user_manure)
 
-  # --- 3. Processing and Joins ---
   results <- vs_df %>%
     dplyr::select(dplyr::all_of(join_keys), VS_kgday) %>%
     dplyr::left_join(
@@ -76,7 +73,6 @@ calculate_CH4_manure <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
         "climate_moisture", "animal_type", "animal_subtype"
       )
     ) %>%
-    # --- 4. Calculations (IPCC Eq 10.23) ---
     dplyr::mutate(
       dplyr::across(
         c(VS_kgday, population, allocation, B0, MCF_pct),
@@ -85,7 +81,6 @@ calculate_CH4_manure <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
       EF_kgyear = (VS_kgday * 365) * (B0 * 0.67 * MCF_pct / 100 * allocation),
       total_CH4_mm_kgyear = (EF_kgyear * population)
     ) %>%
-    # --- 5. Selection and Rounding ---
     dplyr::select(
       farm_id, region, subregion, animal_tag, animal_type, animal_subtype,
       system_base, system_variant, VS_kgday,

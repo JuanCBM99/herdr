@@ -46,9 +46,7 @@ calculate_population_poultry <- function(census_poultry, rate_parameters = NULL,
   rate_parameters <- norm_params$rate_parameters
   definitions <- norm_params$definitions
 
-  # =========================================================================
-  # Step 1: Identify Base Mature Cohorts & Valid Tags
-  # =========================================================================
+  # Identify Base Mature Cohorts & Valid Tags
   valid_poultry_tags <- if (!is.null(definitions) && "animal_type" %in% names(definitions)) {
     definitions %>%
       dplyr::filter(tolower(animal_type) == "poultry") %>%
@@ -75,9 +73,7 @@ calculate_population_poultry <- function(census_poultry, rate_parameters = NULL,
     return(census_poultry %>% dplyr::filter(animal_tag %in% valid_poultry_tags))
   }
 
-  # =========================================================================
-  # Step 2: Pivot Mature Base Populations (Wide Format)
-  # =========================================================================
+  # Pivot Mature Base Populations (Wide Format)
   adult_census <- census_poultry %>%
     dplyr::filter(animal_tag %in% base_tags)
 
@@ -106,9 +102,7 @@ calculate_population_poultry <- function(census_poultry, rate_parameters = NULL,
     if (!tag %in% names(base_wide)) base_wide[[tag]] <- 0
   }
 
-  # =========================================================================
-  # Step 3: Retrieve Biological & Zootechnical Parameters (Stratum-Aware)
-  # =========================================================================
+  # Retrieve Biological & Zootechnical Parameters (Stratum-Aware)
   weights_df <- herdr_load_weights_df(weights, data_dir)
 
   # 3a. Durations of productive laying cycles and rearing periods
@@ -144,9 +138,7 @@ calculate_population_poultry <- function(census_poultry, rate_parameters = NULL,
   free_range_repl_rate       <- ifelse(free_range_repl_rate_def >= 0, free_range_repl_rate_def,
                                        ifelse(free_range_laying_days > 0, 365 / free_range_laying_days, 1.0))
 
-  # =========================================================================
-  # Step 4: Demographic Modeling Equations
-  # =========================================================================
+  # Demographic Modeling Equations
   calculated <- base_wide %>%
     dplyr::mutate(
       # 4a. Annual replacement pullets required for laying and breeding flocks
@@ -165,9 +157,7 @@ calculate_population_poultry <- function(census_poultry, rate_parameters = NULL,
       )
     )
 
-  # =========================================================================
-  # Step 5: Format, Assemble & Return (Long Format)
-  # =========================================================================
+  # Format, Assemble & Return (Long Format)
   gen_select_cols <- c(
     grouped_keys,
     base_tags,

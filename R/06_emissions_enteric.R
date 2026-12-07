@@ -23,7 +23,6 @@ calculate_emissions_enteric <- function(automatic_cycle = FALSE, saveoutput = TR
                                         diet_vars = NULL, ge_df = NULL, pop_df = NULL) {
   message("Calculating enteric fermentation emissions...")
 
-  # --- 1. Data Loading and Propagation ---
   if (is.null(diet_vars)) diet_vars <- suppressMessages(calculate_weighted_variable(saveoutput = FALSE, data_dir = data_dir))
   if (is.null(ge_df)) ge_df <- suppressMessages(calculate_ge(saveoutput = FALSE, data_dir = data_dir, de_df = diet_vars))
   if (is.null(pop_df)) pop_df <- suppressMessages(calculate_population(automatic_cycle = automatic_cycle, saveoutput = FALSE, data_dir = data_dir))
@@ -47,7 +46,6 @@ calculate_emissions_enteric <- function(automatic_cycle = FALSE, saveoutput = TR
 
   join_keys <- c("farm_id", "region", "subregion", "animal_tag", "animal_type", "animal_subtype")
 
-  # --- 2. Processing Pipeline: Merge Energy and Population ---
   results <- diet_vars %>%
     dplyr::left_join(
       ge_df %>% dplyr::select(dplyr::all_of(join_keys), GE_MJday),
@@ -68,7 +66,7 @@ calculate_emissions_enteric <- function(automatic_cycle = FALSE, saveoutput = TR
   }
 
   results <- results %>%
-    # --- 3. Ym and Emission Factor Calculations (IPCC Tier 2 for ruminants, Tier 1 for swine) ---
+    # Ym and Emission Factor Calculations (IPCC Tier 2 for ruminants, Tier 1 for swine)
     dplyr::mutate(
       dplyr::across(c(DE_pct, NDF_pct, GE_MJday, population), ~ tidyr::replace_na(suppressWarnings(as.numeric(.)), 0)),
       milk_yield_kg_year = if ("milk_yield_kg_year" %in% names(.)) tidyr::replace_na(suppressWarnings(as.numeric(milk_yield_kg_year)), 0) else 0,
@@ -106,7 +104,6 @@ calculate_emissions_enteric <- function(automatic_cycle = FALSE, saveoutput = TR
       ),
       total_CH4_enteric_Ggyear = EF_kgheadyear * (population / 1e6)
     ) %>%
-    # --- 4. Final Cleanup ---
     dplyr::select(
       dplyr::all_of(join_keys),
       DE_pct, NDF_pct, GE_MJday, Ym_pct, EF_kgheadyear, population, total_CH4_enteric_Ggyear

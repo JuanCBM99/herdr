@@ -23,7 +23,6 @@ calculate_N2O_direct_manure <- function(automatic_cycle = FALSE, saveoutput = TR
                                         ge_df = NULL, cp_df = NULL, pop_df = NULL, neg_df = NULL, dmi_df = NULL) {
   message("Calculating direct N2O emissions from manure...")
 
-  # --- 1. Data Loading ---
   cat_csv <- herdr_read_input_csv(
     file.path(data_dir, "ruminant_definitions.csv"),
     optional = TRUE,
@@ -66,12 +65,11 @@ calculate_N2O_direct_manure <- function(automatic_cycle = FALSE, saveoutput = TR
 
   join_keys <- c("farm_id", "region", "subregion", "animal_tag", "animal_type", "animal_subtype")
 
-  # --- 2. Validations ---
   herdr_validate_manure_systems(user_manure, ipcc_master, animal_metadata = ge_df)
   herdr_validate_manure_allocation(user_manure)
   herdr_validate_manure_coverage(pop_df, user_manure)
 
-  # --- 3. Master Dataset Construction & Joins ---
+  # Master Dataset Construction & Joins
 
   results <- ge_df %>%
     dplyr::select(dplyr::all_of(join_keys), GE_MJday) %>%
@@ -155,7 +153,6 @@ calculate_N2O_direct_manure <- function(automatic_cycle = FALSE, saveoutput = TR
             "; assuming 0 direct manure N2O.", call. = FALSE)
   }
 
-  # --- 4. Calculations ---
   results <- results %>%
     dplyr::mutate(
       dplyr::across(
@@ -215,7 +212,7 @@ calculate_N2O_direct_manure <- function(automatic_cycle = FALSE, saveoutput = TR
         (GE_MJday / 18.45) * (CP_pct / 100 / 6.25)
       ),
 
-      # --- Unified Daily Nitrogen Retention Switch (kg N / animal / day) ---
+      # Unified Daily Nitrogen Retention Switch (kg N / animal / day)
       N_retention_kg_day = dplyr::case_when(
         # Poultry lifecycle retention rate (Layers)
         tolower(animal_type) == "poultry" & egg_mass_g_day > 0 ~
@@ -275,7 +272,7 @@ calculate_N2O_direct_manure <- function(automatic_cycle = FALSE, saveoutput = TR
     )
   }
 
-  # --- 5. Final Formatting ---
+  # Final Formatting
   results <- results %>%
     dplyr::select(
       dplyr::all_of(join_keys),

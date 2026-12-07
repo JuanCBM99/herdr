@@ -40,9 +40,7 @@ calculate_population <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
 
   message("Calculating Total Population...")
 
-  # =========================================================================
-  # Step 1: Load Input Tables Safely
-  # =========================================================================
+  # Load Input Tables Safely
   census_raw <- herdr_read_input_csv(file.path(data_dir, "livestock_census.csv"))
 
   rum_file <- file.path(data_dir, "ruminant_definitions.csv")
@@ -65,9 +63,7 @@ calculate_population <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
     NULL
   }
 
-  # =========================================================================
-  # Step 2: Validate Data Integrity and Unify Definitions
-  # =========================================================================
+  # Validate Data Integrity and Unify Definitions
   herdr_validate_census(census_raw, automatic_cycle = automatic_cycle)
 
   def_cols <- c("farm_id", "animal_tag", "region", "subregion", "animal_type", "animal_subtype")
@@ -82,9 +78,7 @@ calculate_population <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
       by = c("farm_id", "animal_tag", "region", "subregion")
     )
 
-  # =========================================================================
-  # Step 3: Handle Demographic Modeling Dispatch
-  # =========================================================================
+  # Handle Demographic Modeling Dispatch
   if (!automatic_cycle) {
     # Manual Mode: pass through census data as declared by the user
     final_pop_raw <- census_base
@@ -152,9 +146,7 @@ calculate_population <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
     final_pop_raw <- dplyr::bind_rows(results_list)
   }
 
-  # =========================================================================
-  # Step 4: Consolidate Metadata (animal_type, animal_subtype)
-  # =========================================================================
+  # Consolidate Metadata (animal_type, animal_subtype)
   # Canonical definitions guarantee consistent metadata for auto-modeled cohorts
   canonical_metadata <- tibble::tribble(
     ~animal_tag, ~animal_type, ~animal_subtype,

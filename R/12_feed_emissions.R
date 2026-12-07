@@ -27,7 +27,7 @@ calculate_feed_emissions <- function(automatic_cycle = FALSE,
 
   message("[herdr] Calculating feed environmental footprint (GHG & water)...")
 
-  # --- 1. Load Reference Datasets ---
+  # Load Reference Datasets
   ecoalim_path <- herdr_get_ecoalim_path(data_dir)
   if (is.null(ecoalim_path) || !file.exists(ecoalim_path)) {
     stop("Could not locate ecoalim.parquet in '", data_dir, "' or package extdata.")
@@ -46,7 +46,7 @@ calculate_feed_emissions <- function(automatic_cycle = FALSE,
   }
   feed_chars_raw <- readr::read_csv(feed_chars_path, show_col_types = FALSE)
 
-  # --- 2. Clean Reference Tables ---
+  # Clean Reference Tables
   feed_chars <- feed_chars_raw %>%
     dplyr::filter(!is.na(ingredient)) %>%
     dplyr::mutate(DM_pct = suppressWarnings(as.numeric(DM_pct))) %>%
@@ -80,7 +80,7 @@ calculate_feed_emissions <- function(automatic_cycle = FALSE,
       ef_water = `Water use (m3 depriv.)`
     )
 
-  # --- 3. Load Upstream Operational Data ---
+  # Load Upstream Operational Data
   if (is.null(DMI_df)) {
     DMI_df <- suppressMessages(calculate_DMI(saveoutput = FALSE, data_dir = data_dir))
   }
@@ -103,10 +103,10 @@ calculate_feed_emissions <- function(automatic_cycle = FALSE,
   diet_ingredients_raw <- norm_diets$ingredients
   diet_join_keys <- norm_diets$diet_join_keys
 
-  # --- 3.1 Validate Diet Categories and Ingredient Shares ---
+  # 1 Validate Diet Categories and Ingredient Shares
   herdr_validate_diet_shares(diet_profiles, diet_ingredients_raw, diet_join_keys = diet_join_keys)
 
-  # --- 4. Merge Diets, Characteristics, Population and ECOALIM Factors ---
+  # Merge Diets, Characteristics, Population and ECOALIM Factors
   pop_join_keys <- intersect(names(DMI_df), names(population_df))
   pop_join_keys <- pop_join_keys[!pop_join_keys %in% c("population", "n_heads", "n_standing_places")]
 
@@ -163,7 +163,7 @@ calculate_feed_emissions <- function(automatic_cycle = FALSE,
     )
   }
 
-  # --- 5. Calculate Feed Consumption and Footprints ---
+  # Calculate Feed Consumption and Footprints
   calc <- joined %>%
     dplyr::mutate(
       DM_pct = dplyr::case_when(
@@ -198,7 +198,7 @@ calculate_feed_emissions <- function(automatic_cycle = FALSE,
       feed_water_herd_m3 = annual_fresh_kg_herd * dplyr::coalesce(ef_water, 0)
     )
 
-  # --- 6. Aggregate Summary by Animal Tag ---
+  # Aggregate Summary by Animal Tag
   summary_by_animal <- calc %>%
     dplyr::group_by(farm_id, region, subregion, animal_tag, animal_type, animal_subtype, population) %>%
     dplyr::summarise(
@@ -215,7 +215,6 @@ calculate_feed_emissions <- function(automatic_cycle = FALSE,
       feed_water_per_head_year = dplyr::if_else(population > 0, feed_water_m3_year / population, 0)
     )
 
-  # --- 7. Save Output Reports if Requested ---
   if (saveoutput) {
     if (!dir.exists("output")) dir.create("output", recursive = TRUE)
 

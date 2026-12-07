@@ -19,7 +19,6 @@ calculate_NEm <- function(saveoutput = TRUE, data_dir = "user_data",
                           weights = NULL, categories = NULL, coefficients = NULL, validate = TRUE) {
   message("Calculating Net Energy for Maintenance (NEm)...")
 
-  # --- 1. Data Loading from user_data ---
   if (is.null(weights)) weights <- herdr_read_input_csv(file.path(data_dir, "livestock_weights.csv"))
   if (is.null(categories)) categories <- herdr_read_input_csv(file.path(data_dir, "ruminant_definitions.csv"), optional = TRUE)
   if (is.null(coefficients)) coefficients <- readr::read_csv(file.path(data_dir, "ipcc_coefficients.csv"), show_col_types = FALSE)
@@ -34,7 +33,6 @@ calculate_NEm <- function(saveoutput = TRUE, data_dir = "user_data",
     ))
   }
 
-  # --- 2. Calculation Pipeline ---
   results <- weights %>%
     dplyr::left_join(
       categories %>%
@@ -75,7 +73,6 @@ calculate_NEa <- function(saveoutput = TRUE, data_dir = "user_data", nem_df = NU
                           weights = NULL, categories = NULL, coefficients = NULL) {
   message("Calculating Net Energy for Activity (NEa)...")
 
-  # --- 1. Data Loading ---
   if (is.null(weights)) weights <- herdr_read_input_csv(file.path(data_dir, "livestock_weights.csv"))
   if (is.null(categories)) categories <- herdr_read_input_csv(file.path(data_dir, "ruminant_definitions.csv"), optional = TRUE)
   if (is.null(coefficients)) coefficients <- readr::read_csv(file.path(data_dir, "ipcc_coefficients.csv"), show_col_types = FALSE)
@@ -97,7 +94,6 @@ calculate_NEa <- function(saveoutput = TRUE, data_dir = "user_data", nem_df = NU
     dplyr::filter(tolower(coefficient) == "ca") %>%
     dplyr::select(ca_tag = description, ca_value = value)
 
-  # --- 2. Calculation Pipeline ---
   results <- weights %>%
     dplyr::left_join(
       categories %>%
@@ -118,7 +114,6 @@ calculate_NEa <- function(saveoutput = TRUE, data_dir = "user_data", nem_df = NU
         TRUE ~ 0
       )
     ) %>%
-    # --- 3. Final Selection ---
     dplyr::select(farm_id, region, subregion, animal_tag, animal_type, animal_subtype, NEa_MJday)
 
   herdr_save_output(results, "output/NEa_result.csv", saveoutput)
@@ -143,7 +138,6 @@ calculate_NEg <- function(saveoutput = TRUE, data_dir = "user_data",
                           weights = NULL, categories = NULL, coefficients = NULL, validate = TRUE) {
   message("Calculating Net Energy for Growth (NEg)...")
 
-  # --- 1. Data Loading (Robust reading) ---
   if (is.null(weights)) {
     weights <- herdr_read_input_csv(file.path(data_dir, "livestock_weights.csv"))
   } else {
@@ -184,7 +178,6 @@ calculate_NEg <- function(saveoutput = TRUE, data_dir = "user_data",
     dplyr::select(description, value) %>%
     dplyr::distinct()
 
-  # --- 2. Join Pipeline ---
   results <- weights %>%
     dplyr::left_join(
       categories %>% dplyr::select(farm_id, animal_tag, region, subregion, animal_type, animal_subtype, c, a, b),
@@ -196,7 +189,6 @@ calculate_NEg <- function(saveoutput = TRUE, data_dir = "user_data",
     dplyr::rename(A_val = value) %>%
     dplyr::left_join(coeff_lookup, by = c("b" = "description")) %>%
     dplyr::rename(B_val = value) %>%
-    # --- 3. Calculations ---
     dplyr::mutate(
       dplyr::across(
         c(initial_weight_kg, final_weight_kg, adult_weight_kg, productive_period_days, C_val, A_val, B_val),
@@ -210,7 +202,6 @@ calculate_NEg <- function(saveoutput = TRUE, data_dir = "user_data",
         TRUE ~ 0
       )
     ) %>%
-    # --- 4. Final Selection ---
     dplyr::select(farm_id, region, subregion, animal_tag, animal_type, animal_subtype, NEg_MJday)
 
   herdr_save_output(results, "output/NEg_result.csv", saveoutput)
@@ -233,7 +224,6 @@ calculate_NEg <- function(saveoutput = TRUE, data_dir = "user_data",
 calculate_NEl <- function(saveoutput = TRUE, data_dir = "user_data", categories = NULL, weights = NULL) {
   message("Calculating Net Energy for Lactation (NEl)...")
 
-  # --- 1. Data Loading from user_data ---
   if (is.null(categories)) categories <- herdr_read_input_csv(file.path(data_dir, "ruminant_definitions.csv"), optional = TRUE)
   if (is.null(weights)) weights <- herdr_read_input_csv(file.path(data_dir, "livestock_weights.csv"))
   if (nrow(categories) == 0) {
@@ -247,7 +237,6 @@ calculate_NEl <- function(saveoutput = TRUE, data_dir = "user_data", categories 
     dplyr::select(farm_id, region, subregion, animal_tag) %>%
     dplyr::distinct()
 
-  # --- 2. Calculation Pipeline ---
   results <- categories %>%
     dplyr::inner_join(weights_keys, by = c("farm_id", "region", "subregion", "animal_tag")) %>%
     dplyr::mutate(
@@ -260,7 +249,6 @@ calculate_NEl <- function(saveoutput = TRUE, data_dir = "user_data", categories 
         TRUE ~ 0
       )
     ) %>%
-    # --- 3. Final Selection ---
     dplyr::select(farm_id, region, subregion, animal_tag, animal_type, animal_subtype, NEl_MJday)
 
   herdr_save_output(results, "output/NEl_result.csv", saveoutput)
@@ -284,7 +272,6 @@ calculate_NEl <- function(saveoutput = TRUE, data_dir = "user_data", categories 
 calculate_NE_work <- function(saveoutput = TRUE, data_dir = "user_data", nem_df = NULL, categories = NULL) {
   message("Calculating Net Energy for Work (NE_work)...")
 
-  # --- 1. Data Loading from user_data ---
   if (is.null(categories)) categories <- herdr_read_input_csv(file.path(data_dir, "ruminant_definitions.csv"), optional = TRUE)
   if (nrow(categories) == 0) {
     return(tibble::tibble(
@@ -296,7 +283,6 @@ calculate_NE_work <- function(saveoutput = TRUE, data_dir = "user_data", nem_df 
 
   if (is.null(nem_df)) nem_df <- calculate_NEm(saveoutput = FALSE, data_dir = data_dir, categories = categories)
 
-  # --- 2. Calculation Pipeline ---
   results <- nem_df %>%
     dplyr::left_join(
       categories %>%
@@ -307,13 +293,11 @@ calculate_NE_work <- function(saveoutput = TRUE, data_dir = "user_data", nem_df 
       dplyr::across(c(work_hours, NEm_MJday), ~ tidyr::replace_na(suppressWarnings(as.numeric(.)), 0)),
       NEwork_MJday = 0.10 * work_hours * NEm_MJday
     ) %>%
-    # --- 3. Final Selection and Cleanup ---
     dplyr::select(
       farm_id, region, subregion, animal_tag,
       animal_type, animal_subtype, NEwork_MJday
     )
 
-  # --- 4. Save Output ---
   herdr_save_output(results, "output/NE_work_result.csv", saveoutput)
 
   return(results)
@@ -334,7 +318,6 @@ calculate_NE_work <- function(saveoutput = TRUE, data_dir = "user_data", nem_df 
 calculate_NE_wool <- function(saveoutput = TRUE, data_dir = "user_data", categories = NULL, weights = NULL) {
   message("Calculating Net Energy for Wool (NE_wool)...")
 
-  # --- 1. Data Loading from user_data ---
   if (is.null(categories)) categories <- herdr_read_input_csv(file.path(data_dir, "ruminant_definitions.csv"), optional = TRUE)
   if (is.null(weights)) weights <- herdr_read_input_csv(file.path(data_dir, "livestock_weights.csv"))
   if (nrow(categories) == 0) {
@@ -348,14 +331,12 @@ calculate_NE_wool <- function(saveoutput = TRUE, data_dir = "user_data", categor
     dplyr::select(farm_id, region, subregion, animal_tag) %>%
     dplyr::distinct()
 
-  # --- 2. Calculation Pipeline ---
   results <- categories %>%
     dplyr::inner_join(weights_keys, by = c("farm_id", "region", "subregion", "animal_tag")) %>%
     dplyr::mutate(
       wool_yield_kg_year = tidyr::replace_na(suppressWarnings(as.numeric(wool_yield_kg_year)), 0),
       NEwool_MJday = (wool_yield_kg_year * 24) / 365
     ) %>%
-    # --- 3. Final Selection ---
     dplyr::select(farm_id, region, subregion, animal_tag, animal_type, animal_subtype, NEwool_MJday)
 
   herdr_save_output(results, "output/NE_wool_result.csv", saveoutput)
@@ -380,7 +361,6 @@ calculate_NE_pregnancy <- function(saveoutput = TRUE, data_dir = "user_data", ne
                                    categories = NULL, coefficients = NULL, validate = TRUE) {
   message("Calculating Net Energy for Pregnancy (NE_pregnancy)...")
 
-  # --- 1. Data Loading ---
   if (is.null(categories)) categories <- herdr_read_input_csv(file.path(data_dir, "ruminant_definitions.csv"), optional = TRUE)
   if (is.null(coefficients)) coefficients <- readr::read_csv(file.path(data_dir, "ipcc_coefficients.csv"), show_col_types = FALSE)
 
@@ -422,7 +402,6 @@ calculate_NE_pregnancy <- function(saveoutput = TRUE, data_dir = "user_data", ne
       c_pregnancy_tag = dplyr::all_of(c_preg_col[1]), pr_sheep_goat, pregnancy_rate
     )
 
-  # --- 2. Calculation Pipeline ---
   results <- nem_df %>%
     dplyr::left_join(
       cat_sub,
@@ -453,7 +432,6 @@ calculate_NE_pregnancy <- function(saveoutput = TRUE, data_dir = "user_data", ne
       ),
       NEpregnancy_MJday = C_preg_factor * NEm_MJday * pregnancy_rate
     ) %>%
-    # --- 3. Final Selection ---
     dplyr::select(farm_id, region, subregion, animal_tag, animal_type, animal_subtype, NEpregnancy_MJday)
 
   herdr_save_output(results, "output/NE_pregnancy_result.csv", saveoutput)

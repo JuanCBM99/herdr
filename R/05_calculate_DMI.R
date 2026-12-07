@@ -21,7 +21,6 @@ calculate_DMI <- function(saveoutput = TRUE, data_dir = "user_data",
                           ge_req = NULL, diet_char = NULL, mono = NULL, weights = NULL) {
   message("Calculating Dry Matter Intake (DMI)...")
 
-  # --- 1. Load Dependencies and Inputs ---
   if (is.null(ge_req)) ge_req <- suppressMessages(calculate_ge(saveoutput = FALSE, data_dir = data_dir))
   if (is.null(diet_char)) diet_char <- suppressMessages(calculate_weighted_variable(saveoutput = FALSE, data_dir = data_dir))
   if (is.null(weights)) weights <- herdr_read_input_csv(file.path(data_dir, "livestock_weights.csv"), optional = TRUE, empty_cols = c("farm_id", "region", "subregion", "animal_tag"))
@@ -31,7 +30,6 @@ calculate_DMI <- function(saveoutput = TRUE, data_dir = "user_data",
 
   join_keys <- c("farm_id", "region", "subregion", "animal_tag")
 
-  # --- 2. Merge Data Assets and Harmonize Missing Values ---
   results <- ge_req %>%
     dplyr::select(dplyr::all_of(join_keys), animal_type, animal_subtype, GE_MJday) %>%
     dplyr::left_join(
@@ -54,7 +52,7 @@ calculate_DMI <- function(saveoutput = TRUE, data_dir = "user_data",
         ~ tidyr::replace_na(suppressWarnings(as.numeric(.)), 0)
       ),
 
-      # --- 3. Compute DMI by Species Type ---
+      # Compute DMI by Species Type
       DMI_kgday = dplyr::case_when(
         tolower(animal_type) == "poultry" & poultry_ME_kcal_kg > 0 ~ (ME_total_kcal_day) / poultry_ME_kcal_kg,
         tolower(animal_type) == "swine" & swine_ME_kcal_kg > 0 ~ (ME_total_kcal_day) / swine_ME_kcal_kg,
@@ -69,7 +67,7 @@ calculate_DMI <- function(saveoutput = TRUE, data_dir = "user_data",
       W_mean = (initial_weight_kg + final_weight_kg) / 2,
       DMI_bw_pct = dplyr::if_else(W_mean > 0, (DMI_kgday / W_mean) * 100, 0)
     )
-  # --- 3b. Missing-input check: DMI = 0 means diet or energy data were missing ---
+  # Missing-input check: DMI = 0 means diet or energy data were missing
   zero_dmi <- results %>%
     dplyr::filter(DMI_kgday == 0)
 
@@ -83,7 +81,7 @@ calculate_DMI <- function(saveoutput = TRUE, data_dir = "user_data",
   }
 
 
-  # --- 4. Upper Bound Biological Threshold Checks ---
+  # Upper Bound Biological Threshold Checks
   warn_high <- results %>%
     dplyr::filter(
       (tolower(animal_type) == "cattle" & DMI_bw_pct > 4.4) |
@@ -99,7 +97,6 @@ calculate_DMI <- function(saveoutput = TRUE, data_dir = "user_data",
     ))
   }
 
-  # --- 6. Formatting and Export Execution ---
   final_DMI <- results %>%
     dplyr::select(
       dplyr::all_of(join_keys), diet_tag, animal_type, animal_subtype,

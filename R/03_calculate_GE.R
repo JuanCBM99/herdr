@@ -27,14 +27,13 @@ calculate_ge <- function(saveoutput = TRUE, data_dir = "user_data",
 
   join_keys_univ <- c("farm_id", "region", "subregion", "animal_tag", "animal_type", "animal_subtype")
 
-  # --- 1. Database Preparation ---
   if (is.null(de_df)) {
     de_df <- calculate_weighted_variable(saveoutput = FALSE, data_dir = data_dir)
   }
   de_df <- de_df %>%
     dplyr::select(dplyr::all_of(join_keys_univ), DE_pct)
 
-  # --- 2. NE Components Collection (Load shared tables & validate ONCE) ---
+  # NE Components Collection (Load shared tables & validate ONCE)
   message("  -> Fetching NE components...")
 
   need_ne <- any(vapply(
@@ -106,7 +105,7 @@ calculate_ge <- function(saveoutput = TRUE, data_dir = "user_data",
     categories = categories_shared, weights = weights_shared
   )
 
-  # --- 3. Aggregation and GE Calculation (IPCC) ---
+  # Aggregation and GE Calculation (IPCC)
   results <- de_df %>%
     dplyr::left_join(NEm_df, by = join_keys_univ) %>%
     dplyr::left_join(NEa_df, by = join_keys_univ) %>%

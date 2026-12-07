@@ -27,7 +27,6 @@ calculate_production <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
 
   join_keys <- c("farm_id", "region", "subregion", "animal_tag")
 
-  # --- 1. Load Data Assets ---
 
   # FIX: Select only necessary columns from population to prevent .x and .y suffixes later
   if (is.null(pop_df)) {
@@ -92,7 +91,7 @@ calculate_production <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
       dplyr::distinct(farm_id, region, subregion, animal_tag, .keep_all = TRUE)
   }
 
-  # --- 2. FAO/GLEAM Technical Coefficients (Table 9.1) & Animal Product DIAAS ---
+  # FAO/GLEAM Technical Coefficients (Table 9.1) & Animal Product DIAAS
   # Animal product DIAAS (%) from Ertl et al. (2016b), Die Bodenkultur 67(2):91-103, Table 5
   # (FAO 2013 0.5-3 yr child scoring pattern, untruncated; cow milk from Ertl et al. 2016a, Table 1).
   production_constants <- tibble::tribble(
@@ -107,7 +106,7 @@ calculate_production <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
   egg_prot_fraction <- 0.1240
   egg_diaas_pct <- 116.4 # Ertl et al. (2016b), Table 5: Whole chicken egg
 
-  # --- 3. Pipeline Calculation ---
+  # Pipeline Calculation
   results <- pop_df
   if (nrow(animal_defs) > 0) {
     results <- results %>% dplyr::left_join(animal_defs, by = join_keys)
@@ -180,7 +179,7 @@ calculate_production <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
         TRUE ~ 0
       ),
 
-      # --- A) MILK PRODUCTION ---
+      # A) MILK PRODUCTION
       # Only commercial milk from dairy systems (suckled milk in meat systems is an internal flow)
       milk_fresh_kg = dplyr::if_else(animal_subtype %in% "dairy", population * milk_yield_kg_year, 0),
       # Real milk protein percentage: user input preferred; cattle IPCC fat regression; GLEAM species default
@@ -197,13 +196,13 @@ calculate_production <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
         milk_fresh_kg
       ),
 
-      # --- B) MEAT PRODUCTION ---
+      # B) MEAT PRODUCTION
       meat_live_weight_kg = N_exit * slaughter_weight_kg,
       meat_carcass_weight_kg = meat_live_weight_kg * (DP_pct / 100),
       meat_boneless_kg = meat_carcass_weight_kg * BFM,
       meat_protein_kg = meat_boneless_kg * MEAT_prot,
 
-      # --- C) EGG PRODUCTION ---
+      # C) EGG PRODUCTION
       # Only commercial table eggs from layer systems (hatching eggs in meat breeders are an internal flow)
       egg_fresh_kg = dplyr::if_else(
         animal_subtype %in% "layer" & egg_mass_g_day > 0,
@@ -212,10 +211,10 @@ calculate_production <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
       ),
       egg_protein_kg = egg_fresh_kg * egg_prot_fraction,
 
-      # --- D) FIBRE / WOOL ---
+      # D) FIBRE / WOOL
       wool_kg = population * wool_yield_kg_year,
 
-      # --- E) TOTAL EDIBLE PROTEIN & DIAAS-ADJUSTED HUMAN-DIGESTIBLE PROTEIN (HDP) ---
+      # E) TOTAL EDIBLE PROTEIN & DIAAS-ADJUSTED HUMAN-DIGESTIBLE PROTEIN (HDP)
       total_protein_kg = milk_protein_kg + meat_protein_kg + egg_protein_kg,
       milk_HDP_kg = milk_protein_kg * (MILK_diaas_pct / 100),
       meat_HDP_kg = meat_protein_kg * (MEAT_diaas_pct / 100),

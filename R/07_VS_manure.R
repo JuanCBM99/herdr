@@ -21,12 +21,10 @@ calculate_vs <- function(urinary_energy = 0.04, saveoutput = TRUE, data_dir = "u
 
   join_keys <- c("farm_id", "region", "subregion", "animal_tag", "animal_type", "animal_subtype")
 
-  # --- 1. Load Dependencies and Model Components ---
   if (is.null(diet_char)) diet_char <- suppressMessages(calculate_weighted_variable(saveoutput = FALSE, data_dir = data_dir))
   if (is.null(ge_data)) ge_data <- suppressMessages(calculate_ge(saveoutput = FALSE, data_dir = data_dir, de_df = diet_char))
   if (is.null(dmi_data)) dmi_data <- suppressMessages(calculate_DMI(saveoutput = FALSE, data_dir = data_dir, ge_req = ge_data, diet_char = diet_char))
 
-  # --- 2. Merge Assets and Clean Numeric Types ---
   results <- ge_data %>%
     dplyr::select(dplyr::all_of(join_keys), GE_MJday, DE_pct) %>%
     dplyr::left_join(
@@ -50,7 +48,7 @@ calculate_vs <- function(urinary_energy = 0.04, saveoutput = TRUE, data_dir = "u
         TRUE ~ 0
       ),
 
-      # --- 3. Compute Volatile Solids (VS) via Category-Specific Methods ---
+      # Compute Volatile Solids (VS) via Category-Specific Methods
       VS_kgday = dplyr::case_when(
         # Poultry: VS derived via DMI and the proportion of non-metabolizable organic matter
         tolower(animal_type) == "poultry" & GE_feed_kcal_kg > 0 ~
@@ -74,7 +72,6 @@ calculate_vs <- function(urinary_energy = 0.04, saveoutput = TRUE, data_dir = "u
   }
 
   results <- results %>%
-    # --- 4. Select, Format and Round Outputs ---
     dplyr::select(
       dplyr::all_of(join_keys),
       GE_MJday, DE_pct, ASH_pct, GE_feed_kcal_kg, poultry_ME_kcal_kg, swine_DE_kcal_kg, DMI_kgday, VS_kgday

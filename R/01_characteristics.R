@@ -17,7 +17,6 @@
 calculate_weighted_variable <- function(saveoutput = TRUE, data_dir = "user_data") {
   message("Calculating Weighted Nutritional Variables...")
 
-  # --- 1. Load Data Assets ---
   diets <- herdr_read_input_csv(file.path(data_dir, "diet_profiles.csv"))
   ingredients <- herdr_read_input_csv(file.path(data_dir, "diet_ingredients.csv"))
   characteristics <- readr::read_csv(file.path(data_dir, "feed_characteristics.csv"), show_col_types = FALSE)
@@ -68,10 +67,10 @@ calculate_weighted_variable <- function(saveoutput = TRUE, data_dir = "user_data
     dplyr::distinct(ingredient, ingredient_type, .keep_all = TRUE) %>%
     dplyr::mutate(.matched_fc = TRUE)
 
-  # --- 2. Consistency Validations (Shares must sum to 100%) ---
+  # Consistency Validations (Shares must sum to 100%)
   herdr_validate_diet_shares(diets, ingredients, diet_join_keys = diet_join_keys)
 
-  # --- 3. Compute Weighted Nutritional Profiles ---
+  # Compute Weighted Nutritional Profiles
   diet_joined <- diets %>%
     dplyr::left_join(ingredients, by = diet_join_keys, relationship = "many-to-many") %>%
     dplyr::left_join(characteristics, by = c("ingredient", "ingredient_type")) %>%
@@ -122,7 +121,7 @@ calculate_weighted_variable <- function(saveoutput = TRUE, data_dir = "user_data
       .groups = "drop"
     )
 
-  # --- 4. Consolidate Ruminant and Monogastric Mappings ---
+  # Consolidate Ruminant and Monogastric Mappings
   normalize_repl <- function(df) {
     if ("replacement_rate" %in% names(df)) {
       df$replacement_rate <- suppressWarnings(as.numeric(as.character(df$replacement_rate)))
@@ -202,7 +201,7 @@ calculate_weighted_variable <- function(saveoutput = TRUE, data_dir = "user_data
     ))
   }
 
-  # --- 5. Biological & Nutritional Threshold Checks (Mature Ruminants Only) ---
+  # Biological & Nutritional Threshold Checks (Mature Ruminants Only)
   mature_check <- full_data %>%
     dplyr::filter(
       tolower(animal_type) %in% c("cattle", "sheep", "goat"),
@@ -251,7 +250,6 @@ calculate_weighted_variable <- function(saveoutput = TRUE, data_dir = "user_data
     }
   }
 
-  # --- 6. Formatting and File Export ---
   results <- full_data %>%
     dplyr::select(
       farm_id, region, subregion, animal_tag, animal_type, animal_subtype, diet_tag,
