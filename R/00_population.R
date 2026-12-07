@@ -72,6 +72,17 @@ calculate_population <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
     stop("Critical Error: Negative population values found in 'livestock_census.csv'.")
   }
 
+  if (!automatic_cycle) {
+    dup_idx <- duplicated(census_raw[, c("farm_id", "region", "subregion", "animal_tag"), drop = FALSE])
+    if (any(dup_idx)) {
+      stop(
+        "Data Error: Duplicate cohort keys (farm_id, region, subregion, animal_tag) found in 'livestock_census.csv': ",
+        paste(unique(census_raw$animal_tag[dup_idx]), collapse = ", "), ".",
+        call. = FALSE
+      )
+    }
+  }
+
   def_cols <- c("farm_id", "animal_tag", "region", "subregion", "animal_type", "animal_subtype")
   unified_definitions <- dplyr::bind_rows(
     definitions_ruminant %>% dplyr::select(dplyr::any_of(def_cols)),
@@ -212,17 +223,20 @@ calculate_population <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
     "replacement_layer_pullets", "poultry", "layer"
   )
 
-  defs_metadata <- unified_definitions %>%
-    dplyr::select(animal_tag, animal_type, animal_subtype) %>%
+  defs_by_key <- unified_definitions %>%
     dplyr::filter(!is.na(animal_type)) %>%
-    dplyr::distinct()
-
-  all_metadata <- dplyr::bind_rows(defs_metadata, canonical_metadata) %>%
-    dplyr::distinct(animal_tag, .keep_all = TRUE)
+    dplyr::select(farm_id, region, subregion, animal_tag,
+                  def_type = animal_type, def_subtype = animal_subtype) %>%
+    dplyr::distinct(farm_id, region, subregion, animal_tag, .keep_all = TRUE)
 
   final_result <- final_pop_raw %>%
     dplyr::select(-dplyr::any_of(c("animal_type", "animal_subtype"))) %>%
-    dplyr::left_join(all_metadata, by = "animal_tag") %>%
+    dplyr::left_join(defs_by_key, by = c("farm_id", "region", "subregion", "animal_tag")) %>%
+    dplyr::left_join(canonical_metadata, by = "animal_tag") %>%
+    dplyr::mutate(
+      animal_type    = dplyr::coalesce(def_type, animal_type),
+      animal_subtype = dplyr::coalesce(def_subtype, animal_subtype)
+    ) %>%
     dplyr::select(farm_id, region, subregion, animal_tag, animal_type, animal_subtype, population) %>%
     dplyr::filter(population > 0)
 

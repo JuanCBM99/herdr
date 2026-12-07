@@ -1,8 +1,10 @@
 "farm_id","animal_tag","region","subregion","animal_type","animal_subtype","production_role","diet_tag","cfi","ca","c","a","b","milk_yield_kg_year","fat_content_pct","protein_content_pct","wool_yield_kg_year","work_hours","pr_sheep_goat","c_pregnancy_cattle","pregnancy_rate","replacement_rate"
 "farm_1","feedlot_calves_male",,,"cattle","dairy","slaughter",,,,,,,,,,,,,,,
 "farm_1","feedlot_calves_female",,,"cattle","dairy","slaughter",,,,,,,,,,,,,,,
-"farm_1","beef_calves_male",,,"cattle","meat","slaughter",,,,,,,,,,,,,,,
-"farm_1","beef_calves_female",,,"cattle","meat","slaughter",,,,,,,,,,,,,,,
+"farm_1","beef_calves_male",,,"cattle","meat","growing",,,,,,,,,,,,,,,
+"farm_1","beef_calves_female",,,"cattle","meat","growing",,,,,,,,,,,,,,,
+"farm_1","beef_fattening_male",,,"cattle","meat","slaughter",,,,,,,,,,,,,,,
+"farm_1","beef_fattening_female",,,"cattle","meat","slaughter",,,,,,,,,,,,,,,
 "farm_1","beef_calves_male_replacement",,,"cattle","meat","replacement",,,,,,,,,,,,,,,
 "farm_1","beef_calves_female_replacement",,,"cattle","meat","replacement",,,,,,,,,,,,,,,
 "farm_1","dairy_calves_female_replacement",,,"cattle","dairy","replacement",,,,,,,,,,,,,,,

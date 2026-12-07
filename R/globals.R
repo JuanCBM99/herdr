@@ -12,7 +12,7 @@ if(getRversion() >= "2.15.1") {
   utils::globalVariables(c(
     # --- Identifiers and Metadata ---
     ".", ".env", "farm_id", "region", "subregion", "animal_tag",
-    "animal_type", "animal_subtype", "diet_tag", "key",
+    "animal_type", "animal_subtype", "def_type", "def_subtype", "diet_tag", "key",
     "description", "coefficient", "value",
 
     # --- Energy and Physical Parameters ---

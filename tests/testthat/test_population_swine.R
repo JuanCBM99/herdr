@@ -142,3 +142,31 @@ test_that("calculate_population_swine scales replacement_sows to IPCC AAP via pr
   expect_equal(res$population[res$animal_tag == "replacement_sows"], 250 * (75 / 365), tolerance = 1e-4)
   expect_equal(res$population[res$animal_tag == "fattening_pigs"], 29750 * (110 / 365), tolerance = 1e-4)
 })
+
+test_that("calculate_population_swine preserves independent finishing farms and checks per-sex replacement", {
+  census <- tibble::tribble(
+    ~farm_id,   ~animal_tag,      ~region, ~subregion,    ~population,
+    "f_breed",  "breeder_sows",   "spain", NA_character_, 100,
+    "f_finish", "fattening_pigs", "spain", NA_character_, 400
+  )
+  defs <- tibble::tribble(
+    ~farm_id,   ~animal_tag,      ~region, ~subregion,    ~animal_type, ~animal_subtype, ~piglets_suckling, ~replacement_rate,
+    "f_breed",  "breeder_sows",   "spain", NA_character_, "swine",      "meat",          1.0,               0.80,
+    "f_breed",  "replacement_sows","spain",NA_character_, "swine",      "meat",          NA_real_,          NA_real_,
+    "f_breed",  "fattening_pigs", "spain", NA_character_, "swine",      "meat",          NA_real_,          NA_real_,
+    "f_finish", "fattening_pigs", "spain", NA_character_, "swine",      "meat",          NA_real_,          NA_real_
+  )
+  wts <- tibble::tibble(
+    farm_id = "f_breed",
+    animal_tag = c("breeder_sows", "replacement_sows", "fattening_pigs"),
+    region = "spain", subregion = NA_character_,
+    productive_period_days = c(365, 365, 110)
+  )
+
+  # 100 sows * 1 piglet/yr = 100 total (50 females) < 80 replacement sows -> must warn
+  expect_warning(
+    res <- calculate_population_swine(census, definitions = defs, weights = wts),
+    "Female replacement demand exceeds female piglets"
+  )
+  expect_equal(res$population[res$farm_id == "f_finish" & res$animal_tag == "fattening_pigs"], 400)
+})

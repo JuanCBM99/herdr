@@ -3,6 +3,8 @@
 "farm_1","feedlot_calves_female",,,0
 "farm_1","beef_calves_male",,,0
 "farm_1","beef_calves_female",,,0
+"farm_1","beef_fattening_male",,,0
+"farm_1","beef_fattening_female",,,0
 "farm_1","beef_calves_male_replacement",,,0
 "farm_1","beef_calves_female_replacement",,,0
 "farm_1","dairy_calves_female_replacement",,,0
@@ -37,6 +39,7 @@
 "farm_1","breeder_meat_hens",,,0
 "farm_1","replacement_layer_pullets",,,0
 "farm_1","laying_hens",,,0
+"farm_1","free_range_laying_hens",,,0
 "farm_1","fattening_pigs",,,0
 "farm_1","replacement_sows",,,0
 "farm_1","breeder_sows",,,0

@@ -125,9 +125,9 @@ calculate_population_swine <- function(census_swine, rate_parameters = NULL, def
       pop_fattening_pigs = annual_slaughter * (fattening_days / 365)
     )
 
-  # Demographic integrity warning (annual replacements exceeding available piglets)
-  if (any(calculated_pops$annual_replacement_sows > calculated_pops$annual_piglets + 1e-6, na.rm = TRUE)) {
-    warning("Demographic Warning (Swine): Replacement demand exceeds annual piglets produced. Check litter size (piglets_born/piglets_suckling) vs replacement_rate.")
+  # Demographic integrity warning (annual female replacements exceeding female piglets born)
+  if (any(calculated_pops$annual_replacement_sows > calculated_pops$annual_piglets / 2 + 1e-6, na.rm = TRUE)) {
+    warning("Demographic Warning (Swine): Female replacement demand exceeds female piglets produced. Check litter size (piglets_born/piglets_suckling) vs replacement_rate.")
   }
 
   # =========================================================================
@@ -147,7 +147,10 @@ calculate_population_swine <- function(census_swine, rate_parameters = NULL, def
       values_to = "population"
     )
 
-  final_swine_pop <- all_pops_long %>%
+  auto_swine_tags <- c("breeder_sows", "boars", "replacement_sows", "fattening_pigs")
+  preserved_swine <- herdr_preserve_non_base_cohorts(census_swine, base_tags, auto_swine_tags, "Swine")
+
+  final_swine_pop <- dplyr::bind_rows(all_pops_long, preserved_swine) %>%
     dplyr::group_by(farm_id, region, subregion, animal_tag) %>%
     dplyr::summarise(population = sum(population, na.rm = TRUE), .groups = "drop") %>%
     dplyr::filter(animal_tag %in% valid_swine_tags, round(population, 5) > 0)
@@ -159,18 +162,19 @@ calculate_population_swine <- function(census_swine, rate_parameters = NULL, def
   total_slaughter <- sum(calculated_pops$annual_slaughter, na.rm = TRUE)
 
   if (tot_sows > 0) {
+    idx_s <- which(calculated_pops$breeder_sows > 0)[1]
     message(sprintf("   \u2022 Breeder sows: %s head (cycle %.1f days = %.2f litters/yr, %.1f piglets/litter)",
                     format(round(tot_sows), big.mark = ","),
-                    sow_cycle_days[1],
-                    farrowing_rate[1],
-                    litter_size[1]))
+                    sow_cycle_days[idx_s],
+                    farrowing_rate[idx_s],
+                    litter_size[idx_s]))
     message(sprintf("   \u2022 Replacement sows: %s head (repl rate %.1f%%)",
                     format(round(tot_repl_sows), big.mark = ","),
-                    sow_replacement_rate[1] * 100))
+                    sow_replacement_rate[idx_s] * 100))
     if (tot_fattening > 0) {
       message(sprintf("   \u2022 Fattening pigs: %s standing barn places (%.0f days fattening -> %s slaughter pigs/yr)",
                       format(round(tot_fattening), big.mark = ","),
-                      fattening_days[1],
+                      fattening_days[idx_s],
                       format(round(total_slaughter), big.mark = ",")))
     }
   }

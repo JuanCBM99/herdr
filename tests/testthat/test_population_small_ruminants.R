@@ -301,3 +301,28 @@ test_that("small ruminant replacement cohorts scale to IPCC AAP via productive_p
   expect_equal(res$population[res$animal_tag == "lamb_male_meat_replacement"], 10 * (420 / 365), tolerance = 1e-4)
   expect_equal(res$population[res$animal_tag == "lamb_meat_slaughter"], 1290 * (90 / 365), tolerance = 1e-4)
 })
+
+test_that("calculate_population_small_ruminants warns when per-sex replacement exceeds half of births and preserves independent farms", {
+  census <- tibble::tribble(
+    ~farm_id,   ~animal_tag,                 ~region, ~subregion,    ~population,
+    "f_breed",  "mature_sheep_female_dairy", "spain", NA_character_, 100,
+    "f_finish", "lamb_dairy_slaughter",      "spain", NA_character_, 250
+  )
+  defs <- tibble::tibble(
+    farm_id = "f_breed", animal_tag = "mature_sheep_female_dairy",
+    region = "spain", subregion = NA_character_,
+    pr_sheep_goat = 1.0, replacement_rate = 0.65
+  )
+  wts <- tibble::tibble(
+    farm_id = "f_breed",
+    animal_tag = c("mature_sheep_female_dairy", "lamb_female_dairy_replacement", "lamb_dairy_slaughter"),
+    region = "spain", subregion = NA_character_,
+    productive_period_days = c(365, 365, 365)
+  )
+
+  expect_warning(
+    res <- calculate_population_small_ruminants(census, definitions = defs, weights = wts, species = "sheep"),
+    "born per sex"
+  )
+  expect_equal(res$population[res$farm_id == "f_finish" & res$animal_tag == "lamb_dairy_slaughter"], 250)
+})

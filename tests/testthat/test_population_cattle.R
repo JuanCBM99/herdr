@@ -251,4 +251,54 @@ test_that("cattle replacement cohorts scale to IPCC AAP via productive_period_da
   expect_equal(res$population[res$animal_tag == "feedlot_calves_female"], 90 - 50, tolerance = 1e-6)
 })
 
+test_that("calculate_population preserves per-farm subtype on shared custom tags and rejects manual duplicates", {
+  td <- withr::local_tempdir()
+  readr::write_csv(tibble::tibble(
+    farm_id = c("f1", "f2"), animal_tag = c("calves", "calves"),
+    region = c("spain", "spain"), subregion = c(NA_character_, NA_character_),
+    population = c(100, 200)
+  ), file.path(td, "livestock_census.csv"))
+  readr::write_csv(tibble::tibble(
+    farm_id = c("f1", "f2"), animal_tag = c("calves", "calves"),
+    region = c("spain", "spain"), subregion = c(NA_character_, NA_character_),
+    animal_type = c("cattle", "cattle"), animal_subtype = c("dairy", "meat")
+  ), file.path(td, "ruminant_definitions.csv"))
+
+  res <- calculate_population(automatic_cycle = FALSE, saveoutput = FALSE, data_dir = td)
+  expect_equal(res$animal_subtype[res$farm_id == "f1"], "dairy")
+  expect_equal(res$animal_subtype[res$farm_id == "f2"], "meat")
+
+  # Duplicate cohort key in manual mode must error
+  readr::write_csv(tibble::tibble(
+    farm_id = c("f1", "f1"), animal_tag = c("calves", "calves"),
+    region = c("spain", "spain"), subregion = c(NA_character_, NA_character_),
+    population = c(100, 50)
+  ), file.path(td, "livestock_census.csv"))
+  expect_error(
+    calculate_population(automatic_cycle = FALSE, saveoutput = FALSE, data_dir = td),
+    "Duplicate cohort keys"
+  )
+})
+
+test_that("calculate_population_cattle preserves independent non-breeding farms and warns on ignored custom tags", {
+  census <- tibble::tribble(
+    ~farm_id,    ~animal_tag,           ~region, ~subregion,    ~population,
+    "f_breed",   "mature_dairy_cattle", "spain", NA_character_, 100,
+    "f_breed",   "dry_phase",           "spain", NA_character_, 20,
+    "f_feedlot", "feedlot_calves_male", "spain", NA_character_, 500
+  )
+  defs <- tibble::tibble(
+    farm_id = "f_breed", animal_tag = "mature_dairy_cattle",
+    region = "spain", subregion = NA_character_,
+    pregnancy_rate = 0.86, replacement_rate = 0.27
+  )
+
+  expect_warning(
+    res <- calculate_population_cattle(census, defs),
+    "dry_phase"
+  )
+  expect_equal(res$population[res$farm_id == "f_feedlot" & res$animal_tag == "feedlot_calves_male"], 500)
+  expect_false("dry_phase" %in% res$animal_tag)
+})
+
 

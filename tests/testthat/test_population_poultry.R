@@ -279,3 +279,19 @@ test_that("calculate_population_poultry accepts eggs_per_year and models broiler
   expected_broilers <- 10000 * (211.7 / 365) * 0.83 * 42
   expect_equal(broiler_pop, expected_broilers, tolerance = 1e-2)
 })
+
+test_that("calculate_population_poultry respects explicit eggs_per_year = 0", {
+  census <- tibble::tibble(
+    farm_id = "f1", region = "spain", subregion = NA_character_,
+    animal_tag = "breeder_meat_hens", population = 100
+  )
+  defs <- tibble::tibble(
+    farm_id = "f1", region = "spain", subregion = NA_character_,
+    animal_tag = c("breeder_meat_hens", "replacement_meat_pullets", "broilers"),
+    animal_type = "poultry", animal_subtype = "meat",
+    eggs_per_year = c(0, 0, 0), fertility_rate = c(0.83, NA_real_, NA_real_)
+  )
+
+  res <- calculate_population_poultry(census, definitions = defs)
+  expect_false("broilers" %in% res$animal_tag)
+})

@@ -159,15 +159,15 @@ calculate_population_small_ruminants <- function(census_df,
   pop_dairy_slaughter <- ann_dairy_slaughter * (dairy_offspring_days / 365)
   pop_meat_slaughter  <- ann_meat_slaughter  * (meat_offspring_days / 365)
 
-  if (any((ann_f_dairy_repl + ann_m_dairy_repl > tot_dairy_births + 1e-6) & dairy_prolificacy > 0, na.rm = TRUE)) {
+  if (any((ann_f_dairy_repl > tot_dairy_births / 2 + 1e-6 | ann_m_dairy_repl > tot_dairy_births / 2 + 1e-6) & dairy_prolificacy > 0, na.rm = TRUE)) {
     warning(sprintf(
-      "Demographic Warning (Dairy %s): Replacement demand exceeds %s born. Check pr_sheep_goat (prolificacy) vs replacement_rate.",
+      "Demographic Warning (Dairy %s): Replacement demand exceeds %s born per sex. Check pr_sheep_goat (prolificacy) vs replacement_rate.",
       species_title, offspring_plural
     ))
   }
-  if (any((ann_f_meat_repl + ann_m_meat_repl > tot_meat_births + 1e-6) & meat_prolificacy > 0, na.rm = TRUE)) {
+  if (any((ann_f_meat_repl > tot_meat_births / 2 + 1e-6 | ann_m_meat_repl > tot_meat_births / 2 + 1e-6) & meat_prolificacy > 0, na.rm = TRUE)) {
     warning(sprintf(
-      "Demographic Warning (Meat %s): Replacement demand exceeds %s born. Check pr_sheep_goat (prolificacy) vs replacement_rate.",
+      "Demographic Warning (Meat %s): Replacement demand exceeds %s born per sex. Check pr_sheep_goat (prolificacy) vs replacement_rate.",
       species_title, offspring_plural
     ))
   }
@@ -180,12 +180,16 @@ calculate_population_small_ruminants <- function(census_df,
   wide_out[[tag_slau_dairy]]   <- pop_dairy_slaughter
   wide_out[[tag_slau_meat]]    <- pop_meat_slaughter
 
+  auto_sr_tags <- c(base_tags, tag_repl_f_dairy, tag_repl_m_dairy, tag_repl_f_meat, tag_repl_m_meat, tag_slau_dairy, tag_slau_meat)
+  preserved_sr <- herdr_preserve_non_base_cohorts(census_df, base_tags, auto_sr_tags, species_title)
+
   final_pop <- wide_out %>%
     tidyr::pivot_longer(
       cols = -c(farm_id, region, subregion),
       names_to = "animal_tag",
       values_to = "population"
     ) %>%
+    dplyr::bind_rows(preserved_sr) %>%
     dplyr::group_by(farm_id, region, subregion, animal_tag) %>%
     dplyr::summarise(population = sum(population, na.rm = TRUE), .groups = "drop") %>%
     dplyr::filter(round(population, 5) > 0)

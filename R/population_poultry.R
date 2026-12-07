@@ -125,7 +125,7 @@ calculate_population_poultry <- function(census_poultry, rate_parameters = NULL,
   fertility_def     <- herdr_resolve_demographic_param(base_wide, "breeder_meat_hens", "fertility_rate",
                                                        definitions = definitions, rate_parameters = rate_parameters, default_val = 0.83)
   fertility_breeder <- ifelse(fertility_def > 1, fertility_def / 100, fertility_def)
-  eggs_per_day      <- ifelse(eggs_yr_breeder > 0, eggs_yr_breeder / 365, 211.7 / 365)
+  eggs_per_day      <- eggs_yr_breeder / 365
 
   # 3c. Replacement rate dynamics: user-specified value takes precedence,
   # otherwise estimated from all-in all-out cycle turnover (365 / productive_period_days)
@@ -207,49 +207,54 @@ calculate_population_poultry <- function(census_poultry, rate_parameters = NULL,
   tot_broilers          <- sum(final_poultry_pop$population[final_poultry_pop$animal_tag == "broilers"], na.rm = TRUE)
 
   if (tot_broilers > 0) {
-    annual_broiler_harvest <- tot_broilers * (365 / broiler_days[1])
+    idx_b <- which(calculated$breeder_meat_hens > 0)[1]
+    if (is.na(idx_b)) idx_b <- 1L
+    annual_broiler_harvest <- tot_broilers * (365 / broiler_days[idx_b])
     if (any(calculated$pop_broilers > 0) && !any(calculated$.has_manual_broilers)) {
       message(sprintf("   \u2022 Broilers: %s standing barn places (%.0f days feed -> %s finished/yr) (auto-modeled from breeder hens: %.2f eggs/day, %.1f%% hatch)",
                       format(round(tot_broilers), big.mark = ","),
-                      broiler_days[1],
+                      broiler_days[idx_b],
                       format(round(annual_broiler_harvest), big.mark = ","),
-                      eggs_per_day[1],
-                      fertility_breeder[1] * 100))
+                      eggs_per_day[idx_b],
+                      fertility_breeder[idx_b] * 100))
     } else {
       message(sprintf("   \u2022 Broilers: %s standing barn places (%.0f days feed -> %s finished/yr)",
                       format(round(tot_broilers), big.mark = ","),
-                      broiler_days[1],
+                      broiler_days[idx_b],
                       format(round(annual_broiler_harvest), big.mark = ",")))
     }
   }
 
   if (tot_cage_layers > 0) {
+    idx_l <- which(calculated$laying_hens > 0)[1]
     cage_pullets <- sum(calculated$laying_hens * laying_repl_rate * (pullet_layer_days / 365), na.rm = TRUE)
     message(sprintf("   \u2022 Layer hens: %s head (cycle %.0f days, repl %.1f%%) -> %s standing replacement pullets (%.0f days rearing)",
                     format(round(tot_cage_layers), big.mark = ","),
-                    laying_days[1],
-                    laying_repl_rate[1] * 100,
+                    laying_days[idx_l],
+                    laying_repl_rate[idx_l] * 100,
                     format(round(cage_pullets, 1), big.mark = ","),
-                    pullet_layer_days[1]))
+                    pullet_layer_days[idx_l]))
   }
 
   if (tot_free_range_layers > 0) {
+    idx_fr <- which(calculated$free_range_laying_hens > 0)[1]
     fr_pullets <- sum(calculated$free_range_laying_hens * free_range_repl_rate * (pullet_layer_days / 365), na.rm = TRUE)
     message(sprintf("   \u2022 Free-range layer hens: %s head (cycle %.0f days, repl %.1f%%) -> %s standing replacement pullets (%.0f days rearing)",
                     format(round(tot_free_range_layers), big.mark = ","),
-                    free_range_laying_days[1],
-                    free_range_repl_rate[1] * 100,
+                    free_range_laying_days[idx_fr],
+                    free_range_repl_rate[idx_fr] * 100,
                     format(round(fr_pullets, 1), big.mark = ","),
-                    pullet_layer_days[1]))
+                    pullet_layer_days[idx_fr]))
   }
 
   if (tot_breeders > 0) {
+    idx_m <- which(calculated$breeder_meat_hens > 0)[1]
     message(sprintf("   \u2022 Breeder hens: %s head (cycle %.0f days, repl %.1f%%) -> %s standing replacement pullets (%.0f days rearing)",
                     format(round(tot_breeders), big.mark = ","),
-                    hen_meat_days[1],
-                    breeder_meat_repl_rate[1] * 100,
+                    hen_meat_days[idx_m],
+                    breeder_meat_repl_rate[idx_m] * 100,
                     format(round(tot_meat_pullets, 1), big.mark = ","),
-                    pullet_meat_days[1]))
+                    pullet_meat_days[idx_m]))
   }
 
   return(final_poultry_pop)

@@ -79,3 +79,23 @@ test_that("feed_characteristics.csv, mapping.csv, and bundled parquets maintain 
   expect_equal(nrow(gaez %>% count(Area, fao_item) %>% filter(n > 1L)), 0L)
   expect_equal(sum(is.na(gaez$pct_cropland_gt55)), 0L)
 })
+
+test_that("Blank_IPCC_2019 template includes all canonical beef fattening and free-range layer tags", {
+  ex_dir <- file.path(system.file("Examples", package = "herdr"), "Blank_IPCC_2019")
+  cen <- read_csv(file.path(ex_dir, "livestock_census.csv"), show_col_types = FALSE)
+  rum <- read_csv(file.path(ex_dir, "ruminant_definitions.csv"), show_col_types = FALSE)
+  mon <- read_csv(file.path(ex_dir, "monogastric_definitions.csv"), show_col_types = FALSE)
+  wts <- read_csv(file.path(ex_dir, "livestock_weights.csv"), show_col_types = FALSE)
+  man <- read_csv(file.path(ex_dir, "manure_management.csv"), show_col_types = FALSE)
+
+  expected_new <- c("beef_fattening_male", "beef_fattening_female", "free_range_laying_hens")
+  expect_true(all(expected_new %in% cen$animal_tag))
+  expect_true(all(expected_new %in% wts$animal_tag))
+  expect_true(all(expected_new %in% man$animal_tag))
+
+  expect_equal(rum$production_role[rum$animal_tag == "beef_calves_male"], "growing")
+  expect_equal(rum$production_role[rum$animal_tag == "beef_calves_female"], "growing")
+  expect_equal(rum$production_role[rum$animal_tag == "beef_fattening_male"], "slaughter")
+  expect_equal(rum$production_role[rum$animal_tag == "beef_fattening_female"], "slaughter")
+  expect_equal(mon$production_role[mon$animal_tag == "free_range_laying_hens"], "mature")
+})

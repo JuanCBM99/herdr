@@ -699,3 +699,32 @@ herdr_load_weights_df <- function(weights, data_dir) {
     NULL
   }
 }
+
+#' Preserve Independent Non-Base Strata & Warn on Ignored Cohorts in Auto Mode
+#' @noRd
+herdr_preserve_non_base_cohorts <- function(census_df, base_tags, auto_tags, species_label) {
+  pos <- census_df %>% dplyr::filter(population > 0)
+  if (nrow(pos) == 0) {
+    return(pos[0, c("farm_id", "region", "subregion", "animal_tag", "population"), drop = FALSE])
+  }
+
+  keys <- c("farm_id", "region", "subregion")
+  active_strata <- pos %>%
+    dplyr::filter(animal_tag %in% base_tags) %>%
+    dplyr::distinct(dplyr::across(dplyr::all_of(keys)))
+
+  preserved <- dplyr::anti_join(pos, active_strata, by = keys) %>%
+    dplyr::select(farm_id, region, subregion, animal_tag, population)
+
+  ignored <- dplyr::semi_join(pos, active_strata, by = keys) %>%
+    dplyr::filter(!animal_tag %in% auto_tags)
+
+  if (nrow(ignored) > 0) {
+    warning(sprintf(
+      "Demographic Notice (%s): Non-base cohort(s) ignored in automatic_cycle = TRUE on strata with mature breeders: %s.",
+      species_label, paste(unique(ignored$animal_tag), collapse = ", ")
+    ), call. = FALSE)
+  }
+
+  preserved
+}

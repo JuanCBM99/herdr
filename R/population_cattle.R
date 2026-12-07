@@ -201,7 +201,10 @@ calculate_population_cattle <- function(census_cattle, rate_parameters = NULL, d
       values_to = "population"
     )
 
-  final_cattle_pop <- all_pops_long %>%
+  auto_cattle_tags <- unique(all_pops_long$animal_tag)
+  preserved_cattle <- herdr_preserve_non_base_cohorts(census_cattle, base_tags, auto_cattle_tags, "Cattle")
+
+  final_cattle_pop <- dplyr::bind_rows(all_pops_long, preserved_cattle) %>%
     dplyr::group_by(farm_id, region, subregion, animal_tag) %>%
     dplyr::summarise(population = sum(population, na.rm = TRUE), .groups = "drop") %>%
     dplyr::filter(round(population, 5) > 0)
