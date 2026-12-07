@@ -88,7 +88,22 @@ test_that("herdr_validate_manure_allocation verifies cohort allocation constrain
   )
   expect_silent(herdr_validate_manure_allocation(approx_manure))
 
-  # 5. Empty or NULL input (safe pass)
+  # 5. Missing allocation on assigned system must error; blank template rows pass
+  na_alloc_assigned <- data.frame(
+    farm_id = "farm_1", region = "spain", subregion = NA_character_,
+    animal_tag = "mature_dairy_cattle", system_base = "solid_storage", allocation = NA_real_
+  )
+  expect_error(
+    herdr_validate_manure_allocation(na_alloc_assigned),
+    "Missing manure allocation"
+  )
+  na_alloc_blank <- data.frame(
+    farm_id = "farm_1", region = "spain", subregion = NA_character_,
+    animal_tag = "mature_dairy_cattle", system_base = NA_character_, allocation = NA_real_
+  )
+  expect_silent(herdr_validate_manure_allocation(na_alloc_blank))
+
+  # 6. Empty or NULL input (safe pass)
   expect_null(herdr_validate_manure_allocation(NULL))
   expect_null(herdr_validate_manure_allocation(data.frame()))
 })
@@ -202,7 +217,23 @@ test_that("herdr_validate_manure_systems verifies system keys, b_0 tags, and ani
     "Manure management system is not supported for animal category"
   )
 
-  # 5. Safe handling on NULL or empty input
+  # 5. Missing or wrong-species b_0 throws error
+  blank_b0 <- valid_manure
+  blank_b0$b_0 <- NA_character_
+  expect_error(
+    herdr_validate_manure_systems(blank_b0, ipcc_master, coefficients = coeffs),
+    "Missing methane producing capacity \\(b_0\\)"
+  )
+
+  coeffs_sp <- transform(coeffs, animal_type = c("cattle", "swine"))
+  wrong_sp_b0 <- valid_manure
+  wrong_sp_b0$b_0 <- "swine_western_europe"
+  expect_error(
+    herdr_validate_manure_systems(wrong_sp_b0, ipcc_master, coefficients = coeffs_sp, animal_metadata = animal_meta),
+    "Incompatible b_0 species tag"
+  )
+
+  # 6. Safe handling on NULL or empty input
   expect_true(herdr_validate_manure_systems(NULL, NULL))
   expect_true(herdr_validate_manure_systems(data.frame(), data.frame()))
 })

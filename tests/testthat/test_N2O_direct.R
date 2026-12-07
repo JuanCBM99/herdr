@@ -172,3 +172,37 @@ test_that("calculate_N2O_direct_manure ignores biological imbalance on zero-popu
   })
 })
 
+test_that("calculate_N2O_direct_manure tolerates minimal ruminant weights and warns on NA EF3", {
+  temp_dir <- tempfile()
+  dir.create(temp_dir)
+  dir.create(file.path(temp_dir, "user_data"))
+  dairy_files <- list.files(system.file("Examples", "Level1_Spain_Dairy_Cattle_2015", package = "herdr"), full.names = TRUE)
+  if (length(dairy_files) == 0) dairy_files <- list.files("inst/Examples/Level1_Spain_Dairy_Cattle_2015", full.names = TRUE)
+  file.copy(dairy_files, file.path(temp_dir, "user_data"))
+
+  withr::with_dir(temp_dir, {
+    w <- read_csv("user_data/livestock_weights.csv", show_col_types = FALSE) %>%
+      select(-any_of(c("sows_gestation_days", "sows_lactation_days", "piglet_birth_weight_kg", "piglet_weaning_weight_kg")))
+    write_csv(w, "user_data/livestock_weights.csv")
+
+    res <- suppressMessages(calculate_N2O_direct_manure(saveoutput = FALSE))
+    expect_gt(sum(res$direct_N2O_kgyear), 0)
+
+    # burned_for_fuel has NA EF3 in ipcc_mm.csv -> explicit warning, 0 direct N2O
+    mm <- tibble::tibble(
+      farm_id = "farm_1", region = "spain", subregion = NA_character_,
+      animal_tag = "mature_dairy_cattle", system_base = "burned_for_fuel",
+      system_variant = NA_character_, management_months = NA_character_,
+      system_climate = "temperate", system_subclimate = NA_character_,
+      climate_zone = NA_character_, climate_moisture = "default",
+      b_0 = "dairy cattle_high_productivity", allocation = 1
+    )
+    write_csv(mm, "user_data/manure_management.csv")
+    expect_warning(
+      res_bf <- suppressMessages(calculate_N2O_direct_manure(saveoutput = FALSE)),
+      "No IPCC default EF3"
+    )
+    expect_equal(sum(res_bf$direct_N2O_kgyear), 0)
+  })
+})
+

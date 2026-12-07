@@ -45,3 +45,19 @@ test_that("calculate_N2O_indirect_volatilization completes the N cycle using CSV
     expect_equal(res1$N2O_vol_kgyear, expected_n2o, tolerance = 0.001)
   }
 })
+
+test_that("indirect N2O warns when active cohort hits NA frac_gas or frac_leach in ipcc_mm.csv", {
+  ex_dir <- system.file("Examples", "Video_Example", package = "herdr")
+  if (!nzchar(ex_dir)) ex_dir <- "inst/Examples/Video_Example"
+
+  expect_warning(
+    res_vol <- suppressMessages(calculate_N2O_indirect_volatilization(saveoutput = FALSE, data_dir = ex_dir)),
+    "No IPCC default frac_gas"
+  )
+  expect_warning(
+    res_lea <- suppressMessages(calculate_N2O_indirect_leaching(saveoutput = FALSE, data_dir = ex_dir)),
+    "No IPCC default frac_leach"
+  )
+  expect_equal(res_vol$N2O_vol_kgyear[res_vol$system_base == "deep_bedding"], 0)
+  expect_equal(res_lea$N2O_leach_kgyear[res_lea$system_base == "deep_bedding"], 0)
+})

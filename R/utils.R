@@ -62,6 +62,14 @@ herdr_validate_manure_allocation <- function(user_manure, tolerance = 1e-3) {
   }
 
   alloc_num <- suppressWarnings(as.numeric(user_manure$allocation))
+  if ("system_base" %in% names(user_manure)) {
+    has_sys <- !is.na(user_manure$system_base) & nzchar(trimws(as.character(user_manure$system_base)))
+    if (any(has_sys & is.na(alloc_num))) {
+      bad_tags <- unique(user_manure$animal_tag[has_sys & is.na(alloc_num)])
+      stop("Data Error: Missing manure allocation for cohorts with assigned systems: ",
+           paste(bad_tags, collapse = ", "), ".", call. = FALSE)
+    }
+  }
   if (any(!is.na(alloc_num) & alloc_num < 0)) {
     bad_tags <- unique(user_manure$animal_tag[!is.na(alloc_num) & alloc_num < 0])
     stop("Data Error: Negative manure allocation found for cohorts: ",
@@ -280,9 +288,13 @@ herdr_validate_manure_systems <- function(user_manure, ipcc_master, coefficients
   # Validate b_0 tags against ipcc_coefficients if present
   if ("b_0" %in% names(check_data) && !is.null(coefficients) && "description" %in% names(coefficients)) {
     b0_coeffs <- coefficients$description[tolower(coefficients$coefficient) == "b_0"]
-    declared_b0 <- stats::na.omit(unique(check_data$b_0))
-    declared_b0 <- declared_b0[declared_b0 != ""]
-    invalid_b0 <- declared_b0[!declared_b0 %in% b0_coeffs]
+    b0_vals <- trimws(as.character(check_data$b_0))
+    missing_b0 <- is.na(b0_vals) | !nzchar(b0_vals)
+    if (any(missing_b0)) {
+      stop("Data Error: Missing methane producing capacity (b_0) in 'manure_management.csv' for cohorts: ",
+           paste(unique(check_data$animal_tag[missing_b0]), collapse = ", "), ".", call. = FALSE)
+    }
+    invalid_b0 <- unique(b0_vals[!b0_vals %in% b0_coeffs])
     if (length(invalid_b0) > 0) {
       stop("Data Error: Unknown methane producing capacity (b_0) tags in 'manure_management.csv': ",
            paste(invalid_b0, collapse = ", "),
@@ -318,6 +330,21 @@ herdr_validate_manure_systems <- function(user_manure, ipcc_master, coefficients
         stop("Data Error: Manure management system is not supported for animal category in 'ipcc_mm.csv':\n",
              paste("- ", invalid_spec_combos, collapse = "\n"),
              call. = FALSE)
+      }
+
+      if ("b_0" %in% names(matched_manure) && !is.null(coefficients) &&
+          all(c("description", "animal_type") %in% names(coefficients))) {
+        b0_rows <- coefficients[tolower(coefficients$coefficient) == "b_0", , drop = FALSE]
+        b0_sp <- tolower(b0_rows$animal_type[match(trimws(matched_manure$b_0), b0_rows$description)])
+        bad <- !is.na(b0_sp) & b0_sp != tolower(matched_manure$animal_type)
+        if (any(bad)) {
+          details <- unique(sprintf(
+            "%s ('%s' is for %s, not %s)",
+            matched_manure$animal_tag[bad], matched_manure$b_0[bad], b0_sp[bad], matched_manure$animal_type[bad]
+          ))
+          stop("Data Error: Incompatible b_0 species tag in 'manure_management.csv': ",
+               paste(details, collapse = "; "), ".", call. = FALSE)
+        }
       }
     }
   }

@@ -78,7 +78,18 @@ herdr_calculate_N2O_indirect <- function(mode = c("volatilization", "leaching"),
       ipcc_master %>%
         dplyr::select(dplyr::all_of(sys_keys), animal_type, animal_subtype, dplyr::all_of(c(frac_col, ef_col))),
       by = c(sys_keys, "animal_type", "animal_subtype")
-    ) %>%
+    )
+
+  na_frac <- !is.na(results$system_base) & is.na(suppressWarnings(as.numeric(results[[frac_col]]))) &
+    tidyr::replace_na(suppressWarnings(as.numeric(results$population)), 0) > 0 &
+    tidyr::replace_na(suppressWarnings(as.numeric(results$allocation)), 0) > 0
+  if (any(na_frac)) {
+    pairs <- unique(sprintf("%s (%s)", results$animal_tag[na_frac], results$system_base[na_frac]))
+    warning("[herdr] No IPCC default ", frac_col, " in 'ipcc_mm.csv' for ", paste(pairs, collapse = ", "),
+            "; assuming 0 indirect manure N2O.", call. = FALSE)
+  }
+
+  results <- results %>%
     dplyr::mutate(
       dplyr::across(
         dplyr::all_of(c("population", "N_excreted_kgheadyear", "allocation", frac_col, ef_col)),

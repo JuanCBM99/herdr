@@ -32,7 +32,11 @@ calculate_N2O_direct_manure <- function(automatic_cycle = FALSE, saveoutput = TR
   weights_csv <- herdr_read_input_csv(
     file.path(data_dir, "livestock_weights.csv"),
     optional = TRUE,
-    empty_cols = c("farm_id", "region", "subregion", "animal_tag", "initial_weight_kg", "final_weight_kg", "productive_period_days")
+    empty_cols = c(
+      "farm_id", "region", "subregion", "animal_tag", "initial_weight_kg", "final_weight_kg",
+      "productive_period_days", "sows_gestation_days", "sows_lactation_days",
+      "piglet_birth_weight_kg", "piglet_weaning_weight_kg"
+    )
   )
   user_manure <- herdr_read_manure_table(file.path(data_dir, "manure_management.csv"))
   ipcc_master <- herdr_read_manure_table(file.path(data_dir, "ipcc_mm.csv"))
@@ -41,8 +45,7 @@ calculate_N2O_direct_manure <- function(automatic_cycle = FALSE, saveoutput = TR
     optional = TRUE,
     empty_cols = c(
       "farm_id", "region", "subregion", "animal_tag",
-      "eggs_per_year", "egg_weight_g", "sows_gestation_days", "sows_lactation_days",
-      "piglets_born", "piglets_suckling", "piglet_birth_weight_kg", "piglet_weaning_weight_kg"
+      "eggs_per_year", "egg_weight_g", "piglets_born", "piglets_suckling"
     )
   )
 
@@ -97,11 +100,11 @@ calculate_N2O_direct_manure <- function(automatic_cycle = FALSE, saveoutput = TR
     # Read structural fields matching livestock_weights.csv
     dplyr::left_join(
       weights_csv %>%
-        dplyr::select(
-          farm_id, region, subregion, animal_tag, initial_weight_kg, final_weight_kg,
-          productive_period_days, sows_gestation_days, sows_lactation_days,
-          piglet_birth_weight_kg, piglet_weaning_weight_kg
-        ),
+        dplyr::select(dplyr::any_of(c(
+          "farm_id", "region", "subregion", "animal_tag", "initial_weight_kg", "final_weight_kg",
+          "productive_period_days", "sows_gestation_days", "sows_lactation_days",
+          "piglet_birth_weight_kg", "piglet_weaning_weight_kg"
+        ))),
       by = c("farm_id", "region", "subregion", "animal_tag")
     ) %>%
     # Read biological fields matching monogastric_definitions.csv
@@ -137,8 +140,23 @@ calculate_N2O_direct_manure <- function(automatic_cycle = FALSE, saveoutput = TR
         "system_subclimate", "climate_zone", "system_variant",
         "climate_moisture", "animal_type", "animal_subtype"
       )
-    ) %>%
-    # --- 4. Calculations ---
+    )
+
+  for (col in c("sows_gestation_days", "sows_lactation_days", "piglet_birth_weight_kg", "piglet_weaning_weight_kg")) {
+    if (!col %in% names(results)) results[[col]] <- 0
+  }
+
+  na_ef3 <- !is.na(results$system_base) & is.na(suppressWarnings(as.numeric(results$EF3))) &
+    tidyr::replace_na(suppressWarnings(as.numeric(results$population)), 0) > 0 &
+    tidyr::replace_na(suppressWarnings(as.numeric(results$allocation)), 0) > 0
+  if (any(na_ef3)) {
+    pairs <- unique(sprintf("%s (%s)", results$animal_tag[na_ef3], results$system_base[na_ef3]))
+    warning("[herdr] No IPCC default EF3 in 'ipcc_mm.csv' for ", paste(pairs, collapse = ", "),
+            "; assuming 0 direct manure N2O.", call. = FALSE)
+  }
+
+  # --- 4. Calculations ---
+  results <- results %>%
     dplyr::mutate(
       dplyr::across(
         c(
@@ -162,11 +180,11 @@ calculate_N2O_direct_manure <- function(automatic_cycle = FALSE, saveoutput = TR
 
       # [IPCC 2019] Dynamic Ngain growth factor selector based on final body weight (Table 10.20B)
       ipcc_swine_n_gain_factor = dplyr::case_when(
-        animal_type == "swine" & final_weight_kg <= 7 ~ 0.031,
-        animal_type == "swine" & final_weight_kg <= 20 ~ 0.028,
-        animal_type == "swine" & final_weight_kg <= 40 ~ 0.025,
-        animal_type == "swine" & final_weight_kg <= 80 ~ 0.024,
-        animal_type == "swine" & final_weight_kg > 80 ~ 0.021,
+        tolower(animal_type) == "swine" & final_weight_kg <= 7 ~ 0.031,
+        tolower(animal_type) == "swine" & final_weight_kg <= 20 ~ 0.028,
+        tolower(animal_type) == "swine" & final_weight_kg <= 40 ~ 0.025,
+        tolower(animal_type) == "swine" & final_weight_kg <= 80 ~ 0.024,
+        tolower(animal_type) == "swine" & final_weight_kg > 80 ~ 0.021,
         TRUE ~ 0
       ),
 
@@ -240,7 +258,8 @@ calculate_N2O_direct_manure <- function(automatic_cycle = FALSE, saveoutput = TR
   # Physical mass conservation check: Nitrogen retention cannot exceed Nitrogen intake
   # Only evaluate active cohorts (population > 0) so inactive template rows do not abort a run.
   imbalanced_n <- results %>%
-    dplyr::filter(population > 0, N_retention_kg_day > N_intake_kgheadday + 1e-4)
+    dplyr::filter(population > 0, N_retention_kg_day > N_intake_kgheadday + 1e-4) %>%
+    dplyr::distinct(farm_id, region, subregion, animal_tag, .keep_all = TRUE)
 
   if (nrow(imbalanced_n) > 0) {
     details <- paste0(

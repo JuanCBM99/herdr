@@ -46,6 +46,19 @@ test_that("ipcc_mm.csv has zero duplicate pathway keys and consistent climate_mo
   expect_true(all(mm$EF4[mm$climate_moisture == "default"] == 0.01))
   expect_true(all(mm$EF4[mm$climate_moisture == "dry"] == 0.005))
   expect_true(all(mm$EF4[mm$climate_moisture == "wet"] == 0.014))
+
+  # IPCC 2019 Table 10.17 & Ch. 11 Table 11.1 regression guards (Phase 1.3)
+  expect_true(all(mm$MCF_pct[mm$system_base == "composting" & mm$system_variant == "vessel"] == 0.5))
+  expect_true(all(mm$MCF_pct[mm$system_base == "daily_spread" & mm$system_climate == "cool"] == 0.1))
+  expect_true(all(mm$MCF_pct[mm$system_base == "daily_spread" & mm$system_climate == "temperate"] == 0.5))
+  expect_true(all(mm$MCF_pct[mm$system_base == "daily_spread" & mm$system_climate == "warm"] == 1.0))
+  expect_true(all(mm$EF3[mm$system_base == "pasture_range_paddock" & mm$animal_type %in% c("sheep", "goat")] == 0.003))
+
+  # Unsupported cross-species rows pruned
+  expect_equal(sum(mm$system_base == "poultry_manure" & mm$animal_type != "poultry"), 0L)
+  expect_equal(sum(mm$system_base == "dry_lot" & mm$animal_type == "poultry"), 0L)
+  expect_equal(sum(mm$system_base == "deep_bedding" & mm$animal_type == "poultry"), 0L)
+  expect_equal(sum(mm$system_base == "liquid_slurry" & mm$system_variant == "with_natural_crust_cover" & mm$animal_type == "poultry", na.rm = TRUE), 0L)
 })
 
 test_that("feed_characteristics.csv, mapping.csv, and bundled parquets maintain referential integrity", {
