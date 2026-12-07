@@ -162,6 +162,11 @@ herdr_validate_diet_shares <- function(diets, ingredients, diet_join_keys = "die
       tidyr::replace_na(suppressWarnings(as.numeric(as.character(x))), 0)
     })
     cat_matrix <- do.call(cbind, cat_list)
+    if (any(cat_matrix < 0)) {
+      bad <- unique(diets$diet_tag[apply(cat_matrix < 0, 1, any)])
+      stop("Diet Profile Error: Negative share(s) in 'diet_profiles.csv' for: ",
+           paste(bad, collapse = ", "), ".", call. = FALSE)
+    }
     diet_totals <- rowSums(cat_matrix)
     invalid_diets <- which(abs(diet_totals - 100) > tolerance)
 
@@ -174,6 +179,13 @@ herdr_validate_diet_shares <- function(diets, ingredients, diet_join_keys = "die
   # 2. Check that ingredient shares within each category sum to 100%
   join_keys <- intersect(diet_join_keys, names(ingredients))
   if (length(join_keys) == 0) join_keys <- "diet_tag"
+
+  ing_num <- suppressWarnings(as.numeric(as.character(ingredients$ingredient_share)))
+  if (any(!is.na(ing_num) & ing_num < 0)) {
+    bad <- unique(ingredients$diet_tag[!is.na(ing_num) & ing_num < 0])
+    stop("Ingredient Error: Negative ingredient_share in 'diet_ingredients.csv' for: ",
+         paste(bad, collapse = ", "), ".", call. = FALSE)
+  }
 
   ing_totals <- ingredients %>%
     dplyr::filter(!is.na(ingredient_share)) %>%
@@ -682,7 +694,28 @@ herdr_read_input_csv <- function(path,
     readr::cols()
   }
 
-  readr::read_csv(path, col_types = col_spec, show_col_types = FALSE)
+  df <- readr::read_csv(path, col_types = col_spec, show_col_types = FALSE)
+
+  if ("animal_tag" %in% names(df)) {
+    if (!"region" %in% names(df)) df$region <- NA_character_
+    if (!"subregion" %in% names(df)) df$subregion <- NA_character_
+  }
+  for (col in intersect(c("animal_type", "animal_subtype"), names(df))) {
+    df[[col]] <- tolower(trimws(as.character(df[[col]])))
+  }
+  non_neg_cols <- intersect(c(
+    "adult_weight_kg", "initial_weight_kg", "final_weight_kg", "productive_period_days",
+    "milk_yield_kg_year", "wool_yield_kg_year", "fat_content_pct", "protein_content_pct",
+    "eggs_per_year", "egg_weight_g"
+  ), names(df))
+  for (col in non_neg_cols) {
+    vals <- suppressWarnings(as.numeric(as.character(df[[col]])))
+    if (any(!is.na(vals) & vals < 0)) {
+      stop("Data Error: Negative value(s) in '", col, "' of '", basename(path), "'.", call. = FALSE)
+    }
+  }
+
+  df
 }
 
 #' Read Manure Management or IPCC Master CSV With Safe Character Keys

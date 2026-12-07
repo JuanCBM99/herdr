@@ -544,3 +544,121 @@ test_that("LUR equals 0 for 100% unconvertible grassland diets and increases whe
   )
   expect_equal(lur_lower$potential_crop_HDP_kg, lur_mock$potential_crop_HDP_kg[1], tolerance = 1e-6)
 })
+
+test_that("generate_impact_assessment supports omitted geo columns, mixed-case species, saveoutput, and validates custom GWP", {
+  tmp <- withr::local_tempdir()
+  ud <- file.path(tmp, "user_data")
+  dir.create(ud)
+  ex_dir <- system.file("Examples/Level1_Spain_Dairy_Cattle_2015", package = "herdr")
+  file.copy(list.files(ex_dir, full.names = TRUE), ud)
+  unlink(file.path(ud, "monogastric_definitions.csv"))
+
+  for (f in c("livestock_census.csv", "ruminant_definitions.csv", "livestock_weights.csv",
+              "manure_management.csv", "diet_profiles.csv", "diet_ingredients.csv")) {
+    p <- file.path(ud, f)
+    df <- read_csv(p, col_types = cols(.default = "c"), show_col_types = FALSE) %>%
+      select(-any_of(c("region", "subregion")))
+    if (f == "ruminant_definitions.csv") {
+      df <- mutate(df, animal_type = "Cattle", animal_subtype = "Dairy")
+    }
+    write_csv(df, p)
+  }
+
+  # Negative custom GWP must fail fast
+  expect_error(
+    generate_impact_assessment(gwp_report = c(CH4 = -10, N2O = 273), saveoutput = FALSE, data_dir = ud),
+    "finite and >= 0"
+  )
+
+  withr::with_dir(tmp, {
+    res <- suppressWarnings(suppressMessages(
+      generate_impact_assessment(
+        farm_country = "Spain", year = 2022, type = "dairy",
+        saveoutput = TRUE, ar = "AR6", data_dir = ud
+      )
+    ))
+    expect_equal(nrow(res$totals), 1)
+    expect_gt(res$totals$CO2eq_cradle_to_farm_Gg, 0)
+    expect_true(file.exists("output/total_emissions_and_land_use.csv"))
+    expect_true(file.exists("output/product_intensities.csv"))
+  })
+})
+
+test_that("generate_impact_assessment handles wool-only sheep and 100% milk suckling calves without NaN or Inf", {
+  ex_dir <- system.file("Examples/Level1_Spain_Dairy_Cattle_2015", package = "herdr")
+
+  # Wool-only sheep (zero edible protein -> protein ratios NA, wool intensity finite)
+  ud_w <- file.path(withr::local_tempdir(), "user_data")
+  dir.create(ud_w)
+  file.copy(list.files(ex_dir, full.names = TRUE), ud_w)
+  write_csv(tibble::tibble(farm_id = "f1", animal_tag = "ewes", population = 100), file.path(ud_w, "livestock_census.csv"))
+  write_csv(tibble::tibble(
+    farm_id = "f1", animal_tag = "ewes", animal_type = "sheep", animal_subtype = "meat",
+    production_role = "mature", diet_tag = "d_grass",
+    cfi = "sheep_older_than_1_year_f", ca = "housed ewes",
+    c = NA_character_, a = NA_character_, b = NA_character_,
+    milk_yield_kg_year = 0, fat_content_pct = 0, protein_content_pct = 0,
+    wool_yield_kg_year = 4, work_hours = 0, pr_sheep_goat = 0,
+    c_pregnancy_cattle = NA_character_, pregnancy_rate = 0, replacement_rate = 0
+  ), file.path(ud_w, "ruminant_definitions.csv"))
+  write_csv(tibble::tibble(
+    farm_id = "f1", animal_tag = "ewes", adult_weight_kg = 65,
+    productive_period_days = 365, initial_weight_kg = 65, final_weight_kg = 65
+  ), file.path(ud_w, "livestock_weights.csv"))
+  write_csv(tibble::tibble(
+    farm_id = "f1", animal_tag = "ewes", system_base = "pasture_range_paddock",
+    system_variant = NA_character_, management_months = NA_character_,
+    system_climate = "cool", system_subclimate = NA_character_,
+    climate_zone = NA_character_, climate_moisture = "wet", b_0 = "sheep", allocation = 1
+  ), file.path(ud_w, "manure_management.csv"))
+  write_csv(tibble::tibble(diet_tag = "d_grass", forage_share = 100, concentrate_share = 0, milk_share = 0, milk_replacer_share = 0),
+            file.path(ud_w, "diet_profiles.csv"))
+  write_csv(tibble::tibble(diet_tag = "d_grass", ingredient_type = "forage", ingredient = "ryegrass_fresh_second",
+                           ingredient_share = 100, country_of_origin = "Spain", custom_yield_kg_ha = NA_real_),
+            file.path(ud_w, "diet_ingredients.csv"))
+
+  res_w <- suppressWarnings(suppressMessages(
+    generate_impact_assessment(farm_country = "Spain", year = 2022, saveoutput = FALSE, ar = "AR6", data_dir = ud_w)
+  ))
+  expect_gt(res_w$intensities$GHG_cradle_to_farm_wool, 0)
+  expect_true(is.na(res_w$intensities$Protein_FCR_total))
+  expect_true(is.na(res_w$intensities$LUR))
+  expect_false(any(vapply(res_w$intensities, function(x) is.numeric(x) && any(is.nan(x) | is.infinite(x)), logical(1))))
+
+  # 100% cow breast milk calf (zero land/water, finite DMI & GHG)
+  ud_m <- file.path(withr::local_tempdir(), "user_data")
+  dir.create(ud_m)
+  file.copy(list.files(ex_dir, full.names = TRUE), ud_m)
+  write_csv(tibble::tibble(farm_id = "f1", animal_tag = "calves", population = 50), file.path(ud_m, "livestock_census.csv"))
+  write_csv(tibble::tibble(
+    farm_id = "f1", animal_tag = "calves", animal_type = "cattle", animal_subtype = "dairy",
+    production_role = "replacement", diet_tag = "d_milk",
+    cfi = "cattle/buffalo", ca = "stall", c = "females", a = NA_character_, b = NA_character_,
+    milk_yield_kg_year = 0, fat_content_pct = 0, protein_content_pct = 0,
+    wool_yield_kg_year = 0, work_hours = 0, pr_sheep_goat = 0,
+    c_pregnancy_cattle = NA_character_, pregnancy_rate = 0, replacement_rate = NA_real_
+  ), file.path(ud_m, "ruminant_definitions.csv"))
+  write_csv(tibble::tibble(
+    farm_id = "f1", animal_tag = "calves", adult_weight_kg = 650,
+    productive_period_days = 60, initial_weight_kg = 40, final_weight_kg = 82
+  ), file.path(ud_m, "livestock_weights.csv"))
+  write_csv(tibble::tibble(
+    farm_id = "f1", animal_tag = "calves", system_base = "solid_storage",
+    system_variant = NA_character_, management_months = NA_character_,
+    system_climate = "cool", system_subclimate = NA_character_,
+    climate_zone = NA_character_, climate_moisture = "wet",
+    b_0 = "dairy cattle_high_productivity", allocation = 1
+  ), file.path(ud_m, "manure_management.csv"))
+  write_csv(tibble::tibble(diet_tag = "d_milk", forage_share = 0, concentrate_share = 0, milk_share = 100, milk_replacer_share = 0),
+            file.path(ud_m, "diet_profiles.csv"))
+  write_csv(tibble::tibble(diet_tag = "d_milk", ingredient_type = "milk", ingredient = "cow_breast_milk",
+                           ingredient_share = 100, country_of_origin = "Spain", custom_yield_kg_ha = NA_real_),
+            file.path(ud_m, "diet_ingredients.csv"))
+
+  res_m <- suppressWarnings(suppressMessages(
+    generate_impact_assessment(farm_country = "Spain", year = 2022, saveoutput = FALSE, ar = "AR6", data_dir = ud_m)
+  ))
+  expect_gt(res_m$totals$DMI_kgday, 0)
+  expect_equal(res_m$totals$Land_m2, 0)
+  expect_false(any(vapply(res_m$totals, function(x) is.numeric(x) && any(is.nan(x) | is.infinite(x)), logical(1))))
+})

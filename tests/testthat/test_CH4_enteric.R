@@ -90,3 +90,20 @@ test_that("calculate_emissions_enteric calculates enteric methane for swine and 
   })
 })
 
+test_that("calculate_emissions_enteric returns a typed empty tibble when diet_vars is empty", {
+  empty_diet <- tibble::tibble(
+    farm_id = character(), region = character(), subregion = character(),
+    animal_tag = character(), animal_type = character(), animal_subtype = character(),
+    DE_pct = numeric(), NDF_pct = numeric()
+  )
+  res <- suppressMessages(calculate_emissions_enteric(
+    saveoutput = FALSE,
+    diet_vars = empty_diet,
+    ge_df = dplyr::mutate(empty_diet, GE_MJday = numeric()),
+    pop_df = dplyr::mutate(empty_diet, population = numeric()),
+    data_dir = withr::local_tempdir()
+  ))
+  expect_equal(nrow(res), 0)
+  expect_true(all(c("farm_id", "animal_tag", "Ym_pct", "total_CH4_enteric_Ggyear") %in% names(res)))
+})
+

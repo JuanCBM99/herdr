@@ -127,10 +127,10 @@ test_that("calculate_land_use emits warning disclaimer for missing yields withou
     write_csv(df, path_diet)
   }
 
-  expect_warning(
-    res <- calculate_land_use(farm_country = "Spain", year = 2022, saveoutput = FALSE),
-    "Land use disclaimer"
+  warns <- testthat::capture_warnings(
+    res <- suppressMessages(calculate_land_use(farm_country = "Spain", year = 2022, saveoutput = FALSE))
   )
+  expect_true(any(grepl("Land use disclaimer", warns)))
   expect_s3_class(res, "data.frame")
 })
 
@@ -164,10 +164,10 @@ test_that("calculate_land_use uses Spanish forage yield as proxy fallback for ot
     write_csv(df, path_diet)
   }
 
-  expect_warning(
-    calculate_land_use(farm_country = "France", year = 2022, saveoutput = FALSE),
-    "Forage yields disclaimer"
+  warns <- testthat::capture_warnings(
+    suppressMessages(calculate_land_use(farm_country = "France", year = 2022, saveoutput = FALSE))
   )
+  expect_true(any(grepl("Forage yields disclaimer", warns)))
 })
 
 test_that("calculate_land_use works with normalized diets without region/subregion", {
@@ -325,4 +325,25 @@ test_that("calculate_land_use handles net-exporter stock drawdowns, Yield=NA fal
   ))
   expect_false(any(grepl("Tracing real origin", msgs)))
   expect_gt(res_no_trace$land_use_per_animal_m2[res_no_trace$animal_tag == "mature_dairy_cattle" & res_no_trace$ingredient == "corn"], 0)
+})
+
+test_that("calculate_land_use rejects zero or negative custom_yield_kg_ha", {
+  tmp <- withr::local_tempdir()
+  file.copy(test_path("test_data/user_data"), tmp, recursive = TRUE)
+  withr::local_dir(tmp)
+
+  p <- "user_data/diet_ingredients.csv"
+  di <- read_csv(p, col_types = cols(.default = "c"), show_col_types = FALSE)
+
+  write_csv(mutate(di, custom_yield_kg_ha = "0"), p)
+  expect_error(
+    suppressWarnings(suppressMessages(calculate_land_use(farm_country = "Spain", year = 2022, saveoutput = FALSE))),
+    "custom_yield_kg_ha.*> 0"
+  )
+
+  write_csv(mutate(di, custom_yield_kg_ha = "-500"), p)
+  expect_error(
+    suppressWarnings(suppressMessages(calculate_land_use(farm_country = "Spain", year = 2022, saveoutput = FALSE))),
+    "custom_yield_kg_ha.*> 0"
+  )
 })

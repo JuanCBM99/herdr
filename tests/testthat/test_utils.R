@@ -306,3 +306,48 @@ test_that("herdr_validate_ruminant_coefficients validates tags against ipcc_coef
   )
 })
 
+test_that("herdr_validate_diet_shares rejects negative category or ingredient shares", {
+  diets_neg <- tibble::tibble(
+    diet_tag = "d1", forage_share = -10, concentrate_share = 110,
+    milk_share = 0, milk_replacer_share = 0
+  )
+  ings_ok <- tibble::tibble(
+    diet_tag = "d1", ingredient_type = "concentrate",
+    ingredient = "corn", ingredient_share = 100
+  )
+  expect_error(herdr:::herdr_validate_diet_shares(diets_neg, ings_ok), "Negative share")
+
+  diets_ok <- tibble::tibble(
+    diet_tag = "d1", forage_share = 0, concentrate_share = 100,
+    milk_share = 0, milk_replacer_share = 0
+  )
+  ings_neg <- tibble::tibble(
+    diet_tag = "d1", ingredient_type = "concentrate",
+    ingredient = c("corn", "barley"), ingredient_share = c(-20, 120)
+  )
+  expect_error(herdr:::herdr_validate_diet_shares(diets_ok, ings_neg), "Negative ingredient_share")
+})
+
+test_that("herdr_read_input_csv fills optional geo columns, lowercases species, and rejects negative values", {
+  tmp <- withr::local_tempdir()
+
+  p_ok <- file.path(tmp, "ruminant_definitions.csv")
+  readr::write_csv(tibble::tibble(
+    farm_id = "001", animal_tag = "cow_1",
+    animal_type = "Cattle", animal_subtype = "Dairy",
+    milk_yield_kg_year = 8000
+  ), p_ok)
+  df <- herdr:::herdr_read_input_csv(p_ok)
+  expect_true(all(c("region", "subregion") %in% names(df)))
+  expect_true(is.na(df$region) && is.na(df$subregion))
+  expect_equal(df$animal_type, "cattle")
+  expect_equal(df$animal_subtype, "dairy")
+  expect_equal(df$farm_id, "001")
+
+  p_bad <- file.path(tmp, "livestock_weights.csv")
+  readr::write_csv(tibble::tibble(
+    farm_id = "001", animal_tag = "cow_1", adult_weight_kg = -500
+  ), p_bad)
+  expect_error(herdr:::herdr_read_input_csv(p_bad), "Negative value.*adult_weight_kg")
+})
+

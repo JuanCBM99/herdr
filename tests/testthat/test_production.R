@@ -342,3 +342,43 @@ test_that("calculate_production uses GLEAM species default milk protein for shee
   expect_equal(sh$milk_protein_kg, 25000 * 0.058, tolerance = 1e-4)
   expect_equal(gt$milk_protein_kg, 50000 * 0.034, tolerance = 1e-4)
 })
+
+test_that("calculate_production validates production_role and animal_subtype in definitions", {
+  tmp <- withr::local_tempdir()
+  readr::write_csv(tibble::tibble(
+    farm_id = "f1", animal_tag = "cow_1", population = 10
+  ), file.path(tmp, "livestock_census.csv"))
+
+  base_rum <- tibble::tibble(
+    farm_id = "f1", animal_tag = "cow_1", animal_type = "cattle", animal_subtype = "dairy",
+    production_role = "mature", milk_yield_kg_year = 8000, fat_content_pct = 3.8,
+    wool_yield_kg_year = 0
+  )
+
+  # Missing production_role column
+  readr::write_csv(dplyr::select(base_rum, -production_role), file.path(tmp, "ruminant_definitions.csv"))
+  expect_error(calculate_production(saveoutput = FALSE, data_dir = tmp), "Missing required column 'production_role'")
+
+  # Invalid production_role value
+  readr::write_csv(dplyr::mutate(base_rum, production_role = "invalid_role"), file.path(tmp, "ruminant_definitions.csv"))
+  expect_error(calculate_production(saveoutput = FALSE, data_dir = tmp), "Invalid 'production_role'")
+
+  # Invalid ruminant subtype
+  readr::write_csv(dplyr::mutate(base_rum, animal_subtype = "layer"), file.path(tmp, "ruminant_definitions.csv"))
+  expect_error(calculate_production(saveoutput = FALSE, data_dir = tmp), "Invalid 'animal_subtype'")
+
+  # Invalid swine and poultry subtypes
+  unlink(file.path(tmp, "ruminant_definitions.csv"))
+  readr::write_csv(tibble::tibble(
+    farm_id = "f1", animal_tag = "pig_1", population = 10
+  ), file.path(tmp, "livestock_census.csv"))
+  base_mono <- tibble::tibble(
+    farm_id = "f1", animal_tag = "pig_1", animal_type = "swine",
+    animal_subtype = "dairy", production_role = "mature"
+  )
+  readr::write_csv(base_mono, file.path(tmp, "monogastric_definitions.csv"))
+  expect_error(calculate_production(saveoutput = FALSE, data_dir = tmp), "For swine, 'animal_subtype' must be strictly 'meat'")
+
+  readr::write_csv(dplyr::mutate(base_mono, animal_type = "poultry"), file.path(tmp, "monogastric_definitions.csv"))
+  expect_error(calculate_production(saveoutput = FALSE, data_dir = tmp), "For poultry, 'animal_subtype' must be strictly 'meat' or 'layer'")
+})

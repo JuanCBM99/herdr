@@ -703,6 +703,10 @@ resolve_gwp <- function(gwp_input) {
     return(list(choice = choice, values = gwp_presets[[choice]]))
   }
   if (is.numeric(gwp_input) && all(c("CH4", "N2O") %in% names(gwp_input))) {
+    vals <- as.numeric(gwp_input[c("CH4", "N2O")])
+    if (any(!is.finite(vals) | vals < 0)) {
+      stop("Invalid 'gwp_report': CH4 and N2O factors must be finite and >= 0.", call. = FALSE)
+    }
     return(list(choice = "Custom", values = gwp_input))
   }
   stop("Invalid 'gwp_report'. Must be a string ('AR6', 'AR5', 'AR4', 'SAR') or a named numeric vector c(CH4 = ..., N2O = ...)")

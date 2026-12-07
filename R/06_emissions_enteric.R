@@ -36,7 +36,13 @@ calculate_emissions_enteric <- function(automatic_cycle = FALSE, saveoutput = TR
 
   if (nrow(diet_vars) == 0) {
     message("[herdr] No diet data found. Returning empty structure.")
-    return(dplyr::tibble())
+    return(tibble::tibble(
+      farm_id = character(), region = character(), subregion = character(),
+      animal_tag = character(), animal_type = character(), animal_subtype = character(),
+      DE_pct = numeric(), NDF_pct = numeric(), GE_MJday = numeric(),
+      Ym_pct = numeric(), EF_kgheadyear = numeric(), population = numeric(),
+      total_CH4_enteric_Ggyear = numeric()
+    ))
   }
 
   join_keys <- c("farm_id", "region", "subregion", "animal_tag", "animal_type", "animal_subtype")

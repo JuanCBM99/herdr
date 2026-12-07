@@ -154,6 +154,13 @@ calculate_land_use <- function(automatic_cycle = FALSE,
       country_of_origin = dplyr::if_else(!is.na(custom_yield_kg_ha), "Custom Data", country_of_origin)
     )
 
+  bad_yield <- !is.na(diet_ingredients_raw$custom_yield_kg_ha) & diet_ingredients_raw$custom_yield_kg_ha <= 0
+  if (any(bad_yield)) {
+    bad_ing <- unique(diet_ingredients_raw$ingredient[bad_yield])
+    stop("Data Error: 'custom_yield_kg_ha' must be > 0 in 'diet_ingredients.csv' for: ",
+         paste(bad_ing, collapse = ", "), ".", call. = FALSE)
+  }
+
   land_ing_set <- intersect(
     feed_chars$ingredient[!feed_chars$land_type %in% c("none", "no_land")],
     name_mapping$ingredient[!is.na(name_mapping$yield_name)]
