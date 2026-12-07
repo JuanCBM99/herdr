@@ -92,6 +92,15 @@ calculate_land_use <- function(automatic_cycle = FALSE,
     dplyr::filter(!is.na(Value), !is.na(Area)) %>%
     dplyr::distinct(Area, Item, .keep_all = TRUE)
 
+  canonical_areas <- unique(yields_combined$Area)
+  canon_area <- function(x) {
+    x <- trimws(as.character(x))
+    x[!nzchar(x)] <- NA_character_
+    idx <- match(tolower(x), tolower(canonical_areas))
+    dplyr::if_else(!is.na(idx), canonical_areas[idx], x)
+  }
+  farm_country <- canon_area(farm_country)
+
   fao_yields <- name_mapping %>%
     dplyr::filter(!is.na(yield_name)) %>%
     dplyr::inner_join(yields_combined, by = c("yield_name" = "Item"), relationship = "many-to-many") %>%
@@ -140,11 +149,23 @@ calculate_land_use <- function(automatic_cycle = FALSE,
 
   diet_ingredients_raw <- diet_ingredients_raw %>%
     dplyr::mutate(
-      custom_yield_kg_ha = as.numeric(gsub(",", ".", custom_yield_kg_ha)),
+      custom_yield_kg_ha = suppressWarnings(as.numeric(gsub(",", ".", custom_yield_kg_ha))),
+      country_of_origin = canon_area(country_of_origin),
       country_of_origin = dplyr::if_else(!is.na(custom_yield_kg_ha), "Custom Data", country_of_origin)
     )
 
-  if (any(is.na(diet_ingredients_raw$country_of_origin))) {
+  land_ing_set <- intersect(
+    feed_chars$ingredient[!feed_chars$land_type %in% c("none", "no_land")],
+    name_mapping$ingredient[!is.na(name_mapping$yield_name)]
+  )
+  needs_trade_trace <- any(
+    is.na(diet_ingredients_raw$country_of_origin) &
+      diet_ingredients_raw$ingredient %in% land_ing_set &
+      suppressWarnings(as.numeric(diet_ingredients_raw$ingredient_share)) > 0,
+    na.rm = TRUE
+  )
+
+  if (needs_trade_trace) {
 
     path_parquet_trade <- herdr_get_fao_trade_matrix_path(data_dir)
     if (is.null(path_parquet_trade) || !file.exists(path_parquet_trade)) {
@@ -204,7 +225,11 @@ calculate_land_use <- function(automatic_cycle = FALSE,
       dplyr::mutate(dplyr::across(c(Production, Total_Import, Total_Export), ~ tidyr::replace_na(., 0))) %>%
       dplyr::mutate(
         Apparent_Consumption   = Production + Total_Import - Total_Export,
-        Self_Sufficiency_Ratio = dplyr::if_else(Apparent_Consumption > 0, Production / Apparent_Consumption, 0)
+        Self_Sufficiency_Ratio = dplyr::case_when(
+          Apparent_Consumption > 0 ~ Production / Apparent_Consumption,
+          Production > Total_Import ~ Inf,
+          TRUE ~ 0
+        )
       )
 
     # --- 3b. Bounded recursive traceback ---
@@ -262,10 +287,14 @@ calculate_land_use <- function(automatic_cycle = FALSE,
       tibble::tibble(Item = it, fallback_yield = weighted_yield)
     })
 
+    yield_keys <- paste(yields_combined$Area, yields_combined$Item, sep = "\r")
+    has_resolved_yield <- !is.na(resolved_origin) &
+      paste(unname(resolved_origin), fao_items, sep = "\r") %in% yield_keys
+
     fao_dictionary <- tibble::tibble(
       Item            = fao_items,
       resolved_origin = unname(resolved_origin),
-      used_fallback   = is.na(resolved_origin)
+      used_fallback   = !has_resolved_yield
     ) %>%
       dplyr::left_join(fallback_yields, by = "Item") %>%
       dplyr::mutate(
@@ -321,12 +350,24 @@ calculate_land_use <- function(automatic_cycle = FALSE,
         dplyr::distinct(ingredient, .keep_all = TRUE),
       by = "ingredient"
     ) %>%
-    dplyr::left_join(feed_chars, by = "ingredient")
+    dplyr::left_join(feed_chars, by = "ingredient") %>%
+    dplyr::left_join(population_df, by = c("farm_id", "region", "subregion", "animal_tag")) %>%
+    dplyr::mutate(
+      population = tidyr::replace_na(suppressWarnings(as.numeric(population)), 0),
+      share_factor = dplyr::case_when(
+        ingredient_type == "forage"        ~ forage_share / 100,
+        ingredient_type == "concentrate"   ~ concentrate_share / 100,
+        ingredient_type == "milk"          ~ milk_share / 100,
+        ingredient_type == "milk_replacer" ~ milk_replacer_share / 100,
+        TRUE ~ 0
+      )
+    )
 
-  # Detect forages where country_of_origin != "Spain" (or missing yield for country) and Spain's yield is used as fallback proxy
+  # Detect consumed ingredients using Spain's forage yield as fallback proxy
   forages_with_proxy <- results %>%
     dplyr::filter(
-      ingredient_type == "forage",
+      population > 0,
+      share_factor > 0,
       is.na(custom_yield_kg_ha),
       is.na(fao_yield),
       !is.na(spain_forage_yield),
@@ -384,6 +425,8 @@ calculate_land_use <- function(automatic_cycle = FALSE,
 
   missing_yields <- results %>%
     dplyr::filter(
+      population > 0,
+      share_factor > 0,
       is.na(dm_yield) | dm_yield <= 0,
       !land_type %in% c("none", "no_land"),
       as.numeric(ingredient_share) > 0,
@@ -419,18 +462,9 @@ calculate_land_use <- function(automatic_cycle = FALSE,
         0,
         dplyr::coalesce(ha_per_kg, 0) * (dplyr::coalesce(economic_allocation, 1) / coproduct_mass_fraction)
       ),
-      share_factor = dplyr::case_when(
-        ingredient_type == "forage"        ~ forage_share / 100,
-        ingredient_type == "concentrate"   ~ concentrate_share / 100,
-        ingredient_type == "milk"          ~ milk_share / 100,
-        ingredient_type == "milk_replacer" ~ milk_replacer_share / 100,
-        TRUE ~ 0
-      ),
       annual_cons_kg = (DMI_kgday * 365) * share_factor * (as.numeric(ingredient_share) / 100),
       land_use_m2 = (ha_kg_allocated * annual_cons_kg) * 10000
     ) %>%
-    dplyr::left_join(population_df, by = c("farm_id", "region", "subregion", "animal_tag")) %>%
-    dplyr::mutate(population = tidyr::replace_na(suppressWarnings(as.numeric(population)), 0)) %>%
     tidyr::drop_na(animal_tag) %>%
     dplyr::group_by(
       farm_id, region, subregion, animal_tag,

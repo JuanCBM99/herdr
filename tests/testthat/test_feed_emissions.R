@@ -128,3 +128,27 @@ test_that("ryegrass and grass silage ingredients resolve to valid ECOALIM forage
     c("Ryegrass, fresh", "Ryegrass, hay", "Ryegrass, silage", "Grass, silage")
   )
 })
+
+test_that("calculate_feed_emissions deduplicates population_df and skips ECOALIM warnings on zero-population cohorts", {
+  temp_dir <- tempfile()
+  dir.create(temp_dir)
+  file.copy(from = test_path("test_data/user_data"), to = temp_dir, recursive = TRUE)
+  withr::local_dir(temp_dir)
+
+  dmi_mem <- suppressWarnings(suppressMessages(calculate_DMI(saveoutput = FALSE)))
+  pop_mem <- suppressMessages(calculate_population(saveoutput = FALSE))
+  pop_dup <- dplyr::bind_rows(pop_mem, pop_mem)
+
+  res_single <- suppressWarnings(suppressMessages(
+    calculate_feed_emissions(saveoutput = FALSE, DMI_df = dmi_mem, population_df = pop_mem)
+  ))
+  res_dup <- suppressWarnings(suppressMessages(
+    calculate_feed_emissions(saveoutput = FALSE, DMI_df = dmi_mem, population_df = pop_dup)
+  ))
+  expect_equal(res_dup$feed_CO2e_total_kg_year, res_single$feed_CO2e_total_kg_year)
+
+  pop_zero <- dplyr::mutate(pop_mem, population = 0)
+  expect_no_warning(
+    suppressMessages(calculate_feed_emissions(saveoutput = FALSE, DMI_df = dmi_mem, population_df = pop_zero))
+  )
+})

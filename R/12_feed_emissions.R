@@ -106,14 +106,31 @@ calculate_feed_emissions <- function(automatic_cycle = FALSE,
   # --- 3.1 Validate Diet Categories and Ingredient Shares ---
   herdr_validate_diet_shares(diet_profiles, diet_ingredients_raw, diet_join_keys = diet_join_keys)
 
-  # --- 4. Merge Diets, Characteristics and ECOALIM Factors ---
+  # --- 4. Merge Diets, Characteristics, Population and ECOALIM Factors ---
+  pop_join_keys <- intersect(names(DMI_df), names(population_df))
+  pop_join_keys <- pop_join_keys[!pop_join_keys %in% c("population", "n_heads", "n_standing_places")]
+
+  pop_num_col <- if ("population" %in% names(population_df)) {
+    "population"
+  } else if ("n_heads" %in% names(population_df)) {
+    "n_heads"
+  } else {
+    names(population_df)[which(sapply(population_df, is.numeric))[1]]
+  }
+
+  pop_clean <- population_df %>%
+    dplyr::select(dplyr::all_of(pop_join_keys), population = dplyr::all_of(pop_num_col)) %>%
+    dplyr::distinct(dplyr::across(dplyr::all_of(pop_join_keys)), .keep_all = TRUE)
+
   joined <- DMI_df %>%
     dplyr::inner_join(diet_profiles, by = diet_join_keys) %>%
     dplyr::inner_join(diet_ingredients_raw, by = diet_join_keys, relationship = "many-to-many") %>%
     dplyr::left_join(feed_chars, by = "ingredient") %>%
     dplyr::left_join(mapping_clean, by = "ingredient") %>%
     dplyr::left_join(ecoalim_clean, by = "agribalyse_name") %>%
+    dplyr::left_join(pop_clean, by = pop_join_keys) %>%
     dplyr::mutate(
+      population = tidyr::replace_na(suppressWarnings(as.numeric(population)), 0),
       share_factor = dplyr::case_when(
         ingredient_type == "forage"        ~ forage_share / 100,
         ingredient_type == "concentrate"   ~ concentrate_share / 100,
@@ -123,10 +140,10 @@ calculate_feed_emissions <- function(automatic_cycle = FALSE,
       )
     )
 
-  # Detect consumed ingredients without matching emission factor
-  # (excluding zero-allocation residues, maternal milk, and natural pastures)
+  # Detect consumed ingredients without matching emission factor (active cohorts only)
   missing_factors <- joined %>%
     dplyr::filter(
+      population > 0,
       share_factor > 0,
       as.numeric(ingredient_share) > 0,
       is.na(ef_climate_total),
@@ -172,28 +189,7 @@ calculate_feed_emissions <- function(automatic_cycle = FALSE,
       ef_climate_luc = ef_climate_luc * lci_alloc_factor,
       ef_water = ef_water * lci_alloc_factor,
       annual_dmi_kg_head = (DMI_kgday * 365) * share_factor * (as.numeric(ingredient_share) / 100),
-      annual_fresh_kg_head = annual_dmi_kg_head / (DM_pct / 100)
-    )
-
-  # Join population safely
-  pop_join_keys <- intersect(names(DMI_df), names(population_df))
-  pop_join_keys <- pop_join_keys[!pop_join_keys %in% c("population", "n_heads", "n_standing_places")]
-
-  pop_num_col <- if ("population" %in% names(population_df)) {
-    "population"
-  } else if ("n_heads" %in% names(population_df)) {
-    "n_heads"
-  } else {
-    names(population_df)[which(sapply(population_df, is.numeric))[1]]
-  }
-
-  calc <- calc %>%
-    dplyr::left_join(
-      population_df %>% dplyr::select(dplyr::all_of(pop_join_keys), population = dplyr::all_of(pop_num_col)),
-      by = pop_join_keys
-    ) %>%
-    dplyr::mutate(
-      population = tidyr::replace_na(suppressWarnings(as.numeric(population)), 0),
+      annual_fresh_kg_head = annual_dmi_kg_head / (DM_pct / 100),
       annual_dmi_kg_herd = annual_dmi_kg_head * population,
       annual_fresh_kg_herd = annual_fresh_kg_head * population,
       feed_CO2e_herd_kg = annual_fresh_kg_herd * dplyr::coalesce(ef_climate_total, 0),
