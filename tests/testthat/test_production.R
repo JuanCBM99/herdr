@@ -317,3 +317,28 @@ test_that("calculate_production supports production_role = 'growing' without dou
   expect_equal(fat_f$N_exit[1], 24.5, tolerance = 1e-4)
   expect_equal(fat_f$meat_live_weight_kg[1], 24.5 * 450, tolerance = 1e-2)
 })
+
+test_that("calculate_production uses GLEAM species default milk protein for sheep/goats when protein_content_pct is 0", {
+  temp_dir <- tempfile()
+  dir.create(temp_dir)
+
+  readr::write_csv(tibble::tibble(
+    farm_id = "farm_1", animal_tag = c("mature_sheep_female_dairy", "mature_goat_female_dairy"),
+    region = "spain", subregion = NA_character_, population = c(100, 100)
+  ), file.path(temp_dir, "livestock_census.csv"))
+
+  readr::write_csv(tibble::tibble(
+    farm_id = "farm_1", animal_tag = c("mature_sheep_female_dairy", "mature_goat_female_dairy"),
+    region = "spain", subregion = NA_character_,
+    animal_type = c("sheep", "goat"), animal_subtype = c("dairy", "dairy"),
+    production_role = c("mature", "mature"),
+    milk_yield_kg_year = c(250, 500), fat_content_pct = c(7.0, 4.5),
+    protein_content_pct = c(0, 0), wool_yield_kg_year = c(0, 0), replacement_rate = c(0, 0)
+  ), file.path(temp_dir, "ruminant_definitions.csv"))
+
+  res <- suppressMessages(calculate_production(saveoutput = FALSE, data_dir = temp_dir))
+  sh <- res[res$animal_type == "sheep", ]
+  gt <- res[res$animal_type == "goat", ]
+  expect_equal(sh$milk_protein_kg, 25000 * 0.058, tolerance = 1e-4)
+  expect_equal(gt$milk_protein_kg, 50000 * 0.034, tolerance = 1e-4)
+})

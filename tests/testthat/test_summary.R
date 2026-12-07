@@ -533,4 +533,14 @@ test_that("LUR equals 0 for 100% unconvertible grassland diets and increases whe
   expect_gt(lur_mock$potential_crop_HDP_kg[3], 0)
   expect_true(is.na(lur_mock$potential_crop_HDP_kg[4]))
   expect_equal(lur_mock$potential_crop_HDP_kg[5], 0)
+
+  # Lowercase farm_country with Custom Data must match canonical GAEZ country without returning NA
+  mock_custom <- tibble::tibble(
+    ingredient = "corn", country_of_origin = "Custom Data",
+    land_type = "cropland", total_land_use_m2 = 10000
+  )
+  lur_lower <- herdr:::calculate_lur_potential(
+    mock_custom, data_dir = file.path(temp_dir, "user_data"), farm_country = "spain", year = 2015
+  )
+  expect_equal(lur_lower$potential_crop_HDP_kg, lur_mock$potential_crop_HDP_kg[1], tolerance = 1e-6)
 })

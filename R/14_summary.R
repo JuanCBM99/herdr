@@ -730,7 +730,7 @@ load_production_roles <- function(data_dir) {
   }
   dplyr::bind_rows(roles_list) %>%
     dplyr::mutate(production_role = tolower(trimws(as.character(production_role)))) %>%
-    dplyr::distinct()
+    dplyr::distinct(farm_id, region, subregion, animal_tag, .keep_all = TRUE)
 }
 
 #' Estimate potential human-digestible crop protein (HDP) on arable/convertible feed land for LUR.
@@ -809,7 +809,8 @@ calculate_lur_potential <- function(land_df, data_dir, farm_country, year) {
     Item = fao_raw$Item,
     Yield = rowMeans(y_mat, na.rm = TRUE)
   ) %>%
-    dplyr::filter(is.finite(Yield), Yield > 0)
+    dplyr::filter(is.finite(Yield), Yield > 0) %>%
+    dplyr::distinct(Area, Item, .keep_all = TRUE)
 
   # 3. Reference DM (% fresh), CP (% DM), and DIAAS (%, FAO 2013 0.5-3 yr) of the 14 GAEZ food crops
   # Sources: FEDNA (2019) & Ertl et al. (2016b) Table 4 (matching herdr feed/mapping tables),
@@ -896,13 +897,20 @@ calculate_lur_potential <- function(land_df, data_dir, farm_country, year) {
   }
 
   # 5. Multiply each arable/convertible feed parcel (ha) by its origin country's reference HDP/ha
+  ref_areas <- country_ref$Area
+  canon_lur_area <- function(x) {
+    x <- trimws(as.character(x))
+    idx <- match(tolower(x), tolower(ref_areas))
+    dplyr::if_else(!is.na(idx), ref_areas[idx], x)
+  }
+
   land_df %>%
     dplyr::mutate(
-      lur_country = dplyr::if_else(
+      lur_country = canon_lur_area(dplyr::if_else(
         is.na(country_of_origin) | trimws(as.character(country_of_origin)) %in% c("", "Custom Data"),
         as.character(farm_country),
         as.character(country_of_origin)
-      ),
+      )),
       arable_ha = dplyr::if_else(
         !is.na(land_type) & land_type %in% arable_types,
         tidyr::replace_na(total_land_use_m2, 0) / 1e4,

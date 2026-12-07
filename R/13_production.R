@@ -186,7 +186,11 @@ calculate_production <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
     results <- results %>% dplyr::left_join(animal_defs, by = join_keys)
   }
   if (nrow(weights) > 0) {
-    results <- results %>% dplyr::left_join(weights, by = intersect(names(weights), join_keys))
+    w_keys <- intersect(names(weights), join_keys)
+    weights_clean <- weights %>%
+      dplyr::select(dplyr::any_of(c(join_keys, "productive_period_days", "adult_weight_kg", "final_weight_kg"))) %>%
+      dplyr::distinct(dplyr::across(dplyr::all_of(w_keys)), .keep_all = TRUE)
+    results <- results %>% dplyr::left_join(weights_clean, by = w_keys)
   }
   for (wcol in c("productive_period_days", "adult_weight_kg", "final_weight_kg")) {
     if (!wcol %in% names(results)) results[[wcol]] <- 0
@@ -252,10 +256,10 @@ calculate_production <- function(automatic_cycle = FALSE, saveoutput = TRUE, dat
       # --- A) MILK PRODUCTION ---
       # Only commercial milk from dairy systems (suckled milk in meat systems is an internal flow)
       milk_fresh_kg = dplyr::if_else(animal_subtype %in% "dairy", population * milk_yield_kg_year, 0),
-      # Real milk protein percentage: User input preferred; fallback to IPCC fat regression, then GLEAM default
+      # Real milk protein percentage: user input preferred; cattle IPCC fat regression; GLEAM species default
       milk_prot_pct = dplyr::case_when(
         protein_content_pct > 0 ~ protein_content_pct / 100,
-        fat_content_pct > 0 ~ (1.9 + 0.4 * fat_content_pct) / 100,
+        animal_type == "cattle" & fat_content_pct > 0 ~ (1.9 + 0.4 * fat_content_pct) / 100,
         TRUE ~ MILK_prot_def
       ),
       milk_protein_kg = milk_fresh_kg * milk_prot_pct,
