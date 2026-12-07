@@ -419,3 +419,23 @@ test_that("plot_herdr_results generates dynamic plots from calculated pipeline o
   expect_equal(p_agg_reg$data$DMI_kgday, 20)
 })
 
+test_that("plot_herdr_results returns NULL when no cohort produces the requested product or FCR", {
+  no_milk_int <- tibble::tibble(
+    farm_id = "f1", region = "spain", subregion = NA_character_,
+    animal_tag = "fattening_pigs", animal_type = "swine", animal_subtype = "meat",
+    production_role = "slaughter", population = 100,
+    milk_FPCM_kg = 0, meat_carcass_weight_kg = 9000, egg_fresh_kg = 0, wool_kg = 0,
+    total_protein_kg = 0,
+    GHG_intensity_milk = NA_real_, GHG_cradle_to_farm_milk = NA_real_,
+    Land_intensity_milk = NA_real_, Water_intensity_milk = NA_real_,
+    GHG_intensity_meat = 3.0, GHG_cradle_to_farm_meat = 4.5,
+    GHG_intensity_egg = NA_real_, GHG_cradle_to_farm_egg = NA_real_,
+    GHG_intensity_wool = NA_real_, GHG_cradle_to_farm_wool = NA_real_,
+    GHG_intensity_protein = NA_real_, GHG_cradle_to_farm_protein = NA_real_,
+    Protein_FCR_total = NA_real_, Protein_FCR_human_edible = NA_real_
+  )
+
+  expect_null(plot_herdr_results(no_milk_int, func_name = "generate_impact_assessment", impact_category = "ghg", functional_unit = "milk"))
+  expect_null(plot_herdr_results(no_milk_int, func_name = "generate_impact_assessment", impact_category = "fcr", functional_unit = "fcr"))
+})
+

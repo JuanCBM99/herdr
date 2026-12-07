@@ -274,3 +274,71 @@ test_that("Shiny Block B regressions: dictionary units, 0-row save_clean, NA-saf
   })
 })
 
+test_that("Shiny pre-flight validation matches backend rules and server output matches R API", {
+  tmp <- withr::local_tempdir()
+  ud <- file.path(tmp, "user_data")
+  dir.create(ud)
+  ex_dir <- system.file("Examples/Level1_Spain_Dairy_Cattle_2015", package = "herdr")
+  file.copy(list.files(ex_dir, full.names = TRUE), ud)
+
+  # Avoid triggering trade matrix download in offline CI
+  p_di <- file.path(ud, "diet_ingredients.csv")
+  di <- read_csv(p_di, col_types = cols(.default = "c"), show_col_types = FALSE) %>%
+    mutate(country_of_origin = ifelse(is.na(country_of_origin) | country_of_origin == "", "Spain", country_of_origin))
+  write_csv(di, p_di)
+
+  withr::local_dir(tmp)
+  app_env <- new.env()
+  sys.source(app_file, envir = app_env)
+
+  base_rv <- lapply(app_env$tables_info, function(info) app_env$read_clean(file.path("user_data", info$file)))
+  has_err <- function(rv_mod, pattern) {
+    iss <- app_env$validate_project_data(rv_mod, automatic_cycle = FALSE)
+    any(vapply(iss, function(x) x$severity == "error" && grepl(pattern, x$title), logical(1)))
+  }
+
+  expect_equal(length(app_env$validate_project_data(base_rv, automatic_cycle = FALSE)), 0)
+
+  rv1 <- base_rv; rv1$manure$b_0[1] <- ""
+  expect_true(has_err(rv1, "Missing B0"))
+
+  rv2 <- base_rv; rv2$manure$b_0[1] <- "sheep"
+  expect_true(has_err(rv2, "Incompatible B0"))
+
+  rv3 <- base_rv; extra_m <- rv3$manure[1, ]; extra_m$allocation <- NA_real_
+  rv3$manure <- bind_rows(rv3$manure, extra_m)
+  expect_true(has_err(rv3, "Missing Manure Allocation"))
+
+  rv4 <- base_rv; rv4$diet_prof$forage_share[1] <- -10; rv4$diet_prof$concentrate_share[1] <- 110
+  expect_true(has_err(rv4, "Negative Diet Share"))
+
+  rv5 <- base_rv; rv5$diet_ingr$custom_yield_kg_ha[1] <- "0"
+  expect_true(has_err(rv5, "Invalid Custom Yield"))
+
+  rv6 <- base_rv; rv6$def$milk_yield_kg_year[1] <- -100
+  expect_true(has_err(rv6, "Negative milk_yield_kg_year"))
+
+  rv7 <- base_rv; rv7$weights$adult_weight_kg[1] <- -500
+  expect_true(has_err(rv7, "Negative adult_weight_kg"))
+
+  rv8 <- base_rv; rv8$census <- bind_rows(rv8$census, rv8$census[1, ])
+  expect_true(has_err(rv8, "Duplicate Cohort"))
+
+  # Numerical 1:1 parity between Shiny server pipeline and R API
+  api_res <- suppressWarnings(suppressMessages(
+    generate_impact_assessment(farm_country = "Spain", year = 2022, gwp_report = "AR6", saveoutput = FALSE, data_dir = ud)
+  ))
+  shiny::testServer(app_env$server, {
+    session$setInputs(
+      function_choice = "generate_impact_assessment",
+      auto_cycle = FALSE, farm_country = "Spain", year = 2022, gwp_report = "AR6",
+      plot_groups = c("farm_id", "animal_tag", "region", "subregion"),
+      calculate = 1
+    )
+    expect_equal(model_data()$CO2eq_cradle_to_farm_Gg, api_res$totals$CO2eq_cradle_to_farm_Gg, tolerance = 1e-10)
+    expect_equal(model_data()$Land_m2, api_res$totals$Land_m2, tolerance = 1e-10)
+    expect_equal(model_intensities()$GHG_cradle_to_farm_milk, api_res$intensities$GHG_cradle_to_farm_milk, tolerance = 1e-10)
+    expect_equal(model_intensities()$LUR, api_res$intensities$LUR, tolerance = 1e-10)
+  })
+})
+

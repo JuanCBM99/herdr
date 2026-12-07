@@ -106,12 +106,12 @@ plot_herdr_results <- function(df, group_cols = c("farm_id", "animal_tag", "regi
       dplyr::mutate(
         GHG_intensity_product = pick_primary(GHG_intensity_milk, GHG_intensity_meat, GHG_intensity_egg, GHG_intensity_wool),
         GHG_cradle_to_farm_product = pick_primary(GHG_cradle_to_farm_milk, GHG_cradle_to_farm_meat, GHG_cradle_to_farm_egg, GHG_cradle_to_farm_wool),
-        Land_intensity_product = if ("Land_intensity_milk" %in% names(df)) {
+        Land_intensity_product = if (all(c("Land_intensity_milk", "Land_intensity_meat", "Land_intensity_egg", "Land_intensity_wool") %in% names(df))) {
           pick_primary(Land_intensity_milk, Land_intensity_meat, Land_intensity_egg, Land_intensity_wool)
         } else {
           NA_real_
         },
-        Water_intensity_product = if ("Water_intensity_milk" %in% names(df)) {
+        Water_intensity_product = if (all(c("Water_intensity_milk", "Water_intensity_meat", "Water_intensity_egg", "Water_intensity_wool") %in% names(df))) {
           pick_primary(Water_intensity_milk, Water_intensity_meat, Water_intensity_egg, Water_intensity_wool)
         } else {
           NA_real_
@@ -151,7 +151,8 @@ plot_herdr_results <- function(df, group_cols = c("farm_id", "animal_tag", "regi
 
     if (target_fu == "fcr" && "Protein_FCR_total" %in% names(df)) {
       keep_rows <- !is.na(df$Protein_FCR_total) & df$Protein_FCR_total > 0
-      if (any(keep_rows)) df <- df[keep_rows, , drop = FALSE]
+      if (!any(keep_rows)) return(NULL)
+      df <- df[keep_rows, , drop = FALSE]
     } else if (target_fu %in% c("milk", "meat", "egg", "wool", "product", "protein")) {
       g_col <- paste0("GHG_intensity_", target_fu)
       c_col <- paste0("GHG_cradle_to_farm_", target_fu)
@@ -161,7 +162,8 @@ plot_herdr_results <- function(df, group_cols = c("farm_id", "animal_tag", "regi
       for (col_chk in c(g_col, c_col, l_col, w_col)) {
         if (col_chk %in% names(df)) keep_rows <- keep_rows | (!is.na(df[[col_chk]]) & df[[col_chk]] > 0)
       }
-      if (any(keep_rows)) df <- df[keep_rows, , drop = FALSE]
+      if (!any(keep_rows)) return(NULL)
+      df <- df[keep_rows, , drop = FALSE]
     }
   }
 

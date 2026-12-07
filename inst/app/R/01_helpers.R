@@ -534,6 +534,30 @@ validate_project_data <- function(rv, automatic_cycle = FALSE) {
 
   all_census_keys <- build_keys(valid_census)
 
+  if (!isTRUE(automatic_cycle)) {
+    dup_keys <- unique(all_census_keys[duplicated(all_census_keys) & all_census_keys != ""])
+    if (length(dup_keys) > 0) {
+      fmt_dups <- vapply(dup_keys, format_cohort_label, character(1), USE.NAMES = FALSE)
+      add_issue("error", "census", "Census", "Duplicate Cohort in Census",
+                paste0("Duplicate cohort key(s) in Census: ", paste(fmt_dups, collapse = ", "),
+                       ". Each (farm_id, animal_tag, region, subregion) must appear once."))
+    }
+  }
+
+  check_non_negative <- function(df, cols, table_id, tab_label) {
+    if (is.null(df) || nrow(df) == 0) return()
+    for (col in intersect(cols, names(df))) {
+      vals <- suppressWarnings(as.numeric(as.character(df[[col]])))
+      if (any(!is.na(vals) & vals < 0)) {
+        add_issue("error", table_id, tab_label, paste("Negative", col),
+                  paste0("Column '", col, "' in ", tab_label, " cannot contain negative values."))
+      }
+    }
+  }
+  check_non_negative(rv$def, c("milk_yield_kg_year", "wool_yield_kg_year", "fat_content_pct", "protein_content_pct"), "def", "Ruminants")
+  check_non_negative(rv$mono, c("eggs_per_year", "egg_weight_g"), "mono", "Monogastrics")
+  check_non_negative(rv$weights, c("adult_weight_kg", "initial_weight_kg", "final_weight_kg", "productive_period_days"), "weights", "Weights")
+
   # Non-numeric and negative population checks (NA-safe subsetting)
   if ("population" %in% names(valid_census)) {
     pop_raw <- trimws(as.character(valid_census$population))
@@ -967,6 +991,18 @@ validate_project_data <- function(rv, automatic_cycle = FALSE) {
                       paste0("Negative allocation values detected in Manure row(s): ", paste(head(neg_rows, 5), collapse = ", "), "."))
           }
 
+          # 2b. Blank allocation on rows with assigned system_base
+          if ("system_base" %in% names(m_eval)) {
+            row_has_sys <- !is.na(m_eval$system_base) & trimws(as.character(m_eval$system_base)) != "" & m_eval$system_base != "NA"
+            row_blank_alloc <- is.na(m_eval$allocation) | trimws(as.character(m_eval$allocation)) == "" | m_eval$allocation == "NA"
+            miss_alloc <- which(row_has_sys & row_blank_alloc)
+            if (length(miss_alloc) > 0) {
+              add_issue("error", "manure", "Manure", "Missing Manure Allocation",
+                        paste0("Manure allocation is blank on row(s) with an assigned system_base: ",
+                               paste(head(miss_alloc, 5), collapse = ", "), "."))
+            }
+          }
+
           # 3. Allocation sum check per active/configured cohort (must sum to 1.0 / 100%)
           alloc_sums <- tapply(eval_num, m_eval_keys, function(vals) sum(vals[!is.na(vals)], na.rm = TRUE))
           bad_allocs <- alloc_sums[!is.na(alloc_sums) & abs(alloc_sums - 1.0) > 0.001]
@@ -1064,8 +1100,15 @@ validate_project_data <- function(rv, automatic_cycle = FALSE) {
           b0_valid <- unique(na.omit(trimws(as.character(
             rv$ipcc_coef$description[tolower(trimws(as.character(rv$ipcc_coef$coefficient))) == "b_0"]
           ))))
-          b0_used <- trimws(as.character(m_has_base$b_0))
-          b0_used <- unique(b0_used[!is.na(b0_used) & b0_used != "" & b0_used != "NA"])
+          b0_raw <- trimws(as.character(m_has_base$b_0))
+          miss_b0 <- is.na(b0_raw) | b0_raw == "" | b0_raw == "NA"
+          if (any(miss_b0)) {
+            miss_lbls <- unique(vapply(build_keys(m_has_base[miss_b0, , drop = FALSE]), format_cohort_label, character(1), USE.NAMES = FALSE))
+            miss_lbls <- miss_lbls[miss_lbls != ""]
+            add_issue("error", "manure", "Manure", "Missing B0 Tag",
+                      paste0("Missing methane producing capacity (b_0) in Manure for: ", paste(miss_lbls, collapse = ", "), "."))
+          }
+          b0_used <- unique(b0_raw[!miss_b0])
           bad_b0 <- setdiff(b0_used, b0_valid)
           if (length(bad_b0) > 0) {
             add_issue("error", "manure", "Manure", "Unknown B0 Tag",
@@ -1117,6 +1160,19 @@ validate_project_data <- function(rv, automatic_cycle = FALSE) {
                               paste0("Manure management system is not supported for the animal category in ipcc_mm.csv: '", bad_spec[1], "'."))
                   }
                 }
+                if ("b_0" %in% names(m_sub) && !is.null(rv$ipcc_coef) &&
+                    all(c("coefficient", "description", "animal_type") %in% names(rv$ipcc_coef))) {
+                  b0_rows <- rv$ipcc_coef[tolower(trimws(as.character(rv$ipcc_coef$coefficient))) == "b_0", , drop = FALSE]
+                  b0_sp <- tolower(trimws(as.character(b0_rows$animal_type[match(trimws(as.character(m_sub$b_0)), trimws(as.character(b0_rows$description)))])))
+                  cohort_sp <- meta_df$animal_type[idx_match[has_meta]]
+                  bad_b0_sp <- !is.na(b0_sp) & b0_sp != "" & b0_sp != cohort_sp
+                  if (any(bad_b0_sp)) {
+                    details <- unique(sprintf("%s ('%s' is for %s, not %s)",
+                                              m_sub$animal_tag[bad_b0_sp], m_sub$b_0[bad_b0_sp], b0_sp[bad_b0_sp], cohort_sp[bad_b0_sp]))
+                    add_issue("error", "manure", "Manure", "Incompatible B0 Species Tag",
+                              paste0("Incompatible b_0 species tag in Manure: ", paste(details, collapse = "; "), "."))
+                  }
+                }
               }
             }
           }
@@ -1162,6 +1218,10 @@ validate_project_data <- function(rv, automatic_cycle = FALSE) {
         for (r in seq_len(nrow(dp_clean))) {
           d_tag <- dp_clean$diet_tag[r]
           row_shares <- suppressWarnings(as.numeric(dp_clean[r, share_cols]))
+          if (any(!is.na(row_shares) & row_shares < 0)) {
+            add_issue("error", "diet_prof", "Diet Profiles", "Negative Diet Share",
+                      paste0("Diet '", d_tag, "' contains negative macro share values."))
+          }
           total_share <- sum(row_shares, na.rm = TRUE)
           if (abs(total_share - 100) > 0.1) {
             add_issue("error", "diet_prof", "Diet Profiles", "Diet Shares != 100%",
@@ -1185,6 +1245,18 @@ validate_project_data <- function(rv, automatic_cycle = FALSE) {
       if (length(unknown_ingrs) > 0) {
         add_issue("error", "diet_ingr", "Ingredients", "Unknown Ingredient",
                   paste0("Ingredient(s) not found in Feed Characteristics database: '", paste(unknown_ingrs, collapse = "', '"), "'."))
+      }
+    }
+
+    if ("custom_yield_kg_ha" %in% names(di_clean)) {
+      cy_raw <- trimws(as.character(di_clean$custom_yield_kg_ha))
+      cy_present <- !is.na(cy_raw) & cy_raw != "" & cy_raw != "NA"
+      cy_num <- suppressWarnings(as.numeric(gsub(",", ".", cy_raw)))
+      bad_cy_idx <- which(cy_present & (is.na(cy_num) | cy_num <= 0))
+      if (length(bad_cy_idx) > 0) {
+        bad_cy <- unique(na.omit(as.character(di_clean$ingredient[bad_cy_idx])))
+        add_issue("error", "diet_ingr", "Ingredients", "Invalid Custom Yield",
+                  paste0("custom_yield_kg_ha must be a positive number (> 0) for: ", paste(bad_cy, collapse = ", "), "."))
       }
     }
 

@@ -148,7 +148,7 @@ build_dictionary_panel <- function() {
                 tags$dt(class = "col-sm-3 text-monospace", tags$code("fat_content_pct")),
                 tags$dd(class = "col-sm-9", "Milk fat content percentage (e.g., 3.7 for 3.7%)."),
                 tags$dt(class = "col-sm-3 text-monospace", tags$code("protein_content_pct")),
-                tags$dd(class = "col-sm-9", "Milk crude protein percentage (e.g., 3.3 for 3.3%). If left blank or 0, estimated via IPCC fat regression."),
+                tags$dd(class = "col-sm-9", "Milk crude protein percentage (e.g., 3.3 for 3.3%). If left blank or 0, estimated via IPCC fat regression for cattle, or GLEAM species defaults for sheep (5.8%) and goats (3.4%)."),
                 tags$dt(class = "col-sm-3 text-monospace", tags$code("wool_yield_kg_year")),
                 tags$dd(class = "col-sm-9", "Annual wool production per head (kg/head/year) for sheep."),
                 tags$dt(class = "col-sm-3 text-monospace", tags$code("work_hours")),
