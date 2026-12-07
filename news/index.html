@@ -41,7 +41,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-
+      <small>Source: <a href="https://github.com/JuanCBM99/herdr/blob/dev/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
@@ -73,7 +73,7 @@
 <li>Interactive preview table with sorted column previews and CSV/PNG download handlers.</li>
 </ul></li>
 <li>
-<strong>User-Defined Milk Protein Percentage (<code>protein_content_pct</code>)</strong>: Added support for entering explicit milk crude protein percentage in <code>ruminant_definitions.csv</code> alongside <code>fat_content_pct</code> (particularly relevant for dairy sheep and goats where fat:protein ratios diverge from cattle), while maintaining automatic fallback to IPCC fat regression when omitted or set to 0.</li>
+<strong>User-Defined Milk Protein Percentage (<code>protein_content_pct</code>)</strong>: Added support for entering explicit milk crude protein percentage in <code>ruminant_definitions.csv</code> alongside <code>fat_content_pct</code> (particularly relevant for dairy sheep and goats where fat:protein ratios diverge from cattle), falling back to the IPCC fat regression (<code>1.9 + 0.4 * fat</code>) for cattle and GLEAM species defaults for sheep (5.8%) and goats (3.4%) when omitted or set to 0.</li>
 </ul><div class="section level3">
 <h3 id="bug-fixes-and-improvements-1-0-4">Bug Fixes and Improvements<a class="anchor" aria-label="anchor" href="#bug-fixes-and-improvements-1-0-4"></a></h3>
 <ul><li>
@@ -100,7 +100,13 @@
 <li>Fully registered package global variables to ensure 0 errors, 0 warnings, and 0 notes under <code>R CMD check --as-cran</code>.</li>
 <li>
 <strong>Beef Growing/Fattening Split &amp; <code>growing</code> Cohort Role</strong>: Added <code>growing</code> as a first-class <code>production_role</code> across <code><a href="../reference/calculate_population_cattle.html">calculate_population_cattle()</a></code>, <code><a href="../reference/calculate_production.html">calculate_production()</a></code>, <code><a href="../reference/generate_impact_assessment.html">generate_impact_assessment()</a></code>, and the Shiny UI so intermediate cohorts (such as <code>beef_calves_*</code> transitioning to <code>beef_fattening_*</code>) are AAP-scaled cleanly and integrated into enterprise pools without direct slaughter exits.</li>
-<li>Expanded test suite to 705 passing unit test assertions across 29 test suites.</li>
+<li>
+<strong>Pre-Publication Scientific Audit &amp; Architecture Hardening</strong>:
+<ul><li>Corrected IPCC 2019 <code>ipcc_mm.csv</code> factors (<code>composting | vessel</code> <code>MCF_pct</code> 50 → 0.5%, <code>daily_spread</code> <code>MCF_pct</code> 0.1/0.5/1.0%, sheep/goat <code>pasture_range_paddock</code> <code>EF3</code> → 0.003), pruned 320 unsupported cross-species manure rows, and fixed 36 duplicate moisture keys.</li>
+<li>Fixed net-exporter stock-drawdown self-sufficiency ratio (<code>SSR = Inf</code> when <code>Production &gt; Total_Import</code> and <code>Apparent_Consumption &lt;= 0</code>), canonicalized case-insensitive country and species matching, restricted bilateral trade loading to active land-requiring crops, and deduplicated upstream joins.</li>
+<li>Hardened input validation across both R (<code>R/validation.R</code>, <code>R/io.R</code>) and Shiny (<code>inst/app/R/01b_validation.R</code>): optional <code>region</code>/<code>subregion</code> columns on cohort CSVs, rejection of negative shares/weights/yields/custom GWP and invalid <code>b_0</code> or blank manure allocations, and modularized <code>R/plots.R</code>.</li>
+</ul></li>
+<li>Expanded test suite to 840 passing unit test assertions across 30 test suites (0 warnings, 0 skips).</li>
 <li>Consolidated package documentation into 6 core vignettes (<code>app.Rmd</code>, <code>Workflow.Rmd</code>, <code>Herd_Demography.Rmd</code>, <code>Feed_and_Land_Use.Rmd</code>, <code>Technical_reference.Rmd</code>, <code>Theoretical_basis.Rmd</code>) and modernized <code>README.md</code>, <code>pkgdown/index.md</code>, and <code>_pkgdown.yml</code>.</li>
 </ul></div>
 </div>

@@ -73,7 +73,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Theoretical Basis: IPCC Tier 2 Methodology</h1>
             
       
-
+      <small class="dont-index">Source: <a href="https://github.com/JuanCBM99/herdr/blob/dev/vignettes/Theoretical_basis.Rmd" class="external-link"><code>vignettes/Theoretical_basis.Rmd</code></a></small>
       <div class="d-none name"><code>Theoretical_basis.Rmd</code></div>
     </div>
 
@@ -1097,8 +1097,10 @@ being excreted.</p>
 </h5>
 <p>Milk protein concentration is taken from
 <code>protein_content_pct</code> in
-<code>ruminant_definitions.csv</code>, or estimated via IPCC regression
-if omitted:</p>
+<code>ruminant_definitions.csv</code>. When omitted or set to
+<code>0</code>, cattle use the IPCC fat regression below, while dairy
+sheep and goats fall back to GLEAM species defaults (<code>5.8%</code>
+and <code>3.4%</code>, respectively):</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>i</mi><mi>l</mi><msub><mi>k</mi><mrow><mi>p</mi><mi>r</mi><mi>o</mi><mi>t</mi><mi>e</mi><mi>i</mi><mi>n</mi></mrow></msub><mo>=</mo><mn>1.9</mn><mo>+</mo><mn>0.4</mn><mo>×</mo><mi>F</mi><mi>a</mi><msub><mi>t</mi><mrow><mi>c</mi><mi>o</mi><mi>n</mi><mi>t</mi><mi>e</mi><mi>n</mi><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">Milk_{protein} = 1.9 + 0.4 \times Fat_{content}</annotation></semantics></math></p>
 <p>For lactating and growing animals:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mrow><mi>r</mi><mi>e</mi><mi>t</mi><mi>e</mi><mi>n</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>M</mi><mi>i</mi><mi>l</mi><mi>k</mi><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mi>M</mi><mi>i</mi><mi>l</mi><msub><mi>k</mi><mrow><mi>p</mi><mi>r</mi><mi>o</mi><mi>t</mi><mi>e</mi><mi>i</mi><mi>n</mi></mrow></msub><mi>/</mi><mn>100</mn><mo stretchy="false" form="postfix">)</mo></mrow><mn>6.38</mn></mfrac><mo>+</mo><mfrac><mrow><mi>W</mi><mi>G</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>268</mn><mo>−</mo><mfrac><mrow><mn>7.03</mn><mo>×</mo><mi>N</mi><msub><mi>E</mi><mi>g</mi></msub></mrow><mrow><mi>W</mi><mi>G</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>1000</mn></mrow><mn>6.25</mn></mfrac></mrow><annotation encoding="application/x-tex">N_{retention} = \frac{Milk \times (Milk_{protein}/100)}{6.38} + \frac{WG \left(268-\frac{7.03 \times NE_g}{WG}\right)/1000}{6.25}</annotation></semantics></math></p>
@@ -1198,113 +1200,36 @@ Calculation (Eq. 10.28/10.29)<a class="anchor" aria-label="anchor" href="#indire
 </div>
 </div>
 <div class="section level2">
-<h2 id="v--feed-related-land-use-footprint-agroecological-competition">V. Feed-Related Land Use Footprint &amp; Agroecological
-Competition<a class="anchor" aria-label="anchor" href="#v--feed-related-land-use-footprint-agroecological-competition"></a>
+<h2 id="v--feed-related-land-use-upstream-feed-lca">V. Feed-Related Land Use &amp; Upstream Feed LCA<a class="anchor" aria-label="anchor" href="#v--feed-related-land-use-upstream-feed-lca"></a>
 </h2>
-<p>In addition to greenhouse gases, <code>herdr</code> estimates the
-feed-related agricultural land footprint paired with the human food
-security competition framework of <strong>Mottet et al. (2017)</strong>.
-For FAO bilateral trade tracing, upstream feed carbon/water LCA
-(<code>ECOALIM v9</code>, <code>AGRIBALYSE v3.2</code>,
-<code>AWARE</code>), and adding custom ingredients, see <a href="Feed_and_Land_Use.html">Feed Footprint, Land Use &amp; Custom
-Ingredients</a>.</p>
-<div class="section level3">
-<h3 id="agroecological-soil-classification">1. Agroecological Soil Classification<a class="anchor" aria-label="anchor" href="#agroecological-soil-classification"></a>
-</h3>
-<p>Every feedstuff is classified via the <code>land_type</code> column
-in <code>feed_characteristics.csv</code>:</p>
-<ul>
-<li>
-<strong><code>cropland</code>:</strong> Cultivated arable soils
-suitable for direct human food production (cereals, pulses, oilseeds,
-and arable silages).</li>
-<li>
-<strong><code>grassland_convertible</code>:</strong> Fertile
-grasslands agronomically convertible to arable crop cultivation.</li>
-<li>
-<strong><code>grassland_unconvertible</code>:</strong> Native
-permanent pastures, upland scrub, and marginal rangelands unsuitable for
-arable cultivation.</li>
-<li>
-<strong><code>none</code>:</strong> Inputs with zero direct land
-footprint (minerals, vitamins, synthetic amino acids, post-consumer
-fats, and marine by-products).</li>
-</ul>
-</div>
-<div class="section level3">
-<h3 id="mathematical-formulation">2. Mathematical Formulation<a class="anchor" aria-label="anchor" href="#mathematical-formulation"></a>
-</h3>
+<p><code>herdr</code> couples animal Dry Matter Intake
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>M</mi><mi>I</mi></mrow><annotation encoding="application/x-tex">DMI</annotation></semantics></math>)
+with agroecological land competition (<code>cropland</code>,
+<code>grassland_convertible</code>,
+<code>grassland_unconvertible</code>, <code>none</code>; <strong>Mottet
+et al., 2017</strong>) and cradle-to-feed-gate upstream carbon and water
+deprivation footprints (<code>ECOALIM v9</code>,
+<code>AGRIBALYSE v3.2</code>, <strong>EF 3.1 / AWARE</strong>).</p>
 <p>For each ingredient
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
-in diet category
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>a</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">cat</annotation></semantics></math>:</p>
-<div class="section level4">
-<h4 id="a--dry-matter-crop-yield-yield_i">A. Dry Matter Crop Yield
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mi>i</mi><mi>e</mi><mi>l</mi><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">Yield_i</annotation></semantics></math>)<a class="anchor" aria-label="anchor" href="#a--dry-matter-crop-yield-yield_i"></a>
-</h4>
-<ul>
-<li>
-<strong>Arable crops (<code>fao_crops.parquet</code>):</strong>
-Converted from fresh harvest yield
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>a</mi><mi>w</mi><mi>Y</mi><mi>i</mi><mi>e</mi><mi>l</mi><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">RawYield_i</annotation></semantics></math>)
-to 100% dry matter basis using ingredient dry matter percentage
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>M</mi><mi>_</mi><mi>p</mi><mi>c</mi><msub><mi>t</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">DM\_pct_i</annotation></semantics></math>):
-<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mi>i</mi><mi>e</mi><mi>l</mi><msub><mi>d</mi><mi>i</mi></msub><mo>=</mo><mi>R</mi><mi>a</mi><mi>w</mi><mi>Y</mi><mi>i</mi><mi>e</mi><mi>l</mi><msub><mi>d</mi><mi>i</mi></msub><mo>×</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>D</mi><mi>M</mi><mi>_</mi><mi>p</mi><mi>c</mi><msub><mi>t</mi><mi>i</mi></msub></mrow><mn>100</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="1.0em"></mspace><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">kg DM / ha</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Yield_i = RawYield_i \times \left( \frac{DM\_pct_i}{100} \right) \quad (\text{kg DM / ha})</annotation></semantics></math>
-</li>
-<li>
-<strong>Curated forages (<code>forages.parquet</code>) &amp; Custom
-yields (<code>custom_yield_kg_ha</code>):</strong> Already reported on a
-100% dry matter basis
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mi>i</mi><mi>e</mi><mi>l</mi><msub><mi>d</mi><mi>i</mi></msub><mo>=</mo><mi>R</mi><mi>a</mi><mi>w</mi><mi>Y</mi><mi>i</mi><mi>e</mi><mi>l</mi><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">Yield_i = RawYield_i</annotation></semantics></math>).</li>
-</ul>
-</div>
-<div class="section level4">
-<h4 id="b--economic-mass-allocation-adjustment-for-co-products">B. Economic &amp; Mass Allocation Adjustment for Co-products<a class="anchor" aria-label="anchor" href="#b--economic-mass-allocation-adjustment-for-co-products"></a>
-</h4>
-<p>Attributing the entire crop area to co-products (e.g. soybean meal
-vs. soybean oil, or wheat bran vs. wheat flour) would overstate or
-distort impacts. Because FAOSTAT yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,
+annual cohort land occupation
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>o</mi><mi>t</mi><mi>a</mi><mi>l</mi><mi>L</mi><mi>a</mi><mi>n</mi><mi>d</mi><mi>U</mi><mi>s</mi><msub><mi>e</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">TotalLandUse_i</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mtext mathvariant="normal">m</mtext><mn>2</mn></msup><mi>/</mi><mtext mathvariant="normal">yr</mtext></mrow><annotation encoding="application/x-tex">\text{m}^2/\text{yr}</annotation></semantics></math>)
+scales dry-matter intake by dry-matter crop or forage yield
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mi>i</mi><mi>e</mi><mi>l</mi><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">Yield_i</annotation></semantics></math>)
-correspond to the primary harvested crop (<code>yield_name</code>),
-<code>herdr</code> scales the inverse main-crop yield by the ratio of
-the co-product’s economic allocation
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>A</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">EA_i \in [0, 1]</annotation></semantics></math>,
-<code>economic_allocation</code> in <code>mapping.csv</code>) to its
-physical mass yield fraction
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><msub><mi>F</mi><mi>i</mi></msub><mo>=</mo><mfrac><msub><mtext mathvariant="normal">kg_coproduct_per_1ton_maincrop</mtext><mi>i</mi></msub><mn>1000</mn></mfrac></mrow><annotation encoding="application/x-tex">MF_i = \frac{\text{kg\_coproduct\_per\_1ton\_maincrop}_i}{1000}</annotation></semantics></math>):
-<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>d</mi><mi>j</mi><mi>u</mi><mi>s</mi><mi>t</mi><mi>e</mi><mi>d</mi><mi>L</mi><mi>a</mi><mi>n</mi><mi>d</mi><mi>P</mi><mi>e</mi><mi>r</mi><mi>K</mi><msub><mi>g</mi><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mn>1</mn><mrow><mi>Y</mi><mi>i</mi><mi>e</mi><mi>l</mi><msub><mi>d</mi><mi>i</mi></msub></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>×</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>E</mi><msub><mi>A</mi><mi>i</mi></msub></mrow><mrow><mi>M</mi><msub><mi>F</mi><mi>i</mi></msub></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="1.0em"></mspace><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">ha / kg DM</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">AdjustedLandPerKg_i = \left( \frac{1}{Yield_i} \right) \times \left( \frac{EA_i}{MF_i} \right) \quad (\text{ha / kg DM})</annotation></semantics></math>
-For primary crops
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>A</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mi>M</mi><msub><mi>F</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">EA_i = 1, MF_i = 1</annotation></semantics></math>),
-this reduces to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>Y</mi><mi>i</mi><mi>e</mi><mi>l</mi><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">1 / Yield_i</annotation></semantics></math>.
-For non-land inputs (<code>none</code>),
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>d</mi><mi>j</mi><mi>u</mi><mi>s</mi><mi>t</mi><mi>e</mi><mi>d</mi><mi>L</mi><mi>a</mi><mi>n</mi><mi>d</mi><mi>P</mi><mi>e</mi><mi>r</mi><mi>K</mi><msub><mi>g</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">AdjustedLandPerKg_i = 0</annotation></semantics></math>.
-The same allocation factor
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>A</mi><mi>i</mi></msub><mi>/</mi><mi>M</mi><msub><mi>F</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">EA_i / MF_i</annotation></semantics></math>)
-is applied in <code><a href="../reference/calculate_feed_emissions.html">calculate_feed_emissions()</a></code> whenever a
-co-product
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>A</mi><mi>i</mi></msub><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">EA_i &lt; 1</annotation></semantics></math>)
-is mapped to an unallocated parent crop LCI in
-<code>ecoalim.parquet</code>.</p>
-</div>
-<div class="section level4">
-<h4 id="c--annual-cohort-intake-footprint">C. Annual Cohort Intake &amp; Footprint<a class="anchor" aria-label="anchor" href="#c--annual-cohort-intake-footprint"></a>
-</h4>
-<p>Annual consumption of ingredient
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
-is derived from dry matter intake
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>M</mi><mi>I</mi></mrow><annotation encoding="application/x-tex">DMI</annotation></semantics></math>),
-ration macro-share
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>h</mi><mi>a</mi><mi>r</mi><msub><mi>e</mi><mrow><mi>c</mi><mi>a</mi><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">Share_{cat}</annotation></semantics></math>),
-and ingredient share
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>h</mi><mi>a</mi><mi>r</mi><msub><mi>e</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">Share_i</annotation></semantics></math>):
-<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>n</mi><mi>n</mi><mi>u</mi><mi>a</mi><mi>l</mi><mi>C</mi><mi>o</mi><mi>n</mi><mi>s</mi><mi>u</mi><mi>m</mi><mi>p</mi><mi>t</mi><mi>i</mi><mi>o</mi><msub><mi>n</mi><mi>i</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mi>M</mi><msub><mi>I</mi><mtext mathvariant="normal">kg/day</mtext></msub><mo>×</mo><mn>365</mn><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>S</mi><mi>h</mi><mi>a</mi><mi>r</mi><msub><mi>e</mi><mrow><mi>c</mi><mi>a</mi><mi>t</mi></mrow></msub></mrow><mn>100</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>×</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>S</mi><mi>h</mi><mi>a</mi><mi>r</mi><msub><mi>e</mi><mi>i</mi></msub></mrow><mn>100</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="1.0em"></mspace><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">kg DM / head / year</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">AnnualConsumption_i = (DMI_{\text{kg/day}} \times 365) \times \left(\frac{Share_{cat}}{100}\right) \times \left(\frac{Share_i}{100}\right) \quad (\text{kg DM / head / year})</annotation></semantics></math></p>
-<p>The cohort footprint in square meters
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ha</mtext></mrow><mo>=</mo><mn>10</mn><mo>,</mo><mn>000</mn><msup><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">1\text{ ha} = 10{,}000\text{ m}^2</annotation></semantics></math>)
-is:
-<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>a</mi><mi>n</mi><mi>d</mi><mi>U</mi><mi>s</mi><mi>e</mi><mi>P</mi><mi>e</mi><mi>r</mi><mi>A</mi><mi>n</mi><mi>i</mi><mi>m</mi><mi>a</mi><msub><mi>l</mi><mi>i</mi></msub><mspace width="0.278em"></mspace><mo stretchy="false" form="prefix">(</mo><msup><mtext mathvariant="normal">m</mtext><mn>2</mn></msup><mi>/</mi><mtext mathvariant="normal">head</mtext><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>A</mi><mi>d</mi><mi>j</mi><mi>u</mi><mi>s</mi><mi>t</mi><mi>e</mi><mi>d</mi><mi>L</mi><mi>a</mi><mi>n</mi><mi>d</mi><mi>P</mi><mi>e</mi><mi>r</mi><mi>K</mi><msub><mi>g</mi><mi>i</mi></msub><mo>×</mo><mi>A</mi><mi>n</mi><mi>n</mi><mi>u</mi><mi>a</mi><mi>l</mi><mi>C</mi><mi>o</mi><mi>n</mi><mi>s</mi><mi>u</mi><mi>m</mi><mi>p</mi><mi>t</mi><mi>i</mi><mi>o</mi><msub><mi>n</mi><mi>i</mi></msub><mo>×</mo><mn>10</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">LandUsePerAnimal_i \; (\text{m}^2/\text{head}) = AdjustedLandPerKg_i \times AnnualConsumption_i \times 10{,}000</annotation></semantics></math><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>o</mi><mi>t</mi><mi>a</mi><mi>l</mi><mi>L</mi><mi>a</mi><mi>n</mi><mi>d</mi><mi>U</mi><mi>s</mi><msub><mi>e</mi><mi>i</mi></msub><mspace width="0.278em"></mspace><mo stretchy="false" form="prefix">(</mo><msup><mtext mathvariant="normal">m</mtext><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>L</mi><mi>a</mi><mi>n</mi><mi>d</mi><mi>U</mi><mi>s</mi><mi>e</mi><mi>P</mi><mi>e</mi><mi>r</mi><mi>A</mi><mi>n</mi><mi>i</mi><mi>m</mi><mi>a</mi><msub><mi>l</mi><mi>i</mi></msub><mo>×</mo><mi>A</mi><mi>A</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">TotalLandUse_i \; (\text{m}^2) = LandUsePerAnimal_i \times AAP</annotation></semantics></math></p>
-</div>
-</div>
+and co-product economic/mass allocation
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>A</mi><mi>i</mi></msub><mi>/</mi><mi>M</mi><msub><mi>F</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">EA_i / MF_i</annotation></semantics></math>),
+while upstream feed GHG
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext mathvariant="normal">CO</mtext><mn>2</mn></msub><msub><mtext mathvariant="normal">e</mtext><mtext mathvariant="normal">fossil</mtext></msub></mrow><annotation encoding="application/x-tex">\text{CO}_2\text{e}_{\text{fossil}}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext mathvariant="normal">CO</mtext><mn>2</mn></msub><msub><mtext mathvariant="normal">e</mtext><mtext mathvariant="normal">luc</mtext></msub></mrow><annotation encoding="application/x-tex">\text{CO}_2\text{e}_{\text{luc}}</annotation></semantics></math>)
+and AWARE water deprivation
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mtext mathvariant="normal">m</mtext><mn>3</mn></msup><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> depriv.</mtext></mrow></mrow><annotation encoding="application/x-tex">\text{m}^3\text{ depriv.}</annotation></semantics></math>)
+multiply as-fed concentrate (or DM forage) intake by the matching
+<code>ecoalim.parquet</code> characterization factor.</p>
+<p>Full equations, yield resolution hierarchy, FAO bilateral trade
+tracing (<code>SSR</code>), and custom ingredient setup are documented
+in <a href="Feed_and_Land_Use.html">Feed Footprint, Land Use &amp;
+Custom Ingredients</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="vi--animal-productivity-edible-protein-engine-faogleam">VI. Animal Productivity &amp; Edible Protein Engine (FAO/GLEAM)<a class="anchor" aria-label="anchor" href="#vi--animal-productivity-edible-protein-engine-faogleam"></a>

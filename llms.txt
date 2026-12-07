@@ -94,8 +94,7 @@ publication-grade plots.
 - [`generate_impact_assessment()`](https://juancbm99.github.io/herdr/reference/generate_impact_assessment.md)
   : Summarize CH4, N2O Emissions, Land Use, and Farm Product Intensities
 - [`plot_herdr_results()`](https://juancbm99.github.io/herdr/reference/plot_herdr_results.md)
-  : Plot herdr results dynamically with custom grouping and premium
-  aesthetics
+  : Plot herdr Environmental Impact and Production Results
 
 ## Herd Demography & Production
 

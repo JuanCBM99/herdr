@@ -449,7 +449,9 @@ being excreted.
 ##### Cattle
 
 Milk protein concentration is taken from `protein_content_pct` in
-`ruminant_definitions.csv`, or estimated via IPCC regression if omitted:
+`ruminant_definitions.csv`. When omitted or set to `0`, cattle use the
+IPCC fat regression below, while dairy sheep and goats fall back to
+GLEAM species defaults (`5.8%` and `3.4%`, respectively):
 
 ``` math
 Milk_{protein} = 1.9 + 0.4 \times Fat_{content}
@@ -564,85 +566,28 @@ N_{leach-MMS} = \sum \left[ (N \cdot N_{ex} \cdot AWMS) \cdot Frac_{LeachMS} \ri
   N_2O_{L(mm)} = (N_{leach-MMS} \cdot EF_5) \cdot \frac{44}{28}
   ```
 
-## V. Feed-Related Land Use Footprint & Agroecological Competition
+## V. Feed-Related Land Use & Upstream Feed LCA
 
-In addition to greenhouse gases, `herdr` estimates the feed-related
-agricultural land footprint paired with the human food security
-competition framework of **Mottet et al. (2017)**. For FAO bilateral
-trade tracing, upstream feed carbon/water LCA (`ECOALIM v9`,
-`AGRIBALYSE v3.2`, `AWARE`), and adding custom ingredients, see [Feed
-Footprint, Land Use & Custom
+`herdr` couples animal Dry Matter Intake ($`DMI`$) with agroecological
+land competition (`cropland`, `grassland_convertible`,
+`grassland_unconvertible`, `none`; **Mottet et al., 2017**) and
+cradle-to-feed-gate upstream carbon and water deprivation footprints
+(`ECOALIM v9`, `AGRIBALYSE v3.2`, **EF 3.1 / AWARE**).
+
+For each ingredient $`i`$, annual cohort land occupation
+($`TotalLandUse_i`$, $`\text{m}^2/\text{yr}`$) scales dry-matter intake
+by dry-matter crop or forage yield ($`Yield_i`$) and co-product
+economic/mass allocation ($`EA_i / MF_i`$), while upstream feed GHG
+($`\text{CO}_2\text{e}_{\text{fossil}}`$,
+$`\text{CO}_2\text{e}_{\text{luc}}`$) and AWARE water deprivation
+($`\text{m}^3\text{ depriv.}`$) multiply as-fed concentrate (or DM
+forage) intake by the matching `ecoalim.parquet` characterization
+factor.
+
+Full equations, yield resolution hierarchy, FAO bilateral trade tracing
+(`SSR`), and custom ingredient setup are documented in [Feed Footprint,
+Land Use & Custom
 Ingredients](https://juancbm99.github.io/herdr/articles/Feed_and_Land_Use.md).
-
-### 1. Agroecological Soil Classification
-
-Every feedstuff is classified via the `land_type` column in
-`feed_characteristics.csv`:
-
-- **`cropland`:** Cultivated arable soils suitable for direct human food
-  production (cereals, pulses, oilseeds, and arable silages).
-- **`grassland_convertible`:** Fertile grasslands agronomically
-  convertible to arable crop cultivation.
-- **`grassland_unconvertible`:** Native permanent pastures, upland
-  scrub, and marginal rangelands unsuitable for arable cultivation.
-- **`none`:** Inputs with zero direct land footprint (minerals,
-  vitamins, synthetic amino acids, post-consumer fats, and marine
-  by-products).
-
-### 2. Mathematical Formulation
-
-For each ingredient $`i`$ in diet category $`cat`$:
-
-#### A. Dry Matter Crop Yield ($`Yield_i`$)
-
-- **Arable crops (`fao_crops.parquet`):** Converted from fresh harvest
-  yield ($`RawYield_i`$) to 100% dry matter basis using ingredient dry
-  matter percentage ($`DM\_pct_i`$):
-  ``` math
-  Yield_i = RawYield_i \times \left( \frac{DM\_pct_i}{100} \right) \quad (\text{kg DM / ha})
-  ```
-- **Curated forages (`forages.parquet`) & Custom yields
-  (`custom_yield_kg_ha`):** Already reported on a 100% dry matter basis
-  ($`Yield_i = RawYield_i`$).
-
-#### B. Economic & Mass Allocation Adjustment for Co-products
-
-Attributing the entire crop area to co-products (e.g. soybean meal
-vs. soybean oil, or wheat bran vs. wheat flour) would overstate or
-distort impacts. Because FAOSTAT yields ($`Yield_i`$) correspond to the
-primary harvested crop (`yield_name`), `herdr` scales the inverse
-main-crop yield by the ratio of the co-product’s economic allocation
-($`EA_i \in [0, 1]`$, `economic_allocation` in `mapping.csv`) to its
-physical mass yield fraction
-($`MF_i = \frac{\text{kg\_coproduct\_per\_1ton\_maincrop}_i}{1000}`$):
-``` math
-AdjustedLandPerKg_i = \left( \frac{1}{Yield_i} \right) \times \left( \frac{EA_i}{MF_i} \right) \quad (\text{ha / kg DM})
-```
-For primary crops ($`EA_i = 1, MF_i = 1`$), this reduces to
-$`1 / Yield_i`$. For non-land inputs (`none`),
-$`AdjustedLandPerKg_i = 0`$. The same allocation factor
-($`EA_i / MF_i`$) is applied in
-[`calculate_feed_emissions()`](https://juancbm99.github.io/herdr/reference/calculate_feed_emissions.md)
-whenever a co-product ($`EA_i < 1`$) is mapped to an unallocated parent
-crop LCI in `ecoalim.parquet`.
-
-#### C. Annual Cohort Intake & Footprint
-
-Annual consumption of ingredient $`i`$ is derived from dry matter intake
-($`DMI`$), ration macro-share ($`Share_{cat}`$), and ingredient share
-($`Share_i`$):
-``` math
-AnnualConsumption_i = (DMI_{\text{kg/day}} \times 365) \times \left(\frac{Share_{cat}}{100}\right) \times \left(\frac{Share_i}{100}\right) \quad (\text{kg DM / head / year})
-```
-
-The cohort footprint in square meters
-($`1\text{ ha} = 10{,}000\text{ m}^2`$) is:
-``` math
-LandUsePerAnimal_i \; (\text{m}^2/\text{head}) = AdjustedLandPerKg_i \times AnnualConsumption_i \times 10{,}000
-```
-``` math
-TotalLandUse_i \; (\text{m}^2) = LandUsePerAnimal_i \times AAP
-```
 
 ## VI. Animal Productivity & Edible Protein Engine (FAO/GLEAM)
 

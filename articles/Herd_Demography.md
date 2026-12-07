@@ -126,8 +126,18 @@ blank:
 
 ### Climate & Moisture Conventions
 
-- **`system_climate` (Mean Annual Temperature):** `cool` (\< 15 C),
-  `temperate` (15–25 C), `warm` (\> 25 C).
+- **`system_climate` (IPCC 2019 Vol. 4, Ch. 10, Table 10.17):**
+  - *Storage-duration systems* (`liquid_slurry`, `pit_storage`,
+    `anaerobic_lagoon`, `deep_bedding` `>1`): `system_climate` uses two
+    tiers (`cool` vs. `warm`) paired with `system_subclimate` (`cool` +
+    `boreal`; `cool` + `temperate` for cool temperate \< 15 °C; `warm` +
+    `temperate` for warm temperate 15–25 °C; `warm` + `tropical` for \>
+    25 °C).
+  - *Standard climate-only systems* (`solid_storage`, `composting`,
+    `pasture_range_paddock`, `deep_bedding` `<1`, etc.):
+    `system_climate` directly takes `cool` (\< 15 °C), `temperate`
+    (15–25 °C), or `warm` (\> 25 °C), with `system_subclimate` left
+    blank.
 - **`climate_moisture`:** match `zone_wet` / `zone_moist` /
   `zone_montane` to `wet` and `zone_dry` to `dry`. For standard systems,
   IPCC 2019 distinguishes `EF4` volatilization factors between `wet`

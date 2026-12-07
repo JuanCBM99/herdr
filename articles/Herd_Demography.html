@@ -73,7 +73,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Herd Demography &amp; Manure Pathways</h1>
             
       
-
+      <small class="dont-index">Source: <a href="https://github.com/JuanCBM99/herdr/blob/dev/vignettes/Herd_Demography.Rmd" class="external-link"><code>vignettes/Herd_Demography.Rmd</code></a></small>
       <div class="d-none name"><code>Herd_Demography.Rmd</code></div>
     </div>
 
@@ -526,9 +526,28 @@ and <code>climate_zone</code> blank:</p>
 </h3>
 <ul>
 <li>
-<strong><code>system_climate</code> (Mean Annual
-Temperature):</strong> <code>cool</code> (&lt; 15 C),
-<code>temperate</code> (15–25 C), <code>warm</code> (&gt; 25 C).</li>
+<strong><code>system_climate</code> (IPCC 2019 Vol. 4, Ch. 10, Table
+10.17):</strong>
+<ul>
+<li>
+<em>Storage-duration systems</em> (<code>liquid_slurry</code>,
+<code>pit_storage</code>, <code>anaerobic_lagoon</code>,
+<code>deep_bedding</code> <code>&gt;1</code>):
+<code>system_climate</code> uses two tiers (<code>cool</code>
+vs. <code>warm</code>) paired with <code>system_subclimate</code>
+(<code>cool</code> + <code>boreal</code>; <code>cool</code> +
+<code>temperate</code> for cool temperate &lt; 15 °C; <code>warm</code>
++ <code>temperate</code> for warm temperate 15–25 °C; <code>warm</code>
++ <code>tropical</code> for &gt; 25 °C).</li>
+<li>
+<em>Standard climate-only systems</em> (<code>solid_storage</code>,
+<code>composting</code>, <code>pasture_range_paddock</code>,
+<code>deep_bedding</code> <code>&lt;1</code>, etc.):
+<code>system_climate</code> directly takes <code>cool</code> (&lt; 15
+°C), <code>temperate</code> (15–25 °C), or <code>warm</code> (&gt; 25
+°C), with <code>system_subclimate</code> left blank.</li>
+</ul>
+</li>
 <li>
 <strong><code>climate_moisture</code>:</strong> match
 <code>zone_wet</code> / <code>zone_moist</code> /

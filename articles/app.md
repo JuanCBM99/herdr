@@ -4,6 +4,10 @@ The `herdr` Shiny application provides a spreadsheet-style interface for
 setting up farm scenarios, validating inputs, running calculations, and
 exporting tables and figures without writing R code.
 
+![herdr Shiny web application workspace showing the Data Source and
+Configuration sidebar alongside the Census spreadsheet loaded with the
+10-cohort Monogastric_Example dataset.](figures/app-workspace.png)
+
 ## Launching the Application
 
 - **Hosted web app (no R required):**

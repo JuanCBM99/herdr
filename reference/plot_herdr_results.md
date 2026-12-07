@@ -1,7 +1,6 @@
-# Plot herdr results dynamically with custom grouping and premium aesthetics
+# Plot herdr Environmental Impact and Production Results
 
-Plot herdr results dynamically with custom grouping and premium
-aesthetics
+Plot herdr Environmental Impact and Production Results
 
 ## Usage
 
@@ -21,7 +20,9 @@ plot_herdr_results(
 
 - df:
 
-  Dataframe containing the results.
+  A dataframe returned by an individual `herdr` calculation module, or
+  the named list (`totals` and `intensities`) returned by
+  [`generate_impact_assessment()`](https://juancbm99.github.io/herdr/reference/generate_impact_assessment.md).
 
 - group_cols:
 

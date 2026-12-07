@@ -52,7 +52,7 @@ charts.
 | `a`, `b` | character | — | Sheep / Goat | Growth constants matching `ipcc_coefficients.csv`. |
 | `milk_yield_kg_year` | numeric | kg/head/yr | Dairy | Annual fresh milk yield. |
 | `fat_content_pct` | numeric | % | Dairy | Milk fat percentage. |
-| `protein_content_pct` | numeric | % | Dairy | Milk crude protein percentage (if blank/`0`, estimated from fat). |
+| `protein_content_pct` | numeric | % | Dairy | Milk crude protein percentage (if blank/`0`, IPCC fat regression for cattle; GLEAM defaults 5.8% sheep / 3.4% goat). |
 | `wool_yield_kg_year` | numeric | kg/head/yr | Sheep | Annual greasy wool yield. |
 | `work_hours` | numeric | h/day | Working | Daily work hours (default `0`). |
 | `pr_sheep_goat` | numeric | offspring/birth | Sheep / Goat | Prolificacy per parturition. |

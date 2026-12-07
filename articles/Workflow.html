@@ -73,7 +73,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>R Workflow &amp; Worked Example</h1>
             
       
-
+      <small class="dont-index">Source: <a href="https://github.com/JuanCBM99/herdr/blob/dev/vignettes/Workflow.Rmd" class="external-link"><code>vignettes/Workflow.Rmd</code></a></small>
       <div class="d-none name"><code>Workflow.Rmd</code></div>
     </div>
 
@@ -195,53 +195,101 @@ plots.</p>
 the full column-by-column schema.</p>
 </div>
 <div class="section level2">
-<h2 id="worked-example-modular-execution">3. Worked Example (Modular Execution)<a class="anchor" aria-label="anchor" href="#worked-example-modular-execution"></a>
+<h2 id="worked-example-offline-modular-execution">3. Worked Example (Offline Modular Execution)<a class="anchor" aria-label="anchor" href="#worked-example-offline-modular-execution"></a>
 </h2>
 <p>The bundled <code>Level1_Spain_Dairy_Cattle_2015</code> dataset
-models national mature dairy cattle in Spain (2015). All core
-physiological, direct emission, upstream feed, and production modules
-run offline directly from the package data:</p>
+models national mature dairy cattle in Spain (2015). First, inspect how
+the scenario CSVs are structured:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://juancbm99.github.io/herdr">herdr</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ex_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"Examples/Level1_Spain_Dairy_Cattle_2015"</span>, package <span class="op">=</span> <span class="st">"herdr"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># 1. Dry matter intake (kg DM / head / day)</span></span>
-<span><span class="va">dmi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_DMI.html">calculate_DMI</a></span><span class="op">(</span>saveoutput <span class="op">=</span> <span class="cn">FALSE</span>, data_dir <span class="op">=</span> <span class="va">ex_dir</span><span class="op">)</span></span>
-<span><span class="va">dmi</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"animal_tag"</span>, <span class="st">"GE_MJday"</span>, <span class="st">"DMI_kgday"</span>, <span class="st">"DMI_bw_pct"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 4</span></span></span>
-<span><span class="co">#&gt;   animal_tag          GE_MJday DMI_kgday DMI_bw_pct</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> mature_dairy_cattle     331.      18.7       2.77</span></span>
+<span><span class="co"># Census table (cohort keys and Annual Average Population)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">ex_dir</span>, <span class="st">"livestock_census.csv"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   farm_id          animal_tag region subregion population</span></span>
+<span><span class="co">#&gt; 1  farm_1 mature_dairy_cattle  spain        NA     848686</span></span>
 <span></span>
-<span><span class="co"># 2. Direct enteric CH4 and manure CH4</span></span>
+<span><span class="co"># Active diet ingredients (non-zero shares within each ingredient_type)</span></span>
+<span><span class="va">diets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">ex_dir</span>, <span class="st">"diet_ingredients.csv"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">diets</span><span class="op">[</span><span class="va">diets</span><span class="op">$</span><span class="va">ingredient_share</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="op">]</span>, <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="co">#&gt;             diet_tag ingredient_type             ingredient ingredient_share</span></span>
+<span><span class="co">#&gt; 1  diet_dairy_mature     concentrate                   corn            44.85</span></span>
+<span><span class="co">#&gt; 6  diet_dairy_mature     concentrate     soybean_meal_44_cp            17.12</span></span>
+<span><span class="co">#&gt; 9  diet_dairy_mature     concentrate rapeseed_meal_00_33_cp            28.71</span></span>
+<span><span class="co">#&gt; 17 diet_dairy_mature     concentrate     sodium_bicarbonate             2.26</span></span>
+<span><span class="co">#&gt; 18 diet_dairy_mature     concentrate      calcium_carbonate             2.11</span></span>
+<span><span class="co">#&gt;    country_of_origin custom_yield_kg_ha</span></span>
+<span><span class="co">#&gt; 1              Spain                 NA</span></span>
+<span><span class="co">#&gt; 6                                    NA</span></span>
+<span><span class="co">#&gt; 9                                    NA</span></span>
+<span><span class="co">#&gt; 17                                   NA</span></span>
+<span><span class="co">#&gt; 18                                   NA</span></span></code></pre></div>
+<p>All core physiological, direct emission, upstream feed, and
+production modules run offline directly from the bundled data:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># 1. Dry matter intake (kg DM / head / day)</span></span>
+<span><span class="va">dmi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_DMI.html">calculate_DMI</a></span><span class="op">(</span>saveoutput <span class="op">=</span> <span class="cn">FALSE</span>, data_dir <span class="op">=</span> <span class="va">ex_dir</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  animal_tag <span class="op">=</span> <span class="va">dmi</span><span class="op">$</span><span class="va">animal_tag</span>,</span>
+<span>  GE_MJday   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">dmi</span><span class="op">$</span><span class="va">GE_MJday</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  DMI_kgday  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">dmi</span><span class="op">$</span><span class="va">DMI_kgday</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  DMI_bw_pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">dmi</span><span class="op">$</span><span class="va">DMI_bw_pct</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt;            animal_tag GE_MJday DMI_kgday DMI_bw_pct</span></span>
+<span><span class="co">#&gt; 1 mature_dairy_cattle    331.5     18.72       2.77</span></span>
+<span></span>
+<span><span class="co"># 2. Direct enteric CH4 and manure CH4 (Gg CH4 / yr)</span></span>
 <span><span class="va">enteric</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_emissions_enteric.html">calculate_emissions_enteric</a></span><span class="op">(</span>saveoutput <span class="op">=</span> <span class="cn">FALSE</span>, data_dir <span class="op">=</span> <span class="va">ex_dir</span><span class="op">)</span></span>
-<span><span class="va">manure</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_CH4_manure.html">calculate_CH4_manure</a></span><span class="op">(</span>saveoutput <span class="op">=</span> <span class="cn">FALSE</span>, data_dir <span class="op">=</span> <span class="va">ex_dir</span><span class="op">)</span></span>
+<span><span class="va">manure</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_CH4_manure.html">calculate_CH4_manure</a></span><span class="op">(</span>saveoutput <span class="op">=</span> <span class="cn">FALSE</span>, data_dir <span class="op">=</span> <span class="va">ex_dir</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  animal_tag       <span class="op">=</span> <span class="va">enteric</span><span class="op">$</span><span class="va">animal_tag</span>,</span>
-<span>  CH4_enteric_Gg   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">enteric</span><span class="op">$</span><span class="va">total_CH4_enteric_Ggyear</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>  CH4_manure_Gg    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">manure</span><span class="op">$</span><span class="va">total_CH4_mm_kgyear</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span>  animal_tag     <span class="op">=</span> <span class="va">enteric</span><span class="op">$</span><span class="va">animal_tag</span>,</span>
+<span>  CH4_enteric_Gg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">enteric</span><span class="op">$</span><span class="va">total_CH4_enteric_Ggyear</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  CH4_manure_Gg  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">manure</span><span class="op">$</span><span class="va">total_CH4_mm_kgyear</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;            animal_tag CH4_enteric_Gg CH4_manure_Gg</span></span>
 <span><span class="co">#&gt; 1 mature_dairy_cattle         110.72         35.12</span></span>
 <span></span>
-<span><span class="co"># 3. Upstream feed carbon and AWARE water footprints</span></span>
+<span><span class="co"># 3. Upstream feed carbon (Gg CO2e / yr) and AWARE water deprivation (Mm3 depriv. / yr)</span></span>
 <span><span class="va">feed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_feed_emissions.html">calculate_feed_emissions</a></span><span class="op">(</span>saveoutput <span class="op">=</span> <span class="cn">FALSE</span>, data_dir <span class="op">=</span> <span class="va">ex_dir</span>, DMI_df <span class="op">=</span> <span class="va">dmi</span><span class="op">)</span></span>
-<span><span class="va">feed</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"animal_tag"</span>, <span class="st">"feed_CO2e_total_kg_year"</span>, <span class="st">"feed_CO2e_luc_kg_year"</span>, <span class="st">"feed_water_m3_year"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 4</span></span></span>
-<span><span class="co">#&gt;   animal_tag     feed_CO2e_total_kg_y…¹ feed_CO2e_luc_kg_year feed_water_m3_year</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> mature_dairy_…            <span style="text-decoration: underline;">2</span>556<span style="text-decoration: underline;">450</span>478.            737<span style="text-decoration: underline;">886</span>180.        <span style="text-decoration: underline;">1</span>216<span style="text-decoration: underline;">697</span>707.</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ abbreviated name: ¹​feed_CO2e_total_kg_year</span></span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  animal_tag         <span class="op">=</span> <span class="va">feed</span><span class="op">$</span><span class="va">animal_tag</span>,</span>
+<span>  feed_CO2e_total_Gg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">feed</span><span class="op">$</span><span class="va">feed_CO2e_total_kg_year</span> <span class="op">/</span> <span class="fl">1e6</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  feed_CO2e_luc_Gg   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">feed</span><span class="op">$</span><span class="va">feed_CO2e_luc_kg_year</span> <span class="op">/</span> <span class="fl">1e6</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  feed_water_Mm3     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">feed</span><span class="op">$</span><span class="va">feed_water_m3_year</span> <span class="op">/</span> <span class="fl">1e6</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt;            animal_tag feed_CO2e_total_Gg feed_CO2e_luc_Gg feed_water_Mm3</span></span>
+<span><span class="co">#&gt; 1 mature_dairy_cattle             2556.5            737.9         1216.7</span></span>
 <span></span>
-<span><span class="co"># 4. Physical production and edible protein outputs</span></span>
+<span><span class="co"># 4. Physical production and edible protein outputs (kt / yr)</span></span>
 <span><span class="va">prod</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_production.html">calculate_production</a></span><span class="op">(</span>saveoutput <span class="op">=</span> <span class="cn">FALSE</span>, data_dir <span class="op">=</span> <span class="va">ex_dir</span><span class="op">)</span></span>
-<span><span class="va">prod</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"animal_tag"</span>, <span class="st">"milk_FPCM_kg"</span>, <span class="st">"meat_carcass_weight_kg"</span>, <span class="st">"total_protein_kg"</span>, <span class="st">"total_HDP_kg"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 5</span></span></span>
-<span><span class="co">#&gt;   animal_tag   milk_FPCM_kg meat_carcass_weight_kg total_protein_kg total_HDP_kg</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> mature_dair…  <span style="text-decoration: underline;">7</span>350<span style="text-decoration: underline;">477</span>303.              83<span style="text-decoration: underline;">523</span>433.       269<span style="text-decoration: underline;">131</span>739.   311<span style="text-decoration: underline;">050</span>085.</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  animal_tag       <span class="op">=</span> <span class="va">prod</span><span class="op">$</span><span class="va">animal_tag</span>,</span>
+<span>  milk_FPCM_kt     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">prod</span><span class="op">$</span><span class="va">milk_FPCM_kg</span> <span class="op">/</span> <span class="fl">1e6</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  meat_carcass_kt  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">prod</span><span class="op">$</span><span class="va">meat_carcass_weight_kg</span> <span class="op">/</span> <span class="fl">1e6</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  total_protein_kt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">prod</span><span class="op">$</span><span class="va">total_protein_kg</span> <span class="op">/</span> <span class="fl">1e6</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  total_HDP_kt     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">prod</span><span class="op">$</span><span class="va">total_HDP_kg</span> <span class="op">/</span> <span class="fl">1e6</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt;            animal_tag milk_FPCM_kt meat_carcass_kt total_protein_kt</span></span>
+<span><span class="co">#&gt; 1 mature_dairy_cattle       7350.5            83.5            269.1</span></span>
+<span><span class="co">#&gt;   total_HDP_kt</span></span>
+<span><span class="co">#&gt; 1        311.1</span></span></code></pre></div>
+<p>Multi-cohort outputs can also be visualized offline with
+<code><a href="../reference/plot_herdr_results.html">plot_herdr_results()</a></code>. Here is the upstream feed carbon
+footprint (fossil vs. land-use change) across all 10 swine and poultry
+cohorts in the bundled <code>Monogastric_Example</code>:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mono_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"Examples/Monogastric_Example"</span>, package <span class="op">=</span> <span class="st">"herdr"</span><span class="op">)</span></span>
+<span><span class="va">mono_feed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_feed_emissions.html">calculate_feed_emissions</a></span><span class="op">(</span>saveoutput <span class="op">=</span> <span class="cn">FALSE</span>, data_dir <span class="op">=</span> <span class="va">mono_dir</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/plot_herdr_results.html">plot_herdr_results</a></span><span class="op">(</span></span>
+<span>  df              <span class="op">=</span> <span class="va">mono_feed</span>,</span>
+<span>  group_cols      <span class="op">=</span> <span class="st">"animal_tag"</span>,</span>
+<span>  func_name       <span class="op">=</span> <span class="st">"calculate_feed_emissions"</span>,</span>
+<span>  impact_category <span class="op">=</span> <span class="st">"ghg"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="Workflow_files/figure-html/worked-plot-1.png" class="r-plt" alt="" width="768"></p>
 </div>
 <div class="section level2">
 <h2 id="full-integrated-assessment-plotting">4. Full Integrated Assessment &amp; Plotting<a class="anchor" aria-label="anchor" href="#full-integrated-assessment-plotting"></a>
@@ -252,7 +300,7 @@ and water, FAOSTAT land use, production, biophysical co-product
 allocation (IDF 2022), DIAAS protein efficiency
 (<code>EPCR_DIAAS</code>, <code>PQR</code>), and Land Use Ratio
 (<code>LUR</code>):</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/generate_impact_assessment.html">generate_impact_assessment</a></span><span class="op">(</span></span>
 <span>  farm_country <span class="op">=</span> <span class="st">"Spain"</span>,</span>
 <span>  year         <span class="op">=</span> <span class="fl">2024</span>,</span>
@@ -276,7 +324,7 @@ once in <code><a href="../reference/herdr_cache_dir.html">herdr_cache_dir()</a><
 </blockquote>
 <p>Results can be plotted directly with
 <code><a href="../reference/plot_herdr_results.html">plot_herdr_results()</a></code>:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># GHG footprint per kg edible protein (Scope 1 + feed fossil + feed LUC)</span></span>
 <span><span class="fu"><a href="../reference/plot_herdr_results.html">plot_herdr_results</a></span><span class="op">(</span><span class="va">results</span>, impact_category <span class="op">=</span> <span class="st">"ghg"</span>, functional_unit <span class="op">=</span> <span class="st">"protein"</span><span class="op">)</span></span>
 <span></span>
