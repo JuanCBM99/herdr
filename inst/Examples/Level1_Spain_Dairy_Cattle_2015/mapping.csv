@@ -364,7 +364,7 @@ sheep_breast_milk,NA,NA,NA,0,1000,0,109.1,Ertl et al. (2016b) - Table 5: Sheep m
 goat_breast_milk,NA,NA,NA,0,1000,0,123.5,Ertl et al. (2016b) - Table 5: Goat milk (doi:10.1515/boku-2016-0009)
 milk_replacer,NA,"Milk, powder, skimmed, non rehydrated","Milk, powder, skimmed, non rehydrated",1,1000,0,NA,NA
 aroma,NA,NA,NA,0,1000,0,NA,NA
-Vitamin/mineral_supplement,NA,"Vitamin, animal feed, at retailer gate {FR} U","Vitamin, animal feed, at retailer gate {FR} U",1,1000,0,NA,NA
+vitamin_mineral_supplement,NA,"Vitamin, animal feed, at retailer gate {FR} U","Vitamin, animal feed, at retailer gate {FR} U",1,1000,0,NA,NA
 potassium_carbonate,NA,"Potassium carbonate, at feed plant {FR} U","Potassium carbonate, at feed plant {FR} U",1,1000,0,NA,NA
 atlantic_pasture_fresh,"Atlantic pasture, for forage",NA,NA,1,1000,0,NA,NA
 mediterranean_pasture_fresh,"Mediterranean pasture, for forage",NA,NA,1,1000,0,NA,NA

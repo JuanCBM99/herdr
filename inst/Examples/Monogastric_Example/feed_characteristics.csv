@@ -364,7 +364,7 @@ milk,sheep_breast_milk,none,18,0,32.61,0,0,95,4629.15,,,,MAPA,Ewan (1989)
 milk,goat_breast_milk,none,12.9,4.81,25.43,39.3,0,95,6510.61,,,,MAPA,Ewan (1989)
 milk_replacer,milk_replacer,none,95.9,9.49,23.02,17.62,0.44,84.2,5054.46,,,,MAPA,Ewan (1989)
 concentrate,aroma,none,100,0,0,0,0,0,0,,,,feedtables,Non-energetic additive (0)
-concentrate,Vitamin/mineral_supplement,none,100,0,0,0,0,0,0,,,,feedtables,Non-energetic additive (0)
+concentrate,vitamin_mineral_supplement,none,100,0,0,0,0,0,0,,,,feedtables,Non-energetic additive (0)
 concentrate,potassium_carbonate,none,100,0,0,0,0,0,0,,,,feedtables,INRAE-CIRAD-AFZ FeedTables
 forage,mountain_pasture_fresh,grassland_unconvertible,33.77,10.47,16.3,3.96,52.81,71.84622,4145.58,,,,SEEP,Ewan (1989)
 forage,mediterranean_pasture_fresh,grassland_unconvertible,30.54,9.01,13.55,3.48,57.01,66.6041,4141.69,,,,SEEP,Ewan (1989)

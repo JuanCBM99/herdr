@@ -237,7 +237,7 @@ test_that("calculate_weighted_variable preserves cohorts with optional NA region
       "sodium_carbonate", "iron_carbonate_ii_siderita", "cobalt_ii_carbonate",
       "coated_granulated_cobalt_ii_carbonate", "potassium_carbonate",
       "dicalcium_phosphate_dihydrated", "mg_oxide_calcined_magnesite",
-      "ammonium_chloride", "Vitamin/mineral_supplement"
+      "ammonium_chloride", "vitamin_mineral_supplement"
     )
     expect_true(all(fc$GE_feed_kcal_kg[fc$ingredient %in% zero_check] == 0))
     expect_equal(fc$GE_feed_kcal_kg[fc$ingredient == "dl_methionine"], 5670)

@@ -1,0 +1,81 @@
+library(testthat)
+library(readr)
+library(dplyr)
+library(arrow)
+
+test_that("bundled reference CSVs are synchronized across Examples and test_data", {
+  ex_root <- system.file("Examples", package = "herdr")
+  expect_true(nzchar(ex_root) && dir.exists(ex_root))
+
+  ex_dirs <- list.dirs(ex_root, full.names = TRUE, recursive = FALSE)
+  expect_gte(length(ex_dirs), 5L)
+
+  all_dirs <- c(ex_dirs, test_path("test_data", "user_data"))
+  ref_files <- c(
+    "feed_characteristics.csv",
+    "mapping.csv",
+    "ipcc_coefficients.csv",
+    "ipcc_mm.csv"
+  )
+
+  for (rf in ref_files) {
+    paths <- file.path(all_dirs, rf)
+    expect_true(all(file.exists(paths)), info = paste("Missing", rf))
+    hashes <- unname(tools::md5sum(paths))
+    expect_equal(length(unique(hashes)), 1L, info = paste("Reference file drift detected in", rf))
+  }
+})
+
+test_that("ipcc_mm.csv has zero duplicate pathway keys and consistent climate_moisture/EF4", {
+  ex_root <- system.file("Examples", package = "herdr")
+  mm <- read_csv(
+    file.path(ex_root, "Blank_IPCC_2019", "ipcc_mm.csv"),
+    show_col_types = FALSE
+  )
+
+  key_cols <- c(
+    "system_base", "system_variant", "management_months",
+    "system_climate", "system_subclimate", "climate_zone",
+    "climate_moisture", "animal_type", "animal_subtype"
+  )
+  dups <- mm %>%
+    count(across(all_of(key_cols))) %>%
+    filter(n > 1L)
+  expect_equal(nrow(dups), 0L)
+
+  expect_true(all(mm$EF4[mm$climate_moisture == "default"] == 0.01))
+  expect_true(all(mm$EF4[mm$climate_moisture == "dry"] == 0.005))
+  expect_true(all(mm$EF4[mm$climate_moisture == "wet"] == 0.014))
+})
+
+test_that("feed_characteristics.csv, mapping.csv, and bundled parquets maintain referential integrity", {
+  ex_root <- system.file("Examples", package = "herdr")
+  ext_root <- system.file("extdata", package = "herdr")
+
+  fc <- read_csv(file.path(ex_root, "Blank_IPCC_2019", "feed_characteristics.csv"), show_col_types = FALSE)
+  mp <- read_csv(file.path(ex_root, "Blank_IPCC_2019", "mapping.csv"), show_col_types = FALSE)
+  eco <- read_parquet(file.path(ext_root, "ecoalim.parquet"))
+  gaez <- read_parquet(file.path(ext_root, "gaez_suitability.parquet"))
+
+  # No duplicate ingredients, strict lowercase without spaces or slashes
+  expect_equal(sum(duplicated(fc$ingredient)), 0L)
+  expect_equal(sum(duplicated(mp$ingredient)), 0L)
+  expect_setequal(fc$ingredient, mp$ingredient)
+  expect_false(any(fc$ingredient != tolower(trimws(fc$ingredient)) | grepl("[[:space:]/]", fc$ingredient)))
+
+  # Strict controlled vocabularies and value bounds
+  expect_true(all(fc$ingredient_type %in% c("forage", "concentrate", "milk", "milk_replacer")))
+  expect_true(all(fc$land_type %in% c("cropland", "grassland_convertible", "grassland_unconvertible", "none", "no_land")))
+  expect_true(all(is.na(mp$economic_allocation) | (mp$economic_allocation >= 0 & mp$economic_allocation <= 1)))
+  expect_true(all(!is.na(mp$human_edible) & mp$human_edible >= 0 & mp$human_edible <= 1))
+  expect_true(all(is.na(mp$diaas_pct) | (mp$diaas_pct > 0 & mp$diaas_pct <= 150)))
+
+  # Every non-NA agribalyse_name resolves in ecoalim.parquet
+  mapped_eco <- mp$agribalyse_name[!is.na(mp$agribalyse_name) & nzchar(trimws(mp$agribalyse_name))]
+  expect_equal(length(setdiff(mapped_eco, eco$`Simapro LCI name`)), 0L)
+  expect_equal(sum(duplicated(eco$`Simapro LCI name`)), 0L)
+
+  # GAEZ suitability table uniqueness and non-NA check
+  expect_equal(nrow(gaez %>% count(Area, fao_item) %>% filter(n > 1L)), 0L)
+  expect_equal(sum(is.na(gaez$pct_cropland_gt55)), 0L)
+})
