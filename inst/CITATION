@@ -1,0 +1,16 @@
+year <- if (!is.null(meta$Date)) sub("-.*", "", meta$Date) else "2026"
+vers <- if (!is.null(meta$Version)) paste("R package version", meta$Version) else NULL
+
+bibentry(
+  bibtype = "Manual",
+  title = "herdr: Livestock Greenhouse Gas Emissions and Land Footprint Accounting",
+  author = c(
+    person("Juan Carlos", "Baez"),
+    person("Jon", "Sampedro"),
+    person("Guillermo", "Pardo"),
+    person("Agust\u00edn", "del Prado")
+  ),
+  year = year,
+  note = vers,
+  url = "https://github.com/JuanCBM99/herdr"
+)

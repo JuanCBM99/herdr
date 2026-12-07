@@ -56,36 +56,77 @@ Cohorts belonging to the same physical enterprise share `(farm_id, region, subre
 
 See the [Data Dictionary](Technical_reference.html) for the full column-by-column schema.
 
-## 3. Worked Example (Modular Execution)
+## 3. Worked Example (Offline Modular Execution)
 
-The bundled `Level1_Spain_Dairy_Cattle_2015` dataset models national mature dairy cattle in Spain (2015). All core physiological, direct emission, upstream feed, and production modules run offline directly from the package data:
+The bundled `Level1_Spain_Dairy_Cattle_2015` dataset models national mature dairy cattle in Spain (2015). First, inspect how the scenario CSVs are structured:
 
-```{r worked-example, message = FALSE, warning = FALSE}
+```{r inspect-inputs, message = FALSE}
 library(herdr)
 
 ex_dir <- system.file("Examples/Level1_Spain_Dairy_Cattle_2015", package = "herdr")
 
+# Census table (cohort keys and Annual Average Population)
+read.csv(file.path(ex_dir, "livestock_census.csv"))
+
+# Active diet ingredients (non-zero shares within each ingredient_type)
+diets <- read.csv(file.path(ex_dir, "diet_ingredients.csv"))
+head(diets[diets$ingredient_share > 0, ], 5)
+```
+
+All core physiological, direct emission, upstream feed, and production modules run offline directly from the bundled data:
+
+```{r worked-example, message = FALSE, warning = FALSE}
 # 1. Dry matter intake (kg DM / head / day)
 dmi <- calculate_DMI(saveoutput = FALSE, data_dir = ex_dir)
-dmi[, c("animal_tag", "GE_MJday", "DMI_kgday", "DMI_bw_pct")]
-
-# 2. Direct enteric CH4 and manure CH4
-enteric <- calculate_emissions_enteric(saveoutput = FALSE, data_dir = ex_dir)
-manure  <- calculate_CH4_manure(saveoutput = FALSE, data_dir = ex_dir)
-
 data.frame(
-  animal_tag       = enteric$animal_tag,
-  CH4_enteric_Gg   = round(enteric$total_CH4_enteric_Ggyear, 2),
-  CH4_manure_Gg    = round(sum(manure$total_CH4_mm_kgyear) / 1e6, 2)
+  animal_tag = dmi$animal_tag,
+  GE_MJday   = round(dmi$GE_MJday, 1),
+  DMI_kgday  = round(dmi$DMI_kgday, 2),
+  DMI_bw_pct = round(dmi$DMI_bw_pct, 2)
 )
 
-# 3. Upstream feed carbon and AWARE water footprints
-feed <- calculate_feed_emissions(saveoutput = FALSE, data_dir = ex_dir, DMI_df = dmi)
-feed[, c("animal_tag", "feed_CO2e_total_kg_year", "feed_CO2e_luc_kg_year", "feed_water_m3_year")]
+# 2. Direct enteric CH4 and manure CH4 (Gg CH4 / yr)
+enteric <- calculate_emissions_enteric(saveoutput = FALSE, data_dir = ex_dir)
+manure <- calculate_CH4_manure(saveoutput = FALSE, data_dir = ex_dir)
 
-# 4. Physical production and edible protein outputs
+data.frame(
+  animal_tag     = enteric$animal_tag,
+  CH4_enteric_Gg = round(enteric$total_CH4_enteric_Ggyear, 2),
+  CH4_manure_Gg  = round(sum(manure$total_CH4_mm_kgyear) / 1e6, 2)
+)
+
+# 3. Upstream feed carbon (Gg CO2e / yr) and AWARE water deprivation (Mm3 depriv. / yr)
+feed <- calculate_feed_emissions(saveoutput = FALSE, data_dir = ex_dir, DMI_df = dmi)
+data.frame(
+  animal_tag         = feed$animal_tag,
+  feed_CO2e_total_Gg = round(feed$feed_CO2e_total_kg_year / 1e6, 1),
+  feed_CO2e_luc_Gg   = round(feed$feed_CO2e_luc_kg_year / 1e6, 1),
+  feed_water_Mm3     = round(feed$feed_water_m3_year / 1e6, 1)
+)
+
+# 4. Physical production and edible protein outputs (kt / yr)
 prod <- calculate_production(saveoutput = FALSE, data_dir = ex_dir)
-prod[, c("animal_tag", "milk_FPCM_kg", "meat_carcass_weight_kg", "total_protein_kg", "total_HDP_kg")]
+data.frame(
+  animal_tag       = prod$animal_tag,
+  milk_FPCM_kt     = round(prod$milk_FPCM_kg / 1e6, 1),
+  meat_carcass_kt  = round(prod$meat_carcass_weight_kg / 1e6, 1),
+  total_protein_kt = round(prod$total_protein_kg / 1e6, 1),
+  total_HDP_kt     = round(prod$total_HDP_kg / 1e6, 1)
+)
+```
+
+Multi-cohort outputs can also be visualized offline with `plot_herdr_results()`. Here is the upstream feed carbon footprint (fossil vs. land-use change) across all 10 swine and poultry cohorts in the bundled `Monogastric_Example`:
+
+```{r worked-plot, message = FALSE, warning = FALSE, fig.width = 8, fig.height = 4.8}
+mono_dir <- system.file("Examples/Monogastric_Example", package = "herdr")
+mono_feed <- calculate_feed_emissions(saveoutput = FALSE, data_dir = mono_dir)
+
+plot_herdr_results(
+  df              = mono_feed,
+  group_cols      = "animal_tag",
+  func_name       = "calculate_feed_emissions",
+  impact_category = "ghg"
+)
 ```
 
 ## 4. Full Integrated Assessment & Plotting

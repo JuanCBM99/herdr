@@ -2,7 +2,7 @@
 % Please edit documentation in R/plots.R
 \name{plot_herdr_results}
 \alias{plot_herdr_results}
-\title{Plot herdr results dynamically with custom grouping and premium aesthetics}
+\title{Plot herdr Environmental Impact and Production Results}
 \usage{
 plot_herdr_results(
   df,
@@ -15,7 +15,9 @@ plot_herdr_results(
 )
 }
 \arguments{
-\item{df}{Dataframe containing the results.}
+\item{df}{A dataframe returned by an individual \code{herdr} calculation
+module, or the named list (\code{totals} and \code{intensities}) returned
+by \code{generate_impact_assessment()}.}
 
 \item{group_cols}{Character vector of columns to group the plot by.}
 
@@ -33,7 +35,7 @@ plot_herdr_results(
 A ggplot2 object.
 }
 \description{
-Plot herdr results dynamically with custom grouping and premium aesthetics
+Plot herdr Environmental Impact and Production Results
 }
 \examples{
 \dontrun{

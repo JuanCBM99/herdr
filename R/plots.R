@@ -1,6 +1,8 @@
-#' Plot herdr results dynamically with custom grouping and premium aesthetics
+#' Plot herdr Environmental Impact and Production Results
 #'
-#' @param df Dataframe containing the results.
+#' @param df A dataframe returned by an individual \code{herdr} calculation
+#'   module, or the named list (\code{totals} and \code{intensities}) returned
+#'   by \code{generate_impact_assessment()}.
 #' @param group_cols Character vector of columns to group the plot by.
 #' @param func_name Name of the function that generated the data.
 #' @param gwp_report Character string or named numeric vector. IPCC GWP standard used as fallback when GWP columns are not pre-calculated. Options: `"AR5"`, `"AR6"`, `"AR4"`, `"SAR"`. Default is `"AR5"`.
@@ -258,6 +260,8 @@ plot_herdr_results <- function(df, group_cols = c("farm_id", "animal_tag", "regi
   theme_herdr_plot <- function() {
     theme_minimal(base_size = 14, base_family = "sans") +
       theme(
+        plot.title.position = "plot",
+        plot.caption.position = "plot",
         plot.title = element_text(face = "bold", size = 20, color = text_dark, margin = margin(b = 6)),
         plot.subtitle = element_text(color = text_mid, size = 13.5, margin = margin(b = 20)),
         plot.caption = element_text(color = text_light, size = 10, margin = margin(t = 14), hjust = 0),
@@ -1106,10 +1110,10 @@ plot_herdr_results <- function(df, group_cols = c("farm_id", "animal_tag", "regi
         geom_col(width = 0.62, fill = "#0284C7", color = "#0369A1", linewidth = 0.3) +
         geom_text(data = totals_df, aes(x = water_val, y = plot_label, label = label_text), hjust = -0.15, size = 4.0, fontface = "bold", color = "#1F2937") +
         theme_herdr_plot() +
-        scale_x_continuous(expand = expansion(mult = c(0, 0.20)), labels = scales::comma) +
+        scale_x_continuous(expand = expansion(mult = c(0, 0.25)), labels = scales::comma) +
         labs(
           title = paste0("Feed Water Deprivation (", water_unit, ")"),
-          subtitle = sub_title,
+          subtitle = if (is_per_head) "Annual upstream feed water deprivation per animal head (AWARE / EF 3.1)" else "Total annual upstream feed water deprivation (AWARE / EF 3.1)",
           x = paste0("Water Deprivation (", water_unit, ")"),
           y = NULL
         )
@@ -1130,11 +1134,11 @@ plot_herdr_results <- function(df, group_cols = c("farm_id", "animal_tag", "regi
         geom_col(position = position_stack(reverse = TRUE), width = 0.62) +
         geom_text(data = totals_df, aes(x = total_ghg, y = plot_label, label = label_text), inherit.aes = FALSE, hjust = -0.15, size = 4.0, fontface = "bold", color = "#1F2937") +
         theme_herdr_plot() +
-        scale_x_continuous(expand = expansion(mult = c(0, 0.20)), labels = scales::comma) +
+        scale_x_continuous(expand = expansion(mult = c(0, 0.25)), labels = scales::comma) +
         scale_fill_manual(values = c("Fossil & Inputs" = "#D97706", "LUC Deforestation" = "#DC2626")) +
         labs(
           title = paste0("Feed Greenhouse Gas Emissions (", emiss_unit, ")"),
-          subtitle = sub_title,
+          subtitle = if (is_per_head) "Annual upstream feed GHG emissions per animal head (ECOALIM v9 / EF 3.1)" else "Total annual upstream feed GHG emissions (ECOALIM v9 / EF 3.1)",
           x = paste0("Feed GHG (", emiss_unit, ")"),
           y = NULL
         )
