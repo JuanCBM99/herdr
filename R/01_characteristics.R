@@ -65,7 +65,8 @@ calculate_weighted_variable <- function(saveoutput = TRUE, data_dir = "user_data
   diet_join_keys <- norm_diets$diet_join_keys
 
   characteristics <- characteristics %>%
-    dplyr::distinct(ingredient, ingredient_type, .keep_all = TRUE)
+    dplyr::distinct(ingredient, ingredient_type, .keep_all = TRUE) %>%
+    dplyr::mutate(.matched_fc = TRUE)
 
   # --- 2. Consistency Validations (Shares must sum to 100%) ---
   herdr_validate_diet_shares(diets, ingredients, diet_join_keys = diet_join_keys)
@@ -143,10 +144,45 @@ calculate_weighted_variable <- function(saveoutput = TRUE, data_dir = "user_data
     full_data$production_role <- NA_character_
   }
 
+  # Validate active cohort diets: unmatched ingredients (error) & missing species energy on organic feeds (warning)
+  active_by_species <- full_data %>%
+    dplyr::filter(!is.na(diet_tag)) %>%
+    dplyr::distinct(dplyr::across(dplyr::all_of(diet_join_keys)), animal_type = tolower(animal_type))
+
+  active_ing <- diet_joined %>%
+    dplyr::inner_join(active_by_species, by = diet_join_keys, relationship = "many-to-many") %>%
+    dplyr::filter(weight_factor > 0)
+
+  unmatched_ing <- active_ing %>% dplyr::filter(is.na(.matched_fc))
+  if (nrow(unmatched_ing) > 0) {
+    bad_lbl <- unique(paste0(unmatched_ing$ingredient, " (", unmatched_ing$ingredient_type, ")"))
+    stop(
+      "Data Error: Active ingredient(s) not found in 'feed_characteristics.csv': ",
+      paste(bad_lbl, collapse = ", "), ".",
+      call. = FALSE
+    )
+  }
+
+  missing_energy <- active_ing %>%
+    dplyr::filter(
+      !is.na(GE_feed_kcal_kg) & GE_feed_kcal_kg > 0,
+      (animal_type %in% c("cattle", "sheep", "goat") & is.na(DE_pct)) |
+        (animal_type == "swine" & is.na(swine_ME_kcal_kg)) |
+        (animal_type == "poultry" & is.na(poultry_ME_kcal_kg))
+    )
+  if (nrow(missing_energy) > 0) {
+    warning(
+      "Warning (Feed Energy): Active organic ingredient(s) lack species energy values (DE_pct / ME_kcal_kg) in 'feed_characteristics.csv': ",
+      paste(unique(missing_energy$ingredient), collapse = ", "),
+      " (diet(s): ", paste(unique(missing_energy$diet_tag), collapse = ", "),
+      "). They contribute 0 energy to the weighted diet.",
+      call. = FALSE
+    )
+  }
+
   # Warn transparently when > 5% of human-edible feed CP in any ACTIVE cohort diet lacks a DIAAS value
   # (filtered to diets actually assigned in full_data so unused template diets do not trigger false warnings).
-  active_diets <- full_data %>%
-    dplyr::filter(!is.na(diet_tag)) %>%
+  active_diets <- active_by_species %>%
     dplyr::distinct(dplyr::across(dplyr::all_of(diet_join_keys)))
 
   low_cov_diets <- diet_profiles %>%

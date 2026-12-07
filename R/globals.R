@@ -20,7 +20,7 @@ if(getRversion() >= "2.15.1") {
     "productive_period_days", "milk_yield_kg_year", "Milk_yield_kg_day", "fat_content_pct", "protein_content_pct",
     "wool_yield_kg_year", "work_hours", "a", "b", "C_val", "A_val", "B_val",
     "cfi", "cfi_value", "ca", "ca_value", "c_value",
-    "C_preg_factor", "REM", "REG", "de_safe", "de_percent", "frac_fat_pct",
+    "C_preg_factor", "REM", "REG", "is_rum", "ne_maint_pool", "ne_grow_pool", "valid_rum", ".matched_fc", "frac_fat_pct",
     "frac_protein_pct", "egg_mass_g_day", "cfi_maintenance", "W_mean",
     "W_metabolic", "alpha", "pr_sheep_goat", "pregnancy_rate", "raw_preg_rate",
 

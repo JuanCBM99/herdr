@@ -115,20 +115,37 @@ calculate_ge <- function(saveoutput = TRUE, data_dir = "user_data",
     dplyr::left_join(NE_work_df, by = join_keys_univ) %>%
     dplyr::left_join(NE_pregnancy_df, by = join_keys_univ) %>%
     dplyr::left_join(NE_wool_df, by = join_keys_univ) %>%
-    # 4. Calculations and Cleanup
+    # 4. Calculations and Cleanup (IPCC 2019 Eqs. 10.14-10.16, ruminants only)
     dplyr::mutate(
       dplyr::across(
         c(DE_pct, NEm_MJday, NEa_MJday, NEg_MJday, NEl_MJday, NEwork_MJday, NEpregnancy_MJday, NEwool_MJday),
         ~ tidyr::replace_na(suppressWarnings(as.numeric(.)), 0)
       ),
-      de_safe = dplyr::if_else(DE_pct == 0, 60, DE_pct),
-      de_percent = de_safe / 100,
-      REM = 1.123 - (4.092e-3 * de_safe) + (1.126e-5 * de_safe^2) - (25.4 / de_safe),
-      REG = 1.164 - (5.16e-3 * de_safe) + (1.308e-5 * de_safe^2) - (37.4 / de_safe),
-      REM = dplyr::if_else(REM <= 0, 1, REM),
-      REG = dplyr::if_else(REG <= 0, 1, REG),
-      GE_MJday = ((NEm_MJday + NEa_MJday + NEl_MJday + NEwork_MJday + NEpregnancy_MJday) / REM + (NEg_MJday + NEwool_MJday) / REG) / de_percent
-    ) %>%
+      is_rum = tolower(animal_type) %in% c("cattle", "sheep", "goat"),
+      ne_maint_pool = NEm_MJday + NEa_MJday + NEl_MJday + NEwork_MJday + NEpregnancy_MJday,
+      ne_grow_pool  = NEg_MJday + NEwool_MJday,
+      REM = dplyr::if_else(is_rum & DE_pct > 0, 1.123 - 4.092e-3 * DE_pct + 1.126e-5 * DE_pct^2 - 25.4 / DE_pct, NA_real_),
+      REG = dplyr::if_else(is_rum & DE_pct > 0, 1.164 - 5.16e-3  * DE_pct + 1.308e-5 * DE_pct^2 - 37.4 / DE_pct, NA_real_),
+      valid_rum = is_rum & DE_pct > 0 & (ne_maint_pool == 0 | REM > 0) & (ne_grow_pool == 0 | REG > 0),
+      GE_MJday = dplyr::if_else(
+        valid_rum,
+        (dplyr::if_else(ne_maint_pool > 0, ne_maint_pool / REM, 0) +
+          dplyr::if_else(ne_grow_pool > 0, ne_grow_pool / REG, 0)) / (DE_pct / 100),
+        0
+      )
+    )
+
+  bad_rum <- results %>% dplyr::filter(is_rum, (ne_maint_pool + ne_grow_pool) > 0, !valid_rum)
+  if (nrow(bad_rum) > 0) {
+    warning(
+      "Invalid or missing DE_pct (or non-positive IPCC REM/REG) for ruminant cohort(s): ",
+      paste(unique(bad_rum$animal_tag), collapse = ", "),
+      ". GE_MJday set to 0; check diet_tag and DE_pct in 'feed_characteristics.csv'.",
+      call. = FALSE
+    )
+  }
+
+  results <- results %>%
     # 5. Final Selection
     dplyr::select(
       farm_id, region, subregion, animal_tag, animal_type, animal_subtype,

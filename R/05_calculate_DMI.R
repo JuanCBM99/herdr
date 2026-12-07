@@ -60,8 +60,8 @@ calculate_DMI <- function(saveoutput = TRUE, data_dir = "user_data",
         tolower(animal_type) == "swine" & swine_ME_kcal_kg > 0 ~ (ME_total_kcal_day) / swine_ME_kcal_kg,
         tolower(animal_type) == "poultry" & poultry_ME_kcal_kg <= 0 ~ 0,
         tolower(animal_type) == "swine" & swine_ME_kcal_kg <= 0 ~ 0,
-        # For ruminants: GE (MJ) to kcal conversion factor is 239.005 (1 MJ = 239.005 kcal)
-        GE_feed_kcal_kg > 0 ~ GE_MJday / GE_feed_kcal_kg * 239.005,
+        # For ruminants: 1 kcal = 0.004184 MJ (1 MJ = 239.0057 kcal)
+        GE_feed_kcal_kg > 0 ~ GE_MJday / (GE_feed_kcal_kg * 0.004184),
         TRUE ~ 0
       ),
 
@@ -95,7 +95,7 @@ calculate_DMI <- function(saveoutput = TRUE, data_dir = "user_data",
     warning(paste0(
       "Intake Warning: DMI (% BW) exceeds maximum physiological limits for: ",
       paste(unique(warn_high$animal_tag), collapse = ", "),
-      ". This is physically unlikely. Check GE requirements or diet ed (Ref: NRC 1996 / DSN 2004)."
+      ". This is physically unlikely. Check GE requirements or diet DE_pct (Ref: NRC 1996 / DSN 2004)."
     ))
   }
 

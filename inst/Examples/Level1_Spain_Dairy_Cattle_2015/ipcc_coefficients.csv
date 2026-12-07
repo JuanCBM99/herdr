@@ -38,7 +38,7 @@ sheep,0.19,b_0,m³ CH₄/kg VS,sheep
 housed fattening lambs,0.0067,ca,MJ/day/kg,sheep
 lowland goats,0.019,ca,MJ/day/kg,goat
 hill and mountain goats,0.024,ca,MJ/day/kg,goat
-goats,0.32,cfi,MJ/day/kg,goat
+goats,0.315,cfi,MJ/day/kg,goat
 a,5,a,MJ/kg,goat
 b,0.33,b,MJ/kg,goat
 goat_high_productivity,0.18,b_0,m³ CH₄/kg VS,goat

@@ -265,3 +265,36 @@ test_that("calculate_weighted_variable preserves cohorts with optional NA region
     expect_true(is.na(res$region))
   })
 })
+
+test_that("calculate_weighted_variable errors on unmatched active ingredients and warns on missing species energy", {
+  td <- withr::local_tempdir()
+  ex_files <- list.files(system.file("Examples/Level1_Spain_Dairy_Cattle_2015", package = "herdr"), full.names = TRUE)
+  file.copy(ex_files, td)
+
+  # 1. Organic feed with DE_pct = NA (whole_acorn) in active ruminant diet -> warning
+  write_csv(tibble(diet_tag = "diet_dairy_mature", forage_share = 50, concentrate_share = 50, milk_share = 0, milk_replacer_share = 0), file.path(td, "diet_profiles.csv"))
+  write_csv(tibble(
+    diet_tag = "diet_dairy_mature",
+    ingredient_type = c("forage", "concentrate", "concentrate"),
+    ingredient = c("corn_silage_25_30", "soybean_meal_44_cp", "whole_acorn"),
+    ingredient_share = c(100, 40, 60),
+    country_of_origin = "Spain", custom_yield_kg_ha = NA_real_
+  ), file.path(td, "diet_ingredients.csv"))
+  expect_warning(
+    calculate_weighted_variable(saveoutput = FALSE, data_dir = td),
+    "Feed Energy.*whole_acorn"
+  )
+
+  # 2. Misspelled/unmatched active ingredient -> fatal error
+  write_csv(tibble(
+    diet_tag = "diet_dairy_mature",
+    ingredient_type = c("forage", "concentrate"),
+    ingredient = c("corn_silage_25_30", "nonexistent_feed_xyz"),
+    ingredient_share = c(100, 100),
+    country_of_origin = "Spain", custom_yield_kg_ha = NA_real_
+  ), file.path(td, "diet_ingredients.csv"))
+  expect_error(
+    calculate_weighted_variable(saveoutput = FALSE, data_dir = td),
+    "not found in 'feed_characteristics.csv'"
+  )
+})
