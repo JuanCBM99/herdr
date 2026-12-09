@@ -1,10 +1,10 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "herdr: Greenhouse Gas Emissions & Land Use Assessment for Livestock"
-abstract: "An R package for estimating greenhouse gas emissions, feed-related land use, and livestock production outputs using IPCC Tier 2 methodologies."
+title: "herdr: Livestock Greenhouse Gas Emissions and Land Footprint Accounting"
+abstract: "An R package and interactive Shiny web application for estimating livestock greenhouse gas emissions, feed-related land and water deprivation (AWARE) footprints, animal production, and protein efficiency (including DIAAS and Land Use Ratio) for cattle, sheep, goats, swine, and poultry using IPCC Tier 2 and FEDNA methodologies."
 type: software
-version: 1.0.4
-date-released: 2026-10-02
+version: 2.0.0
+date-released: 2026-12-09
 license: MIT
 url: "https://juancbm99.github.io/herdr/"
 repository-code: "https://github.com/JuanCBM99/herdr"

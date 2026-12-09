@@ -1,6 +1,6 @@
 Package: herdr
 Title: Livestock Greenhouse Gas Emissions and Land Footprint Accounting
-Version: 1.0.4
+Version: 2.0.0
 Authors@R: c(
     person("Juan Carlos", "Baez", 
            email = "juancarlos.baez@bc3research.org", 
