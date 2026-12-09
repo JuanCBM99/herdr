@@ -1,15 +1,32 @@
 # Changelog
 
-## herdr 1.0.4
+## herdr 2.0.0
 
-- **Multi-Farm Benchmarking Architecture (`farm_id`)**:
-  - Replaced legacy `class_flex` with `farm_id` as a first-class
-    identifier across all user inputs, calculation pipelines, tests, and
-    Shiny GUI data tables.
-  - Enables multi-farm benchmarking, spatial comparisons, and
-    multi-holding life cycle inventories while strictly separating
-    geographical location (`region`, `subregion`) from holding identity
-    (`farm_id`) and biological management (`animal_tag`).
+### Breaking Changes
+
+- **Multi-Farm Benchmarking Architecture (`farm_id`)**: Replaced legacy
+  `class_flex` with `farm_id` as a first-class identifier across all
+  user inputs, calculation pipelines, tests, and Shiny GUI data tables,
+  strictly separating geographical location (`region`, `subregion`) from
+  holding identity (`farm_id`) and biological management (`animal_tag`).
+- **Consolidation of `replacement_rate`**: Integrated `replacement_rate`
+  directly into `ruminant_definitions.csv` and
+  `monogastric_definitions.csv`, removing the legacy
+  `reproduction_parameters.csv` file across all demographic functions,
+  templates, vignettes, and the Shiny UI.
+- **Strict Cohort Taxonomy (`production_role`)**: Enforced explicit
+  `production_role` (`mature`, `replacement`, `growing`, `slaughter`)
+  and `animal_subtype` values across definitions and production
+  attribution, removing legacy tag-regex fallbacks.
+- **Missing manure management systems now stop the calculation**:
+  `calculate_N2O_direct_manure`, `calculate_CH4_manure`,
+  `calculate_N2O_indirect_volatilization` and
+  `calculate_N2O_indirect_leaching` raise an error if a cohort with
+  animals has no row in `manure_management.csv` (previously its manure
+  emissions were silently reported as 0).
+
+### New Features
+
 - **Upstream Feed Environmental Footprints & Water Deprivation
   (`calculate_feed_emissions`)**:
   - Integrated the bundled **INRAE / ADEME / GIS REVALIM ECOALIM v9**
@@ -95,12 +112,6 @@
   functions (energy, DMI, VS, enteric, manure CH4/N2O, land use,
   production). Small herds were truncated to 0 when expressed in Gg.
   Outputs are now returned at full precision.
-- **Missing manure management systems now stop the calculation**:
-  `calculate_N2O_direct_manure`, `calculate_CH4_manure`,
-  `calculate_N2O_indirect_volatilization` and
-  `calculate_N2O_indirect_leaching` raise an error if a cohort with
-  animals has no row in `manure_management.csv` (previously its manure
-  emissions were silently reported as 0).
 - **DMI check**: `calculate_DMI` warns when a category ends with
   `DMI = 0` because diet or energy data are missing.
 - **Swine N2O retention in weaned piglets
@@ -108,13 +119,6 @@
   nitrogen retained and exported in weaned piglets now uses
   `piglets_suckling` (weaned litter size) rather than total piglets born
   alive (`piglets_born`), aligning with survival to weaning age.
-- **Consolidation of `replacement_rate`**: Streamlined user input
-  definitions by integrating `replacement_rate` directly as a parameter
-  column in `ruminant_definitions.csv` and
-  `monogastric_definitions.csv`, completely deprecating the separate
-  `reproduction_parameters.csv` file across all demographic modeling
-  functions, vignettes, example files, and the Shiny application data
-  dictionary.
 - **Dairy Feedlot Meat Accounting**: Refined dairy co-product detection
   in `R/14_summary.R` and `R/plots.R` so cohorts born from dairy herds
   that yield meat (e.g. `feedlot_calves_male`, `feedlot_calves_female`)

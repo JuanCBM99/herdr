@@ -19,12 +19,12 @@ Source:
 
 Baez J, Sampedro J, Pardo G, del Prado A (2026). *herdr: Livestock
 Greenhouse Gas Emissions and Land Footprint Accounting*. R package
-version 1.0.4, <https://github.com/JuanCBM99/herdr>.
+version 2.0.0, <https://github.com/JuanCBM99/herdr>.
 
     @Manual{,
       title = {herdr: Livestock Greenhouse Gas Emissions and Land Footprint Accounting},
       author = {Juan Carlos Baez and Jon Sampedro and Guillermo Pardo and Agustín {del Prado}},
       year = {2026},
-      note = {R package version 1.0.4},
+      note = {R package version 2.0.0},
       url = {https://github.com/JuanCBM99/herdr},
     }
