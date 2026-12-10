@@ -111,11 +111,20 @@ Commission EF 3.1):
     LCI backbone (EF 3.1).
 2.  **AGRIBALYSE v3.2** *(Agriculture + Processing stages only)*:
     selected food-grade ingredients absent from ECOALIM v9.
-3.  **Whole-crop cereal & oilseed silages**: 100% DM combinations of
+3.  **Cottonseed co-products** (`Cottonseed, whole`, `Cottonseed meal`,
+    `Cottonseed hulls`): derived from AGRIBALYSE v3.2 `Cottonseed oil`
+    (Agriculture + Transformation) by exact economic-allocation scaling
+    using the ginning/crushing allocation and mass-yield ratios from
+    Keshavarz Afshar et al. (2026):
+    $`\text{EF}_{\text{cop}} = \text{EF}_{\text{oil}} \times \frac{EA_{\text{cop}} / MF_{\text{cop}}}{EA_{\text{oil}} / MF_{\text{oil}}}`$.
+    Because the parent AGRIBALYSE process includes edible-oil refining,
+    CO₂e footprints represent a slight upper bound (~5–10%), whereas
+    AWARE water footprints are nearly exact (\>98% field irrigation).
+4.  **Whole-crop cereal & oilseed silages**: 100% DM combinations of
     ECOALIM grain and straw processes weighted by Harvest Index
     ($`\text{HI}`$) from Fan et al. (2017):
     $`\text{EF}_{\text{silage}} = \text{HI} \cdot \text{EF}_{\text{grain, DM}} + (1 - \text{HI}) \cdot \text{EF}_{\text{straw, DM}}`$.
-4.  **Spanish ryegrass & grassland forages** (`Ryegrass, fresh`,
+5.  **Spanish ryegrass & grassland forages** (`Ryegrass, fresh`,
     `Ryegrass, hay`, `Ryegrass, silage`, `Grass, silage`): bottom-up
     public LCI estimates combining MAPA (2010, Ch. 22) fertilization
     rates, IPCC (2019, Ch. 11) soil $`\text{N}_2\text{O}`$ (fertilizer +
@@ -220,6 +229,10 @@ eco$`Simapro LCI name`[grepl("brewer", eco$`Simapro LCI name`, ignore.case = TRU
   <https://ecoalim.hub.inrae.fr/>
 - IPCC (2019). *2019 Refinement to the 2006 IPCC Guidelines for National
   Greenhouse Gas Inventories*. Vol. 4, Ch. 11.
+- Keshavarz Afshar, R., et al. (2026). Transparent and harmonized
+  allocation factors for crop-processing co-products in U.S. dairy
+  rations. *Int. J. Life Cycle Assess.*, 31.
+  <https://doi.org/10.1007/s11367-026-02750-w>
 - MAPA (2010). *Guía práctica de la fertilización racional de los
   cultivos en España* (Parte II, Cap. 22). MAPA (2024). *Anuario de
   Estadística Agraria*.

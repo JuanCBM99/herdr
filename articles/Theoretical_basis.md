@@ -799,13 +799,13 @@ edible protein by $`AF_{\text{protein}} = 1 - AF_{\text{wool}}`$.
   human-digestible protein ($`\text{Feed}_{\text{HDP}}`$) weights each
   human-edible ingredient’s CP by `diaas_pct / 100` from `mapping.csv`
   (backbone: Ertl et al., 2016b, Table 4, supplemented by Ertl et al.,
-  2016a, Cervantes-Pahm et al., 2014, Rutherfurd et al., 2015, Nosworthy
-  et al., 2018, and Herreman et al., 2020). Animal output
-  ($`\text{Animal}_{\text{HDP}}`$) uses species-specific DIAAS values
-  from Ertl et al. (2016b, Table 5): cow milk (`115.9%`), sheep milk
-  (`109.1%`), goat milk (`123.5%`), beef (`109.3%`), sheep/goat meat
-  (`116.8%`), pork (`113.9%`), chicken meat (`108.2%`), and whole egg
-  (`116.4%`).
+  2016a, Cervantes-Pahm et al., 2014, Rutherfurd et al., 2015, Kraievska
+  et al., 2017, Nosworthy et al., 2018, Herreman et al., 2020, and Tang
+  et al., 2026). Animal output ($`\text{Animal}_{\text{HDP}}`$) uses
+  species-specific DIAAS values from Ertl et al. (2016b, Table 5): cow
+  milk (`115.9%`), sheep milk (`109.1%`), goat milk (`123.5%`), beef
+  (`109.3%`), sheep/goat meat (`116.8%`), pork (`113.9%`), chicken meat
+  (`108.2%`), and whole egg (`116.4%`).
 - **Coverage & farm-gate transparency:** Following Ertl et al. (2016b,
   Section 2.6), if $`\ge 80\%`$ (but $`< 100\%`$) of human-edible feed
   CP has a DIAAS entry, the known weighted-average DIAAS is applied to
@@ -890,6 +890,11 @@ edible protein by $`AF_{\text{protein}} = 1 - AF_{\text{wool}}`$.
   Bulletin 520/2022.
 - IPCC (2019). *2019 Refinement to the 2006 IPCC Guidelines for National
   Greenhouse Gas Inventories*. Volume 4: AFOLU, Chapter 10.
+- Kraievska, S., Stetsenko, N., & Korol, O. (2017). *Comparing between
+  the amino acid composition of flax seeds before and after
+  germination*. **Agrobiodiversity for Improving Nutrition, Health and
+  Life Quality**, 1, 253–257. (Swine SID from Eastwood, L., & Leterme,
+  P., 2010, **Journal of Animal Science**, 88(11), 3607–3619.)
 - Mottet, A., de Haan, C., Falcucci, A., Tempio, G., Opio, C., &
   Gerber, P. (2017). *More fuel than food: Global food security and the
   role of livestock feed*. **Global Food Security**, 14, 1–8.
@@ -908,6 +913,10 @@ edible protein by $`AF_{\text{protein}} = 1 - AF_{\text{wool}}`$.
 - Santomá, G., & Mateos, G. G. (2018). *Necesidades nutricionales para
   avicultura: Normas FEDNA* (2ª ed.). Fundación Española para el
   Desarrollo de la Nutrición Animal, Madrid.
+- Tang, H., Feng, G., Deng, M., Ouyang, Q., Liu, X., Jiang, X., Tian,
+  M., Yang, G., Xiang, Q., & Li, R. (2026). *Digestible indispensable
+  amino acid score of energy-providing ingredients commonly used in
+  diets*. **British Journal of Nutrition**, 135, 944–955.
 - van Zanten, H. H. E., Mollenhorst, H., Klootwijk, C. W., van
   Middelaar, C. E., & de Boer, I. J. M. (2016). *Global food supply:
   land use efficiency of livestock systems*. **The International Journal

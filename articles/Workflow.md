@@ -123,7 +123,7 @@ data.frame(
   CH4_manure_Gg  = round(sum(manure$total_CH4_mm_kgyear) / 1e6, 2)
 )
 #>            animal_tag CH4_enteric_Gg CH4_manure_Gg
-#> 1 mature_dairy_cattle         110.72         35.12
+#> 1 mature_dairy_cattle         105.18         35.12
 
 # 3. Upstream feed carbon (Gg CO2e / yr) and AWARE water deprivation (Mm3 depriv. / yr)
 feed <- calculate_feed_emissions(saveoutput = FALSE, data_dir = ex_dir, DMI_df = dmi)

@@ -249,7 +249,7 @@ production modules run offline directly from the bundled data:</p>
 <span>  CH4_manure_Gg  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">manure</span><span class="op">$</span><span class="va">total_CH4_mm_kgyear</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;            animal_tag CH4_enteric_Gg CH4_manure_Gg</span></span>
-<span><span class="co">#&gt; 1 mature_dairy_cattle         110.72         35.12</span></span>
+<span><span class="co">#&gt; 1 mature_dairy_cattle         105.18         35.12</span></span>
 <span></span>
 <span><span class="co"># 3. Upstream feed carbon (Gg CO2e / yr) and AWARE water deprivation (Mm3 depriv. / yr)</span></span>
 <span><span class="va">feed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_feed_emissions.html">calculate_feed_emissions</a></span><span class="op">(</span>saveoutput <span class="op">=</span> <span class="cn">FALSE</span>, data_dir <span class="op">=</span> <span class="va">ex_dir</span>, DMI_df <span class="op">=</span> <span class="va">dmi</span><span class="op">)</span></span>
