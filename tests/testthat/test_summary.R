@@ -662,3 +662,63 @@ test_that("generate_impact_assessment handles wool-only sheep and 100% milk suck
   expect_equal(res_m$totals$Land_m2, 0)
   expect_false(any(vapply(res_m$totals, function(x) is.numeric(x) && any(is.nan(x) | is.infinite(x)), logical(1))))
 })
+
+test_that("enterprise DIAAS coverage evaluates the 80% threshold at whole-herd level", {
+  # Direct helper checks
+  expect_equal(herdr:::calc_enterprise_hdp_feed(c(0, 0), c(0, 0), c(0, 0)), 0)
+  expect_equal(herdr:::calc_enterprise_hdp_feed(c(990, 10), c(990, 0), c(594, 0)), 600, tolerance = 1e-6)
+  expect_true(is.na(herdr:::calc_enterprise_hdp_feed(c(700, 300), c(700, 0), c(420, 0))))
+
+  # End-to-end: main dairy cows have 100% known DIAAS; minor replacement cohort has only an unknown-DIAAS human-edible feed
+  temp_test_dir <- withr::local_tempdir()
+  ud <- file.path(temp_test_dir, "user_data")
+  dir.create(ud)
+  ex_dir <- system.file("Examples", "Level1_Spain_Dairy_Cattle_2015", package = "herdr")
+  if (!nzchar(ex_dir)) ex_dir <- "inst/Examples/Level1_Spain_Dairy_Cattle_2015"
+  file.copy(list.files(ex_dir, full.names = TRUE), ud)
+
+  census <- read_csv(file.path(ud, "livestock_census.csv"), col_types = cols(.default = "c"), show_col_types = FALSE)
+  write_csv(bind_rows(census, mutate(census[1, ], animal_tag = "minor_repl", population = "2")), file.path(ud, "livestock_census.csv"))
+
+  defs <- read_csv(file.path(ud, "ruminant_definitions.csv"), col_types = cols(.default = "c"), show_col_types = FALSE)
+  write_csv(bind_rows(defs, mutate(defs[1, ], animal_tag = "minor_repl", production_role = "replacement", diet_tag = "diet_unk", milk_yield_kg_year = "0", pregnancy_rate = "0")), file.path(ud, "ruminant_definitions.csv"))
+
+  wts <- read_csv(file.path(ud, "livestock_weights.csv"), col_types = cols(.default = "c"), show_col_types = FALSE)
+  write_csv(bind_rows(wts, mutate(wts[1, ], animal_tag = "minor_repl")), file.path(ud, "livestock_weights.csv"))
+
+  mm <- read_csv(file.path(ud, "manure_management.csv"), col_types = cols(.default = "c"), show_col_types = FALSE)
+  write_csv(bind_rows(mm, mutate(mm[1, ], animal_tag = "minor_repl", allocation = "1")), file.path(ud, "manure_management.csv"))
+
+  dp <- read_csv(file.path(ud, "diet_profiles.csv"), col_types = cols(.default = "c"), show_col_types = FALSE)
+  write_csv(bind_rows(dp, mutate(dp[1, ], diet_tag = "diet_unk", forage_share = "95", concentrate_share = "5", milk_share = "0", milk_replacer_share = "0")), file.path(ud, "diet_profiles.csv"))
+
+  di <- read_csv(file.path(ud, "diet_ingredients.csv"), col_types = cols(.default = "c"), show_col_types = FALSE)
+  unk_ing <- tibble::tibble(
+    diet_tag = c("diet_unk", "diet_unk"),
+    ingredient_type = c("forage", "concentrate"),
+    ingredient = c("ryegrass_fresh_second", "sweet_potato_dehydrated"),
+    ingredient_share = c("100", "100"),
+    country_of_origin = c("Spain", "Spain"),
+    custom_yield_kg_ha = c(NA_character_, NA_character_)
+  )
+  write_csv(bind_rows(di, unk_ing), file.path(ud, "diet_ingredients.csv"))
+
+  res_cohort <- suppressWarnings(suppressMessages(
+    generate_impact_assessment(farm_country = "Spain", year = 2022, saveoutput = FALSE, group_by_identification = TRUE, data_dir = ud)
+  ))
+  res_ent <- suppressWarnings(suppressMessages(
+    generate_impact_assessment(farm_country = "Spain", year = 2022, saveoutput = FALSE, group_by_identification = FALSE, data_dir = ud)
+  ))
+
+  # Minor replacement cohort stays NA in cohort-level totals, while enterprise totals & intensities compute cleanly
+  repl_row <- filter(res_cohort$totals, animal_tag == "minor_repl")
+  expect_true(is.na(repl_row$feed_HDP_kg))
+  expect_false(is.na(res_ent$totals$feed_HDP_kg))
+  expect_gt(res_ent$totals$feed_HDP_kg, 0)
+
+  cow_int <- filter(res_cohort$intensities, production_role == "mature")
+  expect_false(is.na(cow_int$EPCR_DIAAS))
+  expect_false(is.na(cow_int$PQR))
+  expect_gt(cow_int$EPCR_DIAAS, 0)
+  expect_gt(cow_int$PQR, 0)
+})

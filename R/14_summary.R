@@ -212,12 +212,25 @@ assemble_cohort_inventory <- function(automatic_cycle, farm_country, year, data_
     )
 
   # --- D. Production & Annual Feed Protein Intake ---
-  cp_summary <- cp_data %>%
+  diaas_terms <- attr(cp_data, "diaas_terms")
+  cp_with_terms <- if (!is.null(diaas_terms) && nrow(diaas_terms) == nrow(cp_data)) {
+    dplyr::bind_cols(cp_data, diaas_terms)
+  } else {
+    dplyr::mutate(
+      cp_data,
+      he_cp_with_diaas = dplyr::if_else(!is.na(HDP_feed_pct), CP_human_edible_pct, 0),
+      he_hdp_known = dplyr::coalesce(HDP_feed_pct, 0)
+    )
+  }
+
+  cp_summary <- cp_with_terms %>%
     dplyr::group_by(dplyr::across(dplyr::all_of(join_keys))) %>%
     dplyr::summarise(
       CP_pct = mean(CP_pct, na.rm = TRUE),
       CP_human_edible_pct = mean(CP_human_edible_pct, na.rm = TRUE),
       HDP_feed_pct = mean(HDP_feed_pct, na.rm = FALSE),
+      he_cp_with_diaas = mean(he_cp_with_diaas, na.rm = TRUE),
+      he_hdp_known = mean(he_hdp_known, na.rm = TRUE),
       .groups = "drop"
     )
 
@@ -252,13 +265,15 @@ assemble_cohort_inventory <- function(automatic_cycle, farm_country, year, data_
       feed_intake_kg = population * DMI_kgday * 365,
       feed_CP_total_kg = feed_intake_kg * (CP_pct / 100),
       feed_CP_human_edible_kg = feed_intake_kg * (CP_human_edible_pct / 100),
+      feed_CP_he_known_kg = feed_intake_kg * (tidyr::replace_na(he_cp_with_diaas, 0) / 100),
+      feed_HDP_known_kg = feed_intake_kg * (tidyr::replace_na(he_hdp_known, 0) / 100),
       feed_HDP_kg = dplyr::if_else(
         feed_CP_human_edible_kg == 0,
         0,
         feed_intake_kg * (HDP_feed_pct / 100)
       )
     ) %>%
-    dplyr::select(-DMI_kgday, -CP_pct, -CP_human_edible_pct, -HDP_feed_pct)
+    dplyr::select(-DMI_kgday, -CP_pct, -CP_human_edible_pct, -HDP_feed_pct, -he_cp_with_diaas, -he_hdp_known)
 
   # --- E. Merge all components, attach authoritative roles & preserve census order ---
   cohort_df <- list(CH4_ent, CH4_man, N2O_dir, N2O_vol, N2O_lea, land_u, feed_emiss, prod_data) %>%
@@ -323,6 +338,19 @@ add_per_head_metrics <- function(df) {
     )
 }
 
+#' Aggregate enterprise feed HDP applying the 80% DIAAS coverage threshold at herd level.
+#' @noRd
+calc_enterprise_hdp_feed <- function(cp_he, cp_he_known, hdp_known) {
+  tot_cp_he <- sum(cp_he, na.rm = TRUE)
+  if (tot_cp_he <= 0) return(0)
+  tot_known <- sum(cp_he_known, na.rm = TRUE)
+  if (tot_known > 0 && (tot_known / tot_cp_he) >= 0.80) {
+    (sum(hdp_known, na.rm = TRUE) / tot_known) * tot_cp_he
+  } else {
+    NA_real_
+  }
+}
+
 #' Build Table 1: Absolute environmental & feed inventory (by cohort or enterprise).
 #' @noRd
 build_totals_table <- function(cohort_df, group_by_identification = TRUE) {
@@ -354,7 +382,7 @@ build_totals_table <- function(cohort_df, group_by_identification = TRUE) {
     dplyr::summarise(
       .orig_row_id = min(.orig_row_id, na.rm = TRUE),
       # Compute feed_HDP_kg and potential_crop_HDP_kg BEFORE across() overwrites inputs with scalar sums
-      feed_HDP_kg = if (any(feed_CP_human_edible_kg > 0 & is.na(feed_HDP_kg))) NA_real_ else sum(feed_HDP_kg, na.rm = TRUE),
+      feed_HDP_kg = calc_enterprise_hdp_feed(feed_CP_human_edible_kg, feed_CP_he_known_kg, feed_HDP_known_kg),
       potential_crop_HDP_kg = if (any((Land_cropland_m2 + Land_grassland_convertible_m2) > 0 & is.na(potential_crop_HDP_kg))) {
         NA_real_
       } else {
@@ -457,7 +485,6 @@ build_enterprise_intensities <- function(df_enterprise, animal_type) {
   active_prod <- active_mature | active_slaughter
 
   # 1. Whole-enterprise input pool (integrates mature + replacement + slaughter)
-  hdp_feed_missing <- any(df_enterprise$feed_CP_human_edible_kg > 0 & is.na(df_enterprise$feed_HDP_kg))
   pot_hdp_missing <- any(
     (df_enterprise$Land_cropland_m2 + df_enterprise$Land_grassland_convertible_m2) > 0 &
       is.na(df_enterprise$potential_crop_HDP_kg)
@@ -469,7 +496,11 @@ build_enterprise_intensities <- function(df_enterprise, animal_type) {
     water        = sum(df_enterprise$Water_feed_m3, na.rm = TRUE),
     cp_tot       = sum(df_enterprise$feed_CP_total_kg, na.rm = TRUE),
     cp_he        = sum(df_enterprise$feed_CP_human_edible_kg, na.rm = TRUE),
-    hdp_feed     = if (hdp_feed_missing) NA_real_ else sum(df_enterprise$feed_HDP_kg, na.rm = TRUE),
+    hdp_feed     = calc_enterprise_hdp_feed(
+      df_enterprise$feed_CP_human_edible_kg,
+      df_enterprise$feed_CP_he_known_kg,
+      df_enterprise$feed_HDP_known_kg
+    ),
     pot_crop_hdp = if (pot_hdp_missing) NA_real_ else sum(df_enterprise$potential_crop_HDP_kg, na.rm = TRUE)
   )
 

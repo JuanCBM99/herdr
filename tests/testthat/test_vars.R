@@ -104,13 +104,13 @@ test_that("calculate_weighted_variable computes human-edible CP from mapping.csv
   res_he <- suppressWarnings(calculate_weighted_variable(saveoutput = FALSE))
   row_he <- res_he %>% dplyr::filter(diet_tag == target_diet) %>% dplyr::slice(1)
 
-  # Only linseed_meal (he=1) and skimmed_milk (he=1, despite land_type=none) should count,
+  # Only linseed_meal (he=1, diaas=50.6%) and skimmed_milk (he=1, diaas=115.9%, despite land_type=none) should count,
   # weighted by each ingredient's own CP_pct (not the scalar diet average)
   expected_he_cp <- 0.25 * cp_by_ing[["linseed_meal"]] + 0.25 * cp_by_ing[["skimmed_milk"]]
   expect_equal(row_he$CP_human_edible_pct, expected_he_cp, tolerance = 1e-6)
   expect_equal(row_he$CP_pct, mean(unname(cp_by_ing[custom_ing$ingredient])), tolerance = 1e-6)
-  # Because linseed_meal (37.99% CP) has diaas_pct = NA (>50% of edible CP), coverage < 80% -> HDP_feed_pct is NA
-  expect_true(is.na(row_he$HDP_feed_pct))
+  expected_hdp_he <- 0.25 * cp_by_ing[["linseed_meal"]] * 0.506 + 0.25 * cp_by_ing[["skimmed_milk"]] * 1.159
+  expect_equal(row_he$HDP_feed_pct, expected_hdp_he, tolerance = 1e-6)
 })
 
 test_that("calculate_weighted_variable computes HDP_feed_pct accurately from diaas_pct and handles partial coverage", {
@@ -137,7 +137,7 @@ test_that("calculate_weighted_variable computes HDP_feed_pct accurately from dia
   write_csv(ing_full, "user_data/diet_ingredients.csv")
 
   fc <- read_csv("user_data/feed_characteristics.csv", show_col_types = FALSE) %>%
-    dplyr::filter(ingredient %in% c("corn", "soybean_meal_44_cp", "tapioca_65"))
+    dplyr::filter(ingredient %in% c("corn", "soybean_meal_44_cp", "tapioca_65", "sweet_potato_dehydrated", "potato_dehydrated"))
   cp_by_ing <- setNames(as.numeric(fc$CP_pct), fc$ingredient)
 
   res_full <- suppressWarnings(calculate_weighted_variable(saveoutput = FALSE))
@@ -146,12 +146,30 @@ test_that("calculate_weighted_variable computes HDP_feed_pct accurately from dia
   exp_hdp <- 0.50 * cp_by_ing[["corn"]] * 0.424 + 0.50 * cp_by_ing[["soybean_meal_44_cp"]] * 0.970
   expect_equal(row_full$HDP_feed_pct, exp_hdp, tolerance = 1e-6)
 
-  # 2. High coverage (>=80% but <100%): 45% corn + 45% soybean_meal_44_cp + 10% tapioca_65 (2.72% CP, diaas=NA)
-  # tapioca_65 is ~1% of edible CP -> coverage ~99% -> scales weighted-average DIAAS cleanly (no NA, no >5% warning)
-  ing_part <- tibble::tibble(
+  # 1b. Tapioca_65 now has diaas_pct = 46% (Tang et al., 2026) -> exact full-coverage calculation
+  ing_tap <- tibble::tibble(
     diet_tag = target_diet,
     ingredient_type = rep("concentrate", 3),
     ingredient = c("corn", "soybean_meal_44_cp", "tapioca_65"),
+    ingredient_share = c(45, 45, 10),
+    country_of_origin = rep("Spain", 3),
+    custom_yield_kg_ha = rep(NA_real_, 3)
+  )
+  write_csv(ing_tap, "user_data/diet_ingredients.csv")
+
+  res_tap <- suppressWarnings(calculate_weighted_variable(saveoutput = FALSE))
+  row_tap <- res_tap %>% dplyr::filter(diet_tag == target_diet) %>% dplyr::slice(1)
+  exp_hdp_tap <- 0.45 * cp_by_ing[["corn"]] * 0.424 +
+    0.45 * cp_by_ing[["soybean_meal_44_cp"]] * 0.970 +
+    0.10 * cp_by_ing[["tapioca_65"]] * 0.460
+  expect_equal(row_tap$HDP_feed_pct, exp_hdp_tap, tolerance = 1e-6)
+
+  # 2. High coverage (>=80% but <100%): 45% corn + 45% soybean_meal_44_cp + 10% sweet_potato_dehydrated (3.75% CP, diaas=NA)
+  # sweet_potato_dehydrated is ~1.4% of edible CP -> coverage ~98.6% -> scales weighted-average DIAAS cleanly (no NA, no >5% warning)
+  ing_part <- tibble::tibble(
+    diet_tag = target_diet,
+    ingredient_type = rep("concentrate", 3),
+    ingredient = c("corn", "soybean_meal_44_cp", "sweet_potato_dehydrated"),
     ingredient_share = c(45, 45, 10),
     country_of_origin = rep("Spain", 3),
     custom_yield_kg_ha = rep(NA_real_, 3)
@@ -163,11 +181,11 @@ test_that("calculate_weighted_variable computes HDP_feed_pct accurately from dia
 
   cp_known <- 0.45 * cp_by_ing[["corn"]] + 0.45 * cp_by_ing[["soybean_meal_44_cp"]]
   hdp_known <- 0.45 * cp_by_ing[["corn"]] * 0.424 + 0.45 * cp_by_ing[["soybean_meal_44_cp"]] * 0.970
-  cp_total_edible <- cp_known + 0.10 * cp_by_ing[["tapioca_65"]]
+  cp_total_edible <- cp_known + 0.10 * cp_by_ing[["sweet_potato_dehydrated"]]
   expect_equal(row_part$HDP_feed_pct, (hdp_known / cp_known) * cp_total_edible, tolerance = 1e-6)
 
   # 3. Unused template diet with missing DIAAS must NOT trigger Warning (DIAAS),
-  #    whereas an active cohort diet with missing DIAAS (>5% edible CP) MUST warn.
+  #    whereas an active cohort diet with missing DIAAS (>5% edible CP) MUST warn and return NA when coverage < 80%.
   unused_diet <- diets_one %>%
     mutate(diet_tag = "unused_template_diet_no_diaas")
   write_csv(dplyr::bind_rows(diets_one, unused_diet), "user_data/diet_profiles.csv")
@@ -175,7 +193,7 @@ test_that("calculate_weighted_variable computes HDP_feed_pct accurately from dia
   ing_unused_missing <- tibble::tibble(
     diet_tag = "unused_template_diet_no_diaas",
     ingredient_type = "concentrate",
-    ingredient = "linseed_meal",
+    ingredient = "potato_dehydrated",
     ingredient_share = 100,
     country_of_origin = "Spain",
     custom_yield_kg_ha = NA_real_
@@ -192,11 +210,12 @@ test_that("calculate_weighted_variable computes HDP_feed_pct accurately from dia
   )
   expect_false(any(grepl("Warning \\(DIAAS\\)", caught_warnings)))
 
-  # Now assign missing-DIAAS ingredient to the active diet -> Warning (DIAAS) must fire
+  # Now assign missing-DIAAS ingredient (potato_dehydrated, 10% CP -> >50% of edible CP) to the active diet
+  # -> Warning (DIAAS) must fire AND HDP_feed_pct must be NA (coverage < 80%)
   ing_active_missing <- tibble::tibble(
     diet_tag = target_diet,
     ingredient_type = c("concentrate", "concentrate"),
-    ingredient = c("corn", "linseed_meal"),
+    ingredient = c("corn", "potato_dehydrated"),
     ingredient_share = c(50, 50),
     country_of_origin = c("Spain", "Spain"),
     custom_yield_kg_ha = c(NA_real_, NA_real_)
@@ -204,7 +223,7 @@ test_that("calculate_weighted_variable computes HDP_feed_pct accurately from dia
   write_csv(dplyr::bind_rows(ing_active_missing, ing_unused_missing), "user_data/diet_ingredients.csv")
 
   caught_warnings_active <- character()
-  withCallingHandlers(
+  res_low_cov <- withCallingHandlers(
     calculate_weighted_variable(saveoutput = FALSE),
     warning = function(w) {
       caught_warnings_active <<- c(caught_warnings_active, conditionMessage(w))
@@ -214,8 +233,10 @@ test_that("calculate_weighted_variable computes HDP_feed_pct accurately from dia
   diaas_warns <- grep("Warning \\(DIAAS\\)", caught_warnings_active, value = TRUE)
   expect_length(diaas_warns, 1)
   expect_true(grepl(target_diet, diaas_warns, fixed = TRUE))
-  expect_true(grepl("linseed_meal", diaas_warns, fixed = TRUE))
+  expect_true(grepl("potato_dehydrated", diaas_warns, fixed = TRUE))
   expect_false(grepl("unused_template_diet_no_diaas", diaas_warns, fixed = TRUE))
+  row_low_cov <- res_low_cov %>% dplyr::filter(diet_tag == target_diet) %>% dplyr::slice(1)
+  expect_true(is.na(row_low_cov$HDP_feed_pct))
 })
 
 test_that("calculate_weighted_variable preserves cohorts with optional NA region and feed_characteristics has valid GE", {

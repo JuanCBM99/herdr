@@ -119,7 +119,8 @@ if(getRversion() >= "2.15.1") {
 
     # --- Functional Units and Intensities ---
     "CO2eq_Total_head", "CO2eq_cradle_to_farm_head", "Land_head", "Water_head",
-    "feed_intake_kg", "CP_human_edible_pct", "feed_CP_total_kg", "feed_CP_human_edible_kg", "feed_HDP_kg", "EPCR_DIAAS", "PQR",
+    "feed_intake_kg", "CP_human_edible_pct", "feed_CP_total_kg", "feed_CP_human_edible_kg",
+    "feed_CP_he_known_kg", "feed_HDP_known_kg", "feed_HDP_kg", "EPCR_DIAAS", "PQR",
     "potential_crop_HDP_kg", "LUR", "fao_item", "crop_group",
     "crop_hdp_kg_ha", "group_max_hdp", "ref_hdp_kg_ha", "top3_ref_hdp",
     "arable_ha", "lur_country", "dm_pct", "cp_pct",

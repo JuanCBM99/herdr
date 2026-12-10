@@ -31,9 +31,10 @@ Tibble containing feed environmental footprints by animal category,
 Computes greenhouse gas emissions (total, fossil, and land-use change / deforestation)
 and water deprivation footprint (m3 depriv., AWARE) resulting from animal feed consumption
 based on the bundled EF 3.1 feed LCI table (`ecoalim.parquet`), combining INRAE/ADEME
-ECOALIM v9, AGRIBALYSE v3.2 (Agriculture + Processing stages), whole-crop silages
-(Fan et al., 2017), and Spanish ryegrass/grassland forages (MAPA 2010, IPCC 2019 Ch. 11,
-EU Reg. 2022/996 Annex IX, and Salcedo 2020).
+ECOALIM v9, AGRIBALYSE v3.2 (Agriculture + Processing stages), cottonseed co-products
+scaled via economic allocation from AGRIBALYSE v3.2 Cottonseed oil (Keshavarz Afshar
+et al., 2026), whole-crop silages (Fan et al., 2017), and Spanish ryegrass/grassland
+forages (MAPA 2010, IPCC 2019 Ch. 11, EU Reg. 2022/996 Annex IX, and Salcedo 2020).
 }
 \examples{
 \dontrun{

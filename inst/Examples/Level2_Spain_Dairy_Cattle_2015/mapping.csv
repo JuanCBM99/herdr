@@ -42,21 +42,21 @@ bread_byproduct,Wheat,"Bread meal, animal feed, at retailer gate {FR} U","Bread 
 malt_rootlets_barley_sprouts,Barley,"Barley, feed grain, conventional, national average, animal feed, at farm gate {FR} U","Keshavarz Afshar et al. (2026) - Barley malting, cascade (doi:10.1007/s11367-026-02750-w)",0.025,40,0,NA,NA
 whole_acorn,NA,NA,NA,1,1000,0,NA,NA
 acorn_decorticated,NA,NA,NA,1,1000,0,NA,NA
-tapioca_62_5,"Cassava, fresh","Cassava or manioc, roots, raw","Cassava or manioc, roots, raw (35% fresh DM -> 88.4% dried DM: 396 kg/t fresh)",1,396,1,NA,NA
-tapioca_65,"Cassava, fresh","Cassava or manioc, roots, raw","Cassava or manioc, roots, raw (35% fresh DM -> 88.2% dried DM: 397 kg/t fresh)",1,397,1,NA,NA
-tapioca_70,"Cassava, fresh","Cassava or manioc, roots, raw","Cassava or manioc, roots, raw (35% fresh DM -> 89% dried DM: 393 kg/t fresh)",1,393,1,NA,NA
+tapioca_62_5,"Cassava, fresh","Cassava or manioc, roots, raw","Cassava or manioc, roots, raw (35% fresh DM -> 88.4% dried DM: 396 kg/t fresh)",1,396,1,46,"Tang et al. (2026) - Table 5: Cassava (n=10, 2.74% CP DM), 0.5-3 yr (doi:10.1017/S0007114525106016)"
+tapioca_65,"Cassava, fresh","Cassava or manioc, roots, raw","Cassava or manioc, roots, raw (35% fresh DM -> 88.2% dried DM: 397 kg/t fresh)",1,397,1,46,"Tang et al. (2026) - Table 5: Cassava (n=10, 2.74% CP DM), 0.5-3 yr (doi:10.1017/S0007114525106016)"
+tapioca_70,"Cassava, fresh","Cassava or manioc, roots, raw","Cassava or manioc, roots, raw (35% fresh DM -> 89% dried DM: 393 kg/t fresh)",1,393,1,46,"Tang et al. (2026) - Table 5: Cassava (n=10, 2.74% CP DM), 0.5-3 yr (doi:10.1017/S0007114525106016)"
 molasses_sugarcane,Sugar cane,"Molasses, from sugarcane, from Brazil, at feed plant S {FR} U","Molasses, from sugarcane, from Brazil, at feed plant S {FR} U",0.066,38,0,NA,NA
 molasses_beet,Sugar beet,"Molasses, from sugar beet, animal feed, at plant {FR} U","Molasses, from sugar beet, animal feed, at plant {FR} U",0.066,38,0,NA,NA
 vinasses_beet,Sugar beet,"Vinasse, from sugar beet molasses, animal feed, at plant {FR} U","Vinasse, from sugar beet molasses, animal feed, at plant {FR} U (cascaded via molasses: 0.066 EA, 38 kg/t beet)",0.0097,23.3,0,NA,NA
 potato_dehydrated,Potatoes,"Potato flakes, dehydrated, plain","Potato flakes, dehydrated, plain (21% fresh DM -> 89% dried DM: 236 kg/t fresh)",1,236,1,NA,NA
 sweet_potato_dehydrated,Sweet potatoes,"Sweet potato, raw","Sweet potato, raw (23% fresh DM -> 88% dried DM: 261 kg/t fresh)",1,261,1,NA,NA
-cotton_seed_whole,"Seed cotton, unginned",NA,"Keshavarz Afshar et al. (2026) - Cotton ginning, Pathway A (doi:10.1007/s11367-026-02750-w)",0.186,480,0,NA,NA
-cotton_seed_meal_38_cp,"Seed cotton, unginned",NA,"Keshavarz Afshar et al. (2026) - Cottonseed crushing, Pathway B (doi:10.1007/s11367-026-02750-w)",0.094,228,0,NA,NA
+cotton_seed_whole,"Seed cotton, unginned","Cottonseed, whole (derived from AGRIBALYSE 3.2 Cottonseed oil)","Keshavarz Afshar et al. (2026) - Cotton ginning, Pathway A (doi:10.1007/s11367-026-02750-w)",0.186,480,0,NA,NA
+cotton_seed_meal_38_cp,"Seed cotton, unginned","Cottonseed meal (derived from AGRIBALYSE 3.2 Cottonseed oil)","Keshavarz Afshar et al. (2026) - Cottonseed crushing, Pathway B (doi:10.1007/s11367-026-02750-w)",0.094,228,0,NA,NA
 lupin_australian,Lupins,"Lupin, conventional, national average, at farm gate, production {FR} U","Lupin, conventional, national average, at farm gate, production {FR} U",1,1000,1,68,"Herreman et al. (2020) - Table 2: Lupin, n=4 pig SID datasets (doi:10.1002/fsn3.1809)"
 peanut_meal_48_cp,"Groundnuts, excluding shelled","Groundnut meal, manual extraction, from Indonesia, at feed plant S {FR} U",Keshavarz Afshar et al. (2026) - Peanut shelling/crushing (doi:10.1007/s11367-026-02750-w),0.165,378,0,NA,NA
 peanut_meal_52_cp,"Groundnuts, excluding shelled","Groundnut meal, manual extraction, from Indonesia, at feed plant S {FR} U",Keshavarz Afshar et al. (2026) - Peanut shelling/crushing (doi:10.1007/s11367-026-02750-w),0.165,378,0,NA,NA
-camelina_meal,NA,NA,"Sunflower meal without dehulling, conventional, animal feed, at transformation plant {FR} U",0.189,540,0,NA,NA
-camelina_meal_expeller,NA,NA,"Sunflower meal without dehulling, conventional, animal feed, at transformation plant {FR} U",0.189,540,0,NA,NA
+camelina_meal,NA,"Rapeseed meal, conventional, animal feed, at plant {FR} U","Rapeseed meal, conventional, animal feed, at plant {FR} U",0.217,558,0,NA,NA
+camelina_meal_expeller,NA,"Rapeseed meal, conventional, animal feed, at plant {FR} U","Rapeseed meal, conventional, animal feed, at plant {FR} U",0.217,558,0,NA,NA
 rapeseed_meal_00,Rape or colza seed,"Rapeseed meal, conventional, animal feed, at plant {FR} U","Rapeseed meal, conventional, animal feed, at plant {FR} U",0.217,558,0,70.2,Ertl et al. (2016b) - Table 4: Rapeseed cake (doi:10.1515/boku-2016-0009)
 rapeseed_meal_00_33_cp,Rape or colza seed,"Rapeseed meal, conventional, animal feed, at plant {FR} U","Rapeseed meal, conventional, animal feed, at plant {FR} U",0.217,558,0,70.2,Ertl et al. (2016b) - Table 4: Rapeseed cake (doi:10.1515/boku-2016-0009)
 rapeseed_meal_00_36_cp,Rape or colza seed,"Rapeseed meal, conventional, animal feed, at plant {FR} U","Rapeseed meal, conventional, animal feed, at plant {FR} U",0.217,558,0,70.2,Ertl et al. (2016b) - Table 4: Rapeseed cake (doi:10.1515/boku-2016-0009)
@@ -76,9 +76,9 @@ field_pea_heat_processed,"Peas, dry","Spring pea, conventional, 15% moisture, an
 horse_bean_white_flower_variety,"Broad beans and horse beans, dry","Spring faba bean, conventional, national average, at farm gate {FR} U","Spring faba bean, conventional, national average, at farm gate {FR} U",1,1000,1,57,Ertl et al. (2016b) - Table 4: Field beans (doi:10.1515/boku-2016-0009)
 horse_bean_white_flower_variety_dehulled,"Broad beans and horse beans, dry","Faba bean dehulled, animal feed, at transformation plant {FR} U","Faba bean dehulled, animal feed, at transformation plant {FR} U",1,1000,1,57,Ertl et al. (2016b) - Table 4: Field beans (doi:10.1515/boku-2016-0009)
 lentils,"Lentils, dry","Lentil, dried","Lentil, dried",1,1000,1,54,Nosworthy et al. (2018) - Cooked lentils (doi:10.1002/fsn3.647)
-linseed,Linseed,"Flaxseed, national average, animal feed, at farm gate {FR} U","Flaxseed, national average, animal feed, at farm gate {FR} U",1,1000,1,NA,NA
-linseed_meal_expeller,Linseed,"Flaxseed meal, animal feed, at plant {FR} U","Flaxseed meal, animal feed, at plant {FR} U",0.4221,690,1,NA,NA
-linseed_meal,Linseed,"Flaxseed meal, animal feed, at plant {FR} U","Flaxseed meal, animal feed, at plant {FR} U",0.4221,690,1,NA,NA
+linseed,Linseed,"Flaxseed, national average, animal feed, at farm gate {FR} U","Flaxseed, national average, animal feed, at farm gate {FR} U",1,1000,1,50.6,"Kraievska et al. (2017) - Table 2 (SID: Eastwood & Leterme, 2010): Flaxseed, 60.04% (>3 yr) harmonized to 0.5-3 yr via 48/57 (doi:10.15414/agrobiodiversity.2017.2585-8246.253-257)"
+linseed_meal_expeller,Linseed,"Flaxseed meal, animal feed, at plant {FR} U","Flaxseed meal, animal feed, at plant {FR} U",0.4221,690,1,50.6,"Kraievska et al. (2017) - Table 2 (SID: Eastwood & Leterme, 2010): Flaxseed, 60.04% (>3 yr) harmonized to 0.5-3 yr via 48/57 (doi:10.15414/agrobiodiversity.2017.2585-8246.253-257)"
+linseed_meal,Linseed,"Flaxseed meal, animal feed, at plant {FR} U","Flaxseed meal, animal feed, at plant {FR} U",0.4221,690,1,50.6,"Kraievska et al. (2017) - Table 2 (SID: Eastwood & Leterme, 2010): Flaxseed, 60.04% (>3 yr) harmonized to 0.5-3 yr via 48/57 (doi:10.15414/agrobiodiversity.2017.2585-8246.253-257)"
 palm_kernel_expeller,Oil palm fruit,"Palm kernel meal MY, animal feed, at french port, average {FR} U","Palm kernel meal, animal feed, at mill, average {MY} U",0.0672,32,0,NA,NA
 palm_kernel_expeller_2,Oil palm fruit,"Palm kernel meal MY, animal feed, at french port, average {FR} U","Palm kernel meal, animal feed, at mill, average {MY} U",0.0672,32,0,NA,NA
 roasted_soybeans,Soya beans,"Soybean toasted BR, animal feed, at french transformation plant {FR} U","Soybean toasted BR, animal feed, at french transformation plant {FR} U",1,1000,1,99.6,Ertl et al. (2016b) - Table 4: Soybeans (soy concentrate TID basis) (doi:10.1515/boku-2016-0009)
@@ -88,14 +88,14 @@ soybean_meal_45_5_cp,Soya beans,"Soybean meal BR, crushing in France, animal fee
 soybean_meal_47_cp,Soya beans,"Soybean meal BR, crushing in France, animal feed, at french mill, average {FR} U","Soybean meal BR, crushing in France, common process meal and oil, at french mill, average {FR} U",0.6146,794,1,97,Ertl et al. (2016b) - Table 4: Soybean cake (doi:10.1515/boku-2016-0009)
 soybean_meal_48_5_cp,Soya beans,"Soybean meal BR, crushing in France, animal feed, at french mill, average {FR} U","Soybean meal BR, crushing in France, common process meal and oil, at french mill, average {FR} U",0.6146,794,1,97,Ertl et al. (2016b) - Table 4: Soybean cake (doi:10.1515/boku-2016-0009)
 soybean_meal_micronized_51_cp,Soya beans,"Soybean meal BR, crushing in France, animal feed, at french mill, average {FR} U","Soybean meal BR, crushing in France, common process meal and oil, at french mill, average {FR} U",0.6146,794,1,97,Ertl et al. (2016b) - Table 4: Soybean cake (doi:10.1515/boku-2016-0009)
-common_vetch,Vetches,NA,NA,1,1000,0,NA,NA
-ervil_bitter_vetch,Vetches,NA,NA,1,1000,0,NA,NA
+common_vetch,Vetches,"Spring pea, conventional, 15% moisture, animal feed, at farm gate, production {FR} U","Proxy: Spring pea, conventional, 15% moisture, animal feed, at farm gate, production {FR} U",1,1000,0,NA,NA
+ervil_bitter_vetch,Vetches,"Spring pea, conventional, 15% moisture, animal feed, at farm gate, production {FR} U","Proxy: Spring pea, conventional, 15% moisture, animal feed, at farm gate, production {FR} U",1,1000,0,NA,NA
 soybean_protein_concentrates_extraction,Soya beans,"Soybean BR, average, animal feed, at french port, consumption mix {FR} U",Soybean meal BR (AGRIBALYSE EA = 0.6146; 794 kg/t) x 70% SPC extraction yield,0.6146,555.8,1,99.6,Ertl et al. (2016b) - Table 4: Soybeans (soy concentrate TID basis) (doi:10.1515/boku-2016-0009)
 soybean_protein_concentrates_fermentation,Soya beans,"Soybean BR, average, animal feed, at french port, consumption mix {FR} U",Soybean meal BR (AGRIBALYSE EA = 0.6146; 794 kg/t) x 70% SPC extraction yield,0.6146,555.8,1,99.6,Ertl et al. (2016b) - Table 4: Soybeans (soy concentrate TID basis) (doi:10.1515/boku-2016-0009)
 soybean_protein_isolates,Soya beans,"Soybean BR, average, animal feed, at french port, consumption mix {FR} U",Soybean meal BR (AGRIBALYSE EA = 0.6146; 794 kg/t) x 30% SPI extraction yield,0.6146,238.2,1,99.6,Ertl et al. (2016b) - Table 4: Soybeans (soy concentrate TID basis) (doi:10.1515/boku-2016-0009)
 peas_protein_concentrate,"Peas, dry","Spring pea, conventional, 15% moisture, animal feed, at farm gate, production {FR} U",Allotey et al. (2024) [doi:10.1016/j.jclepro.2024.142298],0.41,198,1,82.2,Rutherfurd et al. (2015) - Table 4: Pea protein concentrate (doi:10.3945/jn.114.195438)
 peas_protein_isolate,"Peas, dry","Spring pea, conventional, 15% moisture, animal feed, at farm gate, production {FR} U",Allotey et al. (2024) [doi:10.1016/j.jclepro.2024.142298],0.41,198,1,82.2,Rutherfurd et al. (2015) - Table 4: Pea protein concentrate (doi:10.3945/jn.114.195438)
-potato_protein_isolate,Potatoes,"Protein, Potato, at feed plant {FR} U","Protein, Potato, at feed plant {FR} U",0.0097,54,0,NA,NA
+potato_protein_isolate,Potatoes,"Protein, Potato, at feed plant {FR} U","Protein, Potato, at feed plant {FR} U",0.0097,54,0,100,"Herreman et al. (2020) - Table 2: Potato protein (78.9% CP), n=5 pig SID datasets (doi:10.1002/fsn3.1809)"
 wheat_protein_hydrolyzed,Wheat,"Wheat gluten meal, from wheat starch extraction, at plant {FR} U","Wheat gluten meal, from wheat starch extraction, at plant {FR} U",0.2902,93,0,NA,NA
 rice_protein_concentrate,Rice,"Rice, raw","Wheat gluten meal, from wheat starch extraction, at plant {FR} U",0.2902,93,0,NA,NA
 brewery_yeast,Barley,"Barley, feed grain, conventional, national average, animal feed, at farm gate {FR} U",NA,0,1000,0,NA,NA
@@ -103,14 +103,14 @@ alfalfa_hay_dehydrated,Alfalfa for forage and silage,"Alfalfa, dehydrated, with 
 alfalfa_meal_17_5_cp,Alfalfa for forage and silage,"Alfalfa, dehydrated, with new energies process, conventional, at feed plant {FR} U","Alfalfa, dehydrated, with new energies process, conventional, at feed plant {FR} U",1,1000,0,NA,NA
 alfalfa_meal_15_cp,Alfalfa for forage and silage,"Alfalfa, dehydrated, with new energies process, conventional, at feed plant {FR} U","Alfalfa, dehydrated, with new energies process, conventional, at feed plant {FR} U",1,1000,0,NA,NA
 forage_meal_mix_12_5_cp,Alfalfa for forage and silage,"Alfalfa, dehydrated, with new energies process, conventional, at feed plant {FR} U","Alfalfa, dehydrated, with new energies process, conventional, at feed plant {FR} U",1,1000,0,NA,NA
-cottonseed_hulls,"Seed cotton, unginned",NA,"Keshavarz Afshar et al. (2026) - Cottonseed crushing, Pathway B (doi:10.1007/s11367-026-02750-w)",0.015,132,0,NA,NA
+cottonseed_hulls,"Seed cotton, unginned","Cottonseed hulls (derived from AGRIBALYSE 3.2 Cottonseed oil)","Keshavarz Afshar et al. (2026) - Cottonseed crushing, Pathway B (doi:10.1007/s11367-026-02750-w)",0.015,132,0,NA,NA
 rise_hulls,Rice,"Rice, raw",Keshavarz Afshar et al. (2026) - Rice milling (doi:10.1007/s11367-026-02750-w),0.02,200,0,NA,NA
 oat_hulls,Oats,"Oat grain, national average, animal feed, at farm gate {FR} U",Keshavarz Afshar et al. (2026) - Oat milling (doi:10.1007/s11367-026-02750-w),0.076,250,0,NA,NA
 sunflower_hulls,Sunflower seed,"Sunflower grain, conventional, 9% moisture, national average, animal feed, at farm gate, production {FR} U","Sunflower hulls, at plant { FR} U",0.0116,70,0,NA,NA
 horse_bean_hulls_low_in_tannins,"Broad beans and horse beans, dry","Spring faba bean, conventional, national average, at farm gate {FR} U","Hulls from faba bean, animal feed, at transformation plant {FR} U",0,140,0,NA,NA
 soybean_hulls_10_cp,Soya beans,"Soybean, national average, animal feed, at farm gate {FR} U",Keshavarz Afshar et al. (2026) - Soybean crushing (doi:10.1007/s11367-026-02750-w),0.016,55,0,NA,NA
 soybean_hulls_12_cp,Soya beans,"Soybean, national average, animal feed, at farm gate {FR} U",Keshavarz Afshar et al. (2026) - Soybean crushing (doi:10.1007/s11367-026-02750-w),0.016,55,0,NA,NA
-carob_bean,Locust beans (carobs),NA,NA,1,1000,1,NA,NA
+carob_bean,Locust beans (carobs),NA,NA,1,1000,0,NA,NA
 olive_leaves,Olives,NA,NA,0,1000,0,NA,NA
 olive_pulp,Olives,NA,NA,0,1000,0,NA,NA
 olive_pulp_partially_defatted,Olives,NA,NA,0,1000,0,NA,NA

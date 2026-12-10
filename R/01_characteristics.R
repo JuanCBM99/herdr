@@ -258,5 +258,7 @@ calculate_weighted_variable <- function(saveoutput = TRUE, data_dir = "user_data
     )
 
   herdr_save_output(results, "output/weighted_nutritional_variables.csv", saveoutput)
+  attr(results, "diaas_terms") <- full_data %>%
+    dplyr::select(he_cp_with_diaas, he_hdp_known)
   results
 }

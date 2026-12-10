@@ -3,9 +3,10 @@
 #' Computes greenhouse gas emissions (total, fossil, and land-use change / deforestation)
 #' and water deprivation footprint (m3 depriv., AWARE) resulting from animal feed consumption
 #' based on the bundled EF 3.1 feed LCI table (`ecoalim.parquet`), combining INRAE/ADEME
-#' ECOALIM v9, AGRIBALYSE v3.2 (Agriculture + Processing stages), whole-crop silages
-#' (Fan et al., 2017), and Spanish ryegrass/grassland forages (MAPA 2010, IPCC 2019 Ch. 11,
-#' EU Reg. 2022/996 Annex IX, and Salcedo 2020).
+#' ECOALIM v9, AGRIBALYSE v3.2 (Agriculture + Processing stages), cottonseed co-products
+#' scaled via economic allocation from AGRIBALYSE v3.2 Cottonseed oil (Keshavarz Afshar
+#' et al., 2026), whole-crop silages (Fan et al., 2017), and Spanish ryegrass/grassland
+#' forages (MAPA 2010, IPCC 2019 Ch. 11, EU Reg. 2022/996 Annex IX, and Salcedo 2020).
 #'
 #' @param automatic_cycle Logical. If TRUE, uses the built-in model for automatic farm cycle calculation. Default is FALSE.
 #' @param saveoutput Logical. If TRUE (default), results are saved to output folder.
@@ -24,7 +25,6 @@ calculate_feed_emissions <- function(automatic_cycle = FALSE,
                                      data_dir = "user_data",
                                      DMI_df = NULL,
                                      population_df = NULL) {
-
   message("[herdr] Calculating feed environmental footprint (GHG & water)...")
 
   # Load Reference Datasets
@@ -49,8 +49,11 @@ calculate_feed_emissions <- function(automatic_cycle = FALSE,
   # Clean Reference Tables
   feed_chars <- feed_chars_raw %>%
     dplyr::filter(!is.na(ingredient)) %>%
-    dplyr::mutate(DM_pct = suppressWarnings(as.numeric(DM_pct))) %>%
-    dplyr::select(ingredient, DM_pct) %>%
+    dplyr::mutate(
+      DM_pct = suppressWarnings(as.numeric(DM_pct)),
+      land_type = if ("land_type" %in% names(.)) tolower(trimws(as.character(land_type))) else NA_character_
+    ) %>%
+    dplyr::select(ingredient, DM_pct, land_type) %>%
     dplyr::distinct(ingredient, .keep_all = TRUE)
 
   mapping_clean <- name_mapping %>%
@@ -132,9 +135,9 @@ calculate_feed_emissions <- function(automatic_cycle = FALSE,
     dplyr::mutate(
       population = tidyr::replace_na(suppressWarnings(as.numeric(population)), 0),
       share_factor = dplyr::case_when(
-        ingredient_type == "forage"        ~ forage_share / 100,
-        ingredient_type == "concentrate"   ~ concentrate_share / 100,
-        ingredient_type == "milk"          ~ milk_share / 100,
+        ingredient_type == "forage" ~ forage_share / 100,
+        ingredient_type == "concentrate" ~ concentrate_share / 100,
+        ingredient_type == "milk" ~ milk_share / 100,
         ingredient_type == "milk_replacer" ~ milk_replacer_share / 100,
         TRUE ~ 0
       )
@@ -149,7 +152,7 @@ calculate_feed_emissions <- function(automatic_cycle = FALSE,
       is.na(ef_climate_total),
       dplyr::coalesce(economic_allocation, 1) > 0,
       !ingredient_type %in% c("milk"),
-      !grepl("_breast_milk$|_pasture_fresh$", ingredient)
+      !dplyr::coalesce(land_type == "grassland_unconvertible", FALSE)
     ) %>%
     dplyr::select(ingredient) %>%
     dplyr::distinct()

@@ -79,6 +79,10 @@ test_that("feed_characteristics.csv, mapping.csv, and bundled parquets maintain 
   # Strict controlled vocabularies and value bounds
   expect_true(all(fc$ingredient_type %in% c("forage", "concentrate", "milk", "milk_replacer")))
   expect_true(all(fc$land_type %in% c("cropland", "grassland_convertible", "grassland_unconvertible", "none", "no_land")))
+  forages <- fc %>% filter(ingredient_type == "forage")
+  expect_true(all(!is.na(forages$NDF_pct) & forages$NDF_pct > 0))
+  expect_true(all(!is.na(forages$ASH_pct) & forages$ASH_pct > 0))
+  expect_true(all(is.na(fc$swine_ME_kcal_kg) | is.na(fc$swine_DE_kcal_kg) | fc$swine_ME_kcal_kg <= fc$swine_DE_kcal_kg))
   expect_true(all(is.na(mp$economic_allocation) | (mp$economic_allocation >= 0 & mp$economic_allocation <= 1)))
   expect_true(all(!is.na(mp$human_edible) & mp$human_edible >= 0 & mp$human_edible <= 1))
   expect_true(all(is.na(mp$diaas_pct) | (mp$diaas_pct > 0 & mp$diaas_pct <= 150)))
