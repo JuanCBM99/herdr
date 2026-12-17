@@ -76,7 +76,7 @@ herdr_get_fao_crops_path <- function(data_dir = "user_data", download_if_missing
       if (!file.exists(tmp_file) || file.info(tmp_file)$size == 0) {
         stop("Downloaded file is empty or missing.")
       }
-      arrow::read_parquet(tmp_file, as_data_frame = FALSE)
+      arrow::ParquetFileReader$create(tmp_file)$GetSchema()
       dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)
       if (!file.copy(tmp_file, cache_file, overwrite = TRUE)) {
         stop("Failed to copy dataset to cache directory.")
@@ -140,7 +140,7 @@ herdr_get_fao_trade_matrix_path <- function(data_dir = "user_data", download_if_
       if (!file.exists(tmp_file) || file.info(tmp_file)$size == 0) {
         stop("Downloaded file is empty or missing.")
       }
-      arrow::read_parquet(tmp_file, as_data_frame = FALSE)
+      arrow::ParquetFileReader$create(tmp_file)$GetSchema()
       dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)
       if (!file.copy(tmp_file, cache_file, overwrite = TRUE)) {
         stop("Failed to copy dataset to cache directory.")

@@ -8,7 +8,12 @@ library(herdr)
 library(rhandsontable)
 library(dplyr)
 library(readr)
-if (requireNamespace("arrow", quietly = TRUE)) library(arrow)
+if (requireNamespace("arrow", quietly = TRUE)) {
+  library(arrow)
+  # Cap Arrow thread pools in memory-constrained cloud containers (e.g. Connect Cloud)
+  try(arrow::set_cpu_count(2L), silent = TRUE)
+  try(arrow::set_io_thread_count(2L), silent = TRUE)
+}
 library(zip)
 
 # --- 1. Locate and Source Modular Components ---

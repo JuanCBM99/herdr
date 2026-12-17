@@ -160,6 +160,12 @@ calculate_land_use <- function(automatic_cycle = FALSE,
     feed_chars$ingredient[!feed_chars$land_type %in% c("none", "no_land")],
     name_mapping$ingredient[!is.na(name_mapping$yield_name)]
   )
+  missing_origin_ings <- unique(
+    diet_ingredients_raw$ingredient[
+      is.na(diet_ingredients_raw$country_of_origin) &
+        diet_ingredients_raw$ingredient %in% land_ing_set
+    ]
+  )
   needs_trade_trace <- any(
     is.na(diet_ingredients_raw$country_of_origin) &
       diet_ingredients_raw$ingredient %in% land_ing_set &
@@ -176,7 +182,9 @@ calculate_land_use <- function(automatic_cycle = FALSE,
 
     message(paste0("[herdr] Missing countries of origin found. Tracing real origin (beyond re-export hubs) for ", farm_country, " (", year, ")..."))
 
-    fao_items <- unique(stats::na.omit(name_mapping$yield_name))
+    fao_items <- unique(stats::na.omit(
+      name_mapping$yield_name[name_mapping$ingredient %in% missing_origin_ings]
+    ))
 
     # Load global production & trade tables ONCE
     global_prod_ds <- arrow::open_dataset(fao_crops_path)
@@ -199,20 +207,24 @@ calculate_land_use <- function(automatic_cycle = FALSE,
     if (!year_col %in% names(trade_ds)) {
       stop("Year '", year, "' (column '", year_col, "') is not available in fao_trade_matrix.parquet.", call. = FALSE)
     }
-    global_trade <- trade_ds %>%
+    trade_filtered <- trade_ds %>%
       dplyr::select(`Reporter Countries`, `Partner Countries`, Item, Element, dplyr::all_of(year_col)) %>%
-      dplyr::filter(Item %in% fao_items) %>%
-      dplyr::collect() %>%
       dplyr::rename(Value = dplyr::all_of(year_col)) %>%
-      dplyr::filter(!is.na(Value))
+      dplyr::filter(
+        Item %in% fao_items,
+        Element %in% c("Import quantity", "Export quantity"),
+        !is.na(Value)
+      )
 
-    global_exp <- global_trade %>%
+    global_exp <- trade_filtered %>%
       dplyr::filter(Element == "Export quantity") %>%
       dplyr::group_by(`Reporter Countries`, Item) %>%
-      dplyr::summarise(Total_Export = sum(Value, na.rm = TRUE), .groups = "drop")
+      dplyr::summarise(Total_Export = sum(Value, na.rm = TRUE), .groups = "drop") %>%
+      dplyr::collect()
 
-    global_imp <- global_trade %>%
+    global_imp <- trade_filtered %>%
       dplyr::filter(Element == "Import quantity") %>%
+      dplyr::collect() %>%
       dplyr::group_by(`Reporter Countries`, Item) %>%
       dplyr::mutate(Total_Import = sum(Value, na.rm = TRUE)) %>%
       dplyr::arrange(dplyr::desc(Value)) %>%
