@@ -910,9 +910,16 @@ Vol. 4, Ch. 10, Table 10.10 and Eq. 10.19):</p>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>S</mi></mrow><annotation encoding="application/x-tex">VS</annotation></semantics></math>)<a class="anchor" aria-label="anchor" href="#volatile-solid-excretion-rates-vs"></a>
 </h4>
 <div class="section level5">
-<h5 id="ruminants-ipcc-2019-eq--10-24">Ruminants (IPCC 2019, Eq. 10.24)<a class="anchor" aria-label="anchor" href="#ruminants-ipcc-2019-eq--10-24"></a>
+<h5 id="ruminants-ipcc-2019-eq--10-24-adapted-with-diet-specific-ge_feed">Ruminants (IPCC 2019, Eq. 10.24 adapted with diet-specific
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><msub><mi>E</mi><mrow><mi>f</mi><mi>e</mi><mi>e</mi><mi>d</mi></mrow></msub></mrow><annotation encoding="application/x-tex">GE_{feed}</annotation></semantics></math>)<a class="anchor" aria-label="anchor" href="#ruminants-ipcc-2019-eq--10-24-adapted-with-diet-specific-ge_feed"></a>
 </h5>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>S</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>G</mi><mi>E</mi><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mi>D</mi><mi>E</mi></mrow><mn>100</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>U</mi><mi>E</mi><mo>⋅</mo><mi>G</mi><mi>E</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">[</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>A</mi><mi>S</mi><mi>H</mi></mrow><mn>18.45</mn></mfrac><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">VS = \left[ GE \cdot \left(1-\frac{DE}{100}\right) + (UE \cdot GE) \right] \cdot \left[ \frac{1-ASH}{18.45} \right]</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>S</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>G</mi><mi>E</mi><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mi>D</mi><mi>E</mi></mrow><mn>100</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>U</mi><mi>E</mi><mo>⋅</mo><mi>G</mi><mi>E</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">[</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>A</mi><mi>S</mi><mi>H</mi></mrow><mrow><mi>G</mi><msub><mi>E</mi><mrow><mi>f</mi><mi>e</mi><mi>e</mi><mi>d</mi></mrow></msub><mo>×</mo><mn>0.004184</mn></mrow></mfrac><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>D</mi><mi>M</mi><mi>I</mi><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mi>D</mi><mi>E</mi></mrow><mn>100</mn></mfrac><mo>+</mo><mi>U</mi><mi>E</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>A</mi><mi>S</mi><mi>H</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">VS = \left[ GE \cdot \left(1-\frac{DE}{100}\right) + (UE \cdot GE) \right] \cdot \left[ \frac{1-ASH}{GE_{feed} \times 0.004184} \right] = DMI \cdot \left(1 - \frac{DE}{100} + UE\right) \cdot (1 - ASH)</annotation></semantics></math></p>
+<p><em>(Replaces the generic IPCC constant
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18.45</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> MJ/kg DM</mtext></mrow></mrow><annotation encoding="application/x-tex">18.45\text{ MJ/kg DM}</annotation></semantics></math>
+with the cohort’s weighted dietary gross energy density
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><msub><mi>E</mi><mrow><mi>f</mi><mi>e</mi><mi>e</mi><mi>d</mi></mrow></msub><mo>×</mo><mn>0.004184</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> MJ/kg DM</mtext></mrow></mrow><annotation encoding="application/x-tex">GE_{feed} \times 0.004184\text{ MJ/kg DM}</annotation></semantics></math>
+for full mass-balance consistency with
+<code><a href="../reference/calculate_DMI.html">calculate_DMI()</a></code>.)</em></p>
 </div>
 <div class="section level5">
 <h5 id="poultry-fedna-based">Poultry (FEDNA-based)<a class="anchor" aria-label="anchor" href="#poultry-fedna-based"></a>
@@ -1041,14 +1048,12 @@ VS)</td>
 <h4 id="nitrogen-intake-n_intake">1.1 Nitrogen Intake
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mrow><mi>i</mi><mi>n</mi><mi>t</mi><mi>a</mi><mi>k</mi><mi>e</mi></mrow></msub><annotation encoding="application/x-tex">N_{intake}</annotation></semantics></math>)<a class="anchor" aria-label="anchor" href="#nitrogen-intake-n_intake"></a>
 </h4>
-<p>Nitrogen intake is calculated differently for ruminants and
-monogastric animals.</p>
-<p>For <strong>ruminants</strong>, nitrogen intake is estimated from
-gross energy intake and dietary crude protein (IPCC Eq.
-10.31/10.32):</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mrow><mi>i</mi><mi>n</mi><mi>t</mi><mi>a</mi><mi>k</mi><mi>e</mi></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>G</mi><mi>E</mi></mrow><mn>18.45</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>C</mi><mi>P</mi><mi>/</mi><mn>100</mn></mrow><mn>6.25</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N_{intake} = \left( \frac{GE}{18.45} \right) \cdot \left( \frac{CP/100}{6.25} \right)</annotation></semantics></math></p>
-<p>For <strong>swine and poultry</strong>, nitrogen intake is calculated
-directly from dry matter intake:</p>
+<p>For <strong>all species</strong> (ruminants, swine, and poultry),
+daily nitrogen intake is calculated directly from diet-specific dry
+matter intake (<code>DMI_kgday</code>, which for ruminants equals
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mi>E</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>G</mi><msub><mi>E</mi><mrow><mi>f</mi><mi>e</mi><mi>e</mi><mi>d</mi></mrow></msub><mo>×</mo><mn>0.004184</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">GE / (GE_{feed} \times 0.004184)</annotation></semantics></math>,
+replacing the generic IPCC Eq. 10.32 constant
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18.45</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> MJ/kg DM</mtext></mrow></mrow><annotation encoding="application/x-tex">18.45\text{ MJ/kg DM}</annotation></semantics></math>):</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mrow><mi>i</mi><mi>n</mi><mi>t</mi><mi>a</mi><mi>k</mi><mi>e</mi></mrow></msub><mo>=</mo><mi>D</mi><mi>M</mi><mi>I</mi><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>C</mi><mi>P</mi><mi>/</mi><mn>100</mn></mrow><mn>6.25</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N_{intake} = DMI \cdot \left( \frac{CP/100}{6.25} \right)</annotation></semantics></math></p>
 <table class="table">
 <colgroup>
