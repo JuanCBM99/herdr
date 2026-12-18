@@ -279,9 +279,11 @@ For poultry, enteric fermentation emissions are negligible ($EF_{\text{poultry}}
 
 #### Volatile Solid Excretion Rates ($VS$)
 
-##### Ruminants (IPCC 2019, Eq. 10.24)
+##### Ruminants (IPCC 2019, Eq. 10.24 adapted with diet-specific $GE_{feed}$)
 
-$$VS = \left[ GE \cdot \left(1-\frac{DE}{100}\right) + (UE \cdot GE) \right] \cdot \left[ \frac{1-ASH}{18.45} \right]$$
+$$VS = \left[ GE \cdot \left(1-\frac{DE}{100}\right) + (UE \cdot GE) \right] \cdot \left[ \frac{1-ASH}{GE_{feed} \times 0.004184} \right] = DMI \cdot \left(1 - \frac{DE}{100} + UE\right) \cdot (1 - ASH)$$
+
+*(Replaces the generic IPCC constant $18.45\text{ MJ/kg DM}$ with the cohort's weighted dietary gross energy density $GE_{feed} \times 0.004184\text{ MJ/kg DM}$ for full mass-balance consistency with `calculate_DMI()`.)*
 
 ##### Poultry (FEDNA-based)
 
@@ -320,13 +322,7 @@ $$EF_{(T)} = (VS_{(T)} \cdot 365) \cdot \left[ B_{0(T)} \cdot 0.67 \cdot \sum_{S
 
 #### 1.1 Nitrogen Intake ($N_{intake}$)
 
-Nitrogen intake is calculated differently for ruminants and monogastric animals.
-
-For **ruminants**, nitrogen intake is estimated from gross energy intake and dietary crude protein (IPCC Eq. 10.31/10.32):
-
-$$N_{intake} = \left( \frac{GE}{18.45} \right) \cdot \left( \frac{CP/100}{6.25} \right)$$
-
-For **swine and poultry**, nitrogen intake is calculated directly from dry matter intake:
+For **all species** (ruminants, swine, and poultry), daily nitrogen intake is calculated directly from diet-specific dry matter intake (`DMI_kgday`, which for ruminants equals $GE / (GE_{feed} \times 0.004184)$, replacing the generic IPCC Eq. 10.32 constant $18.45\text{ MJ/kg DM}$):
 
 $$N_{intake} = DMI \cdot \left( \frac{CP/100}{6.25} \right)$$
 

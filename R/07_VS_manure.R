@@ -60,9 +60,12 @@ calculate_vs <- function(urinary_energy = 0.04, saveoutput = TRUE, data_dir = "u
           (DMI_kgday * (1 - (swine_DE_eff / GE_feed_kcal_kg) + 0.02) * (1 - (ASH_pct / 100))),
         tolower(animal_type) == "swine" & GE_feed_kcal_kg <= 0 ~ 0,
 
-        # Ruminants (Default): IPCC Tier 2 Formula
-        # Converts remaining energy (fecal + urinary loss) into mass using the 18.45 MJ/kg DM conversion factor
-        TRUE ~ ((GE_MJday * (1 - DE_pct / 100)) + (urinary_energy * GE_MJday)) * ((1 - ASH_pct / 100) / 18.45)
+        # Ruminants (Default): IPCC Tier 2 Formula using diet-specific feed gross energy density
+        # (GE_feed_kcal_kg * 0.004184 MJ/kg DM) instead of the generic 18.45 MJ/kg DM constant.
+        # Algebraically equivalent to DMI_kgday * (1 - DE_pct / 100 + urinary_energy) * (1 - ASH_pct / 100).
+        GE_feed_kcal_kg > 0 ~ ((GE_MJday * (1 - DE_pct / 100)) + (urinary_energy * GE_MJday)) *
+          ((1 - ASH_pct / 100) / (GE_feed_kcal_kg * 0.004184)),
+        TRUE ~ 0
       ),
       VS_kgday = pmax(0, VS_kgday)
     )

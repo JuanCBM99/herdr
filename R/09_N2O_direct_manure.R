@@ -206,11 +206,9 @@ calculate_N2O_direct_manure <- function(automatic_cycle = FALSE, saveoutput = TR
       ),
 
       # Daily Nitrogen Feed Intake (kg N / animal / day)
-      N_intake_kgheadday = dplyr::if_else(
-        tolower(animal_type) %in% c("poultry", "swine"),
-        DMI_kgday * (CP_pct / 100 / 6.25),
-        (GE_MJday / 18.45) * (CP_pct / 100 / 6.25)
-      ),
+      # Uses diet-specific DMI_kgday (= GE_MJday / (GE_feed_kcal_kg * 0.004184) for ruminants)
+      # across all species instead of the generic IPCC 18.45 MJ/kg DM constant
+      N_intake_kgheadday = DMI_kgday * (CP_pct / 100 / 6.25),
 
       # Unified Daily Nitrogen Retention Switch (kg N / animal / day)
       N_retention_kg_day = dplyr::case_when(
